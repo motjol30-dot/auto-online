@@ -81,6 +81,18 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .vl .btn.s{padding:8px 12px;font-size:13px}
 .vl .vs{font-size:13px;font-weight:800;min-width:56px;text-align:center}
 .vs.ok{color:#1b6b46}.vs.bad{color:#a12d22}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.top h1,.top h2{margin:0;flex:1}
+.menu{background:transparent;border:1px solid #3b4756;color:#fff;border-radius:10px;width:42px;height:42px;font-size:20px;line-height:1}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--paper);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet-in{max-width:480px;margin:0 auto}
+.sheet h2{font-size:19px}.sheet h3{font-size:15px;margin:20px 0 8px}
+.sheet .hint{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.7}
+.sheet input[type=text],.sheet textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px Tajawal,sans-serif;margin-bottom:8px;background:#fff}
+.sheet textarea{line-height:1.7}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:6px 0;font-weight:700;direction:ltr;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--green);margin:0;flex:none}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
@@ -90,7 +102,7 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 <body>
 <div class="app">
   <header>
-    <h1>أوتو أونلاين <small>Auto Online</small></h1>
+    <div class="top"><h1>أوتو أونلاين <small>Auto Online</small></h1><button id="menuBtn" class="menu" aria-label="الإعدادات" aria-expanded="false">☰</button></div>
     <div class="vin">
       <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
       <button class="btn" id="decode">فك الشفرة</button>
@@ -121,12 +133,12 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
     <button class="btn" id="search" style="width:100%">🔍 بحث</button>
     <div id="aiNote" class="note" role="status" hidden></div>
     <div id="aiPanel" class="panel" hidden>
-      <div class="sh">1) انسخ الطلب وأرسله إلى Gemini</div>
+      <div class="sh">1) انسخ الطلب وأرسله إلى الذكاء الاصطناعي</div>
       <div class="two">
-        <button class="btn s" id="aiCopy">نسخ طلب Gemini</button>
-        <a class="btn s lnk" href="https://gemini.google.com/app" target="_blank" rel="noopener">فتح Gemini</a>
+        <button class="btn s" id="aiCopy">نسخ الطلب</button>
+        <a class="btn s lnk" id="aiOpen" href="https://gemini.google.com/app" target="_blank" rel="noopener">فتح الذكاء الاصطناعي</a>
       </div>
-      <div class="sh" style="margin-top:12px">2) الصق رد Gemini (أو كتلة الكود فقط)</div>
+      <div class="sh" style="margin-top:12px">2) الصق رد الذكاء الاصطناعي (أو كتلة الكود فقط)</div>
       <textarea id="aiPaste" rows="5" dir="ltr" placeholder="1|RealOEM|11111111111|https://..."></textarea>
       <button class="btn" id="aiParse" style="width:100%;margin-top:8px">⚖️ تحليل ومقارنة</button>
       <div id="aiRes"></div>
@@ -145,6 +157,27 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
       <table id="tbl"></table>
     </div>
   </section>
+</div>
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-label="الإعدادات">
+  <div class="sheet-in">
+    <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
+
+    <h3>1) موقع الذكاء الاصطناعي</h3>
+    <div class="presets" id="presets"></div>
+    <input type="text" id="cfgUrl" dir="ltr" inputmode="url" placeholder="https://..." aria-label="رابط موقع الذكاء الاصطناعي">
+    <button class="btn" id="cfgUrlOk" style="width:100%">OK</button>
+
+    <h3>2) الأوامر (ما يُكتب للذكاء الاصطناعي)</h3>
+    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة، {SITES} المواقع المحددة في القائمة تحت. سطر صيغة الأرقام (PART|SITE|NUMBER|URL) يُضاف تلقائيًا في آخر الطلب.</p>
+    <textarea id="cfgCmd" rows="12"></textarea>
+    <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
+
+    <h3>3) المواقع الـ18 (ثابتة)</h3>
+    <p class="hint">المحدَّد فقط يُرسل للذكاء الاصطناعي. حدّد الكل أو موقعًا واحدًا فقط.</p>
+    <div class="two"><button class="btn s" id="allOn">تحديد الكل</button><button class="btn s" id="allOff">إلغاء الكل</button></div>
+    <div id="siteChecks"></div>
+  </div>
 </div>
 
 <div class="bar"><div><button class="btn" id="copy" disabled>نسخ القائمة</button></div></div>
@@ -393,28 +426,77 @@ function aiFill(row,r){
   upd(); b.appendChild(vr);
 }
 let aiKeys=[], aiLabels=[];
+const DEF_CMD=`ابحث لي في الويب فعليًا (لا تعتمد على ذاكرتك) عن أرقام القطع الأصلية OEM للسيارة التالية، وقم بالتدقيق بعناية والمقارنة، ثم أخرج لي الأرقام الصحيحة.
+
+السيارة: {CAR}
+رقم الهيكل VIN: {VIN}
+المحرك: {ENGINE}
+
+القطع المطلوبة:
+{PARTS}
+
+المطلوب:
+1. ابحث في هذه المواقع واحدًا واحدًا: {SITES}. ثم في أي مصادر موثوقة أخرى.
+2. لا تكتب رقمًا لم تره فعلًا في صفحة ذلك الموقع، ولا تخمّن. إن لم تجد فاكتب "لم أجد".
+3. تأكد أن الرقم يخص هذا الموديل والسنة والجهة (يمين/يسار، أمام/خلف). نبّه على الأرقام المستبدلة (superseded) وعلى أي اختلاف بين المواقع.
+4. اكتب ملخصًا قصيرًا لكل قطعة: الرقم الأرجح وسبب الثقة به.`;
+const FORMAT_RULE=`
+
+في نهاية ردك اكتب كتلة كود واحدة فقط (بين ثلاث علامات backtick) فيها سطر لكل رقم وجدته بهذا الشكل بالضبط، بدون أي شرح داخلها:
+PART|SITE|NUMBER|URL
+حيث PART هو رقم القطعة في قائمتي (1 أو 2 ...)، وSITE اسم الموقع، وNUMBER رقم OEM، وURL رابط الصفحة التي رأيت فيها الرقم. سطر منفصل لكل موقع.`;
+const AI_PRESETS=[['Gemini','https://gemini.google.com/app'],['ChatGPT','https://chatgpt.com'],['Claude','https://claude.ai'],['Perplexity','https://www.perplexity.ai']];
+let cfg={url:AI_PRESETS[0][1],cmd:DEF_CMD,off:[]};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
+if(!Array.isArray(cfg.off))cfg.off=[];
+const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
+function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
+function applyAiLink(){
+  let host='الذكاء الاصطناعي'; try{host=new URL(cfg.url).hostname.replace(/^www\./,'')}catch(e){}
+  $('aiOpen').href=cfg.url; $('aiOpen').textContent='فتح '+host;
+}
+function openSheet(open){
+  $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
+  if(open){$('cfgUrl').value=cfg.url;$('cfgCmd').value=cfg.cmd;$('sheet').scrollTop=0}
+}
+$('menuBtn').onclick=()=>openSheet(true);
+$('sheetClose').onclick=()=>openSheet(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)openSheet(false)});
+AI_PRESETS.forEach(([n,u])=>{
+  const b=document.createElement('button'); b.className='btn s'; b.textContent=n;
+  b.onclick=()=>{$('cfgUrl').value=u}; $('presets').appendChild(b);
+});
+$('cfgUrlOk').onclick=()=>{
+  const u=$('cfgUrl').value.trim();
+  if(!/^https?:\/\/\S+$/i.test(u)){msg('اكتب رابطًا صحيحًا يبدأ بـ https://',false);return}
+  cfg.url=u; saveCfg(); applyAiLink(); flash($('cfgUrlOk'));
+};
+$('cfgCmdOk').onclick=()=>{cfg.cmd=$('cfgCmd').value; saveCfg(); flash($('cfgCmdOk'))};
+$('cfgCmdReset').onclick=()=>{cfg.cmd=DEF_CMD; $('cfgCmd').value=DEF_CMD; saveCfg(); flash($('cfgCmdReset'))};
+function renderChecks(){
+  const box=$('siteChecks'); box.innerHTML='';
+  SITES.forEach(([name])=>{
+    const l=document.createElement('label'); l.className='chk';
+    const c=document.createElement('input'); c.type='checkbox'; c.checked=!cfg.off.includes(name);
+    c.onchange=()=>{cfg.off=c.checked?cfg.off.filter(x=>x!==name):[...cfg.off,name]; saveCfg()};
+    const t=document.createElement('span'); t.textContent=name;
+    l.append(c,t); box.appendChild(l);
+  });
+}
+$('allOn').onclick=()=>{cfg.off=[];saveCfg();renderChecks()};
+$('allOff').onclick=()=>{cfg.off=SITES.map(x=>x[0]);saveCfg();renderChecks()};
+renderChecks(); applyAiLink();
+
 function aiPrompt(){
   const info=[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ');
   const eng=[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',car.EngineCylinders?car.EngineCylinders+' cyl':''].filter(Boolean).join(' ');
   aiKeys=[...selected.keys()]; aiLabels=aiKeys.map(k=>selected.get(k));
   const parts=aiKeys.map((k,i)=>(i+1)+'. '+queryFor(k).replace(/ OEM part number$/,'')+'   ['+aiLabels[i]+']').join('\n');
-  return `ابحث لي في الويب فعليًا (لا تعتمد على ذاكرتك) عن أرقام القطع الأصلية OEM للسيارة التالية، وقم بالتدقيق بعناية والمقارنة، ثم أخرج لي الأرقام الصحيحة.
-
-السيارة: ${info}
-رقم الهيكل VIN: ${vin}
-${eng?'المحرك: '+eng:''}
-
-القطع المطلوبة:
-${parts}
-
-المطلوب:
-1. ابحث في هذه المواقع الـ18 واحدًا واحدًا: ${SITES.map(s=>s[0]).join(', ')}. ثم في أي مصادر موثوقة أخرى.
-2. لا تكتب رقمًا لم تره فعلًا في صفحة ذلك الموقع، ولا تخمّن. إن لم تجد فاكتب "لم أجد".
-3. تأكد أن الرقم يخص هذا الموديل والسنة والجهة (يمين/يسار، أمام/خلف). نبّه على الأرقام المستبدلة (superseded) وعلى أي اختلاف بين المواقع.
-4. اكتب ملخصًا قصيرًا لكل قطعة: الرقم الأرجح وسبب الثقة به.
-5. في نهاية ردك اكتب كتلة كود واحدة فقط (بين ثلاث علامات backtick) فيها سطر لكل رقم وجدته بهذا الشكل بالضبط، بدون أي شرح داخلها:
-PART|SITE|NUMBER|URL
-حيث PART هو رقم القطعة في قائمتي أعلاه (1 أو 2 ...)، وSITE اسم الموقع، وNUMBER رقم OEM، وURL رابط الصفحة التي رأيت فيها الرقم. سطر منفصل لكل موقع.`;
+  const sites=SITES.map(x=>x[0]).filter(n=>!cfg.off.includes(n)).join(', ');
+  let t=cfg.cmd||DEF_CMD; const hasParts=t.includes('{PARTS}');
+  t=t.split('{CAR}').join(info).split('{VIN}').join(vin).split('{ENGINE}').join(eng||'-').split('{PARTS}').join(parts).split('{SITES}').join(sites);
+  if(!hasParts)t+='\n\nالقطع المطلوبة:\n'+parts;
+  return t+FORMAT_RULE;
 }
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}catch(e){
@@ -441,12 +523,13 @@ $('ai').onclick=()=>{
 };
 $('aiCopy').onclick=async()=>{
   if(!car||!selected.size){msg('اختر القطع وفك شفرة رقم الهيكل أولاً.');return}
+  if(SITES.every(x=>cfg.off.includes(x[0]))){msg('حدّد موقعًا واحدًا على الأقل من القائمة ☰.');return}
   await copyText(aiPrompt());
   const n=$('aiNote'); n.hidden=false;
-  n.textContent='تم نسخ الطلب. الصقه في Gemini، ثم انسخ كتلة الكود من رده والصقها في الخانة الثانية.';
+  n.textContent='تم نسخ الطلب. الصقه في الذكاء الاصطناعي، ثم انسخ كتلة الكود من رده والصقها في الخانة الثانية.';
 };
 $('aiParse').onclick=()=>{
-  if(!aiKeys.length){msg('اضغط "نسخ طلب Gemini" أولاً.');return}
+  if(!aiKeys.length){msg('اضغط "نسخ الطلب" أولاً.');return}
   const by=parseAi($('aiPaste').value), box=$('aiRes'); box.innerHTML='';
   msg(Object.keys(by).length?'':'لم أجد سطورًا بالشكل المطلوب. الصق كتلة الكود من رد Gemini.');
   aiKeys.forEach((k,i)=>{
