@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>أوتو أونلاين | Auto Online</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2530;--paper:#f2f3f5;--card:#fff;--line:#d9dde3;--amber:#e39b0f;--green:#23895a;--red:#c0392b;--mute:#667085}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;font-size:16px}
+.app{max-width:480px;margin:0 auto;padding:0 0 96px}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0 0 10px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+header h1 small{font-weight:500;font-size:13px;color:#aab4c2;direction:ltr}
+.vin{display:flex;gap:8px}
+.vin input{flex:1;min-width:0;border:2px solid transparent;border-radius:10px;padding:11px 12px;font:700 16px Tajawal,monospace;letter-spacing:1px;direction:ltr;text-transform:uppercase}
+.vin input:focus{outline:none;border-color:var(--amber)}
+button{font-family:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px;background:var(--amber);color:#1c2530}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--amber);outline-offset:2px}
+.msg{margin:10px 16px 0;font-size:14px;color:var(--red)}
+.msg.warn{color:#8a5a00}
+section{margin:12px 16px 0}
+.car{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.car h2{margin:0 0 8px;font-size:17px}
+.car dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.car dt{color:var(--mute)}.car dd{margin:0;font-weight:700;direction:ltr;text-align:right}
+.tray{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px;min-height:56px}
+.tray p{margin:6px 4px;color:var(--mute);font-size:14px}
+.chip{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:right;background:#eef6f1;border:1px solid #bfe0cd;border-radius:8px;padding:8px 10px;margin:0 0 6px;font-size:13.5px}
+.chip b{color:var(--green);font-size:18px;line-height:1}
+.find{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 15px Tajawal,sans-serif;margin:0 0 8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;overflow:hidden}
+summary{padding:12px 14px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{color:var(--mute);font-weight:500;font-size:13px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.item input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.item.hide{display:none}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.card2 .t{font-size:13.5px;margin-bottom:8px;line-height:1.5}
+.card2 .r{display:flex;gap:8px}
+.card2 input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:700 15px Tajawal,monospace;text-transform:uppercase}
+.btn.s{padding:9px 14px;font-size:14px;background:var(--ink);color:#fff}
+.qline{font-size:12.5px;color:var(--mute);direction:ltr;text-align:left;margin:6px 2px 10px;line-height:1.6;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.qline .links{direction:rtl;display:flex;gap:10px}
+.qline a{color:var(--ink);font-weight:700;text-decoration:underline}
+#resBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;overflow-x:auto;min-height:48px}
+.final{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.final h3{margin:0 0 8px;font-size:16px}
+.final table{width:100%;border-collapse:collapse;font-size:13.5px}
+.final td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}
+.final td.n{font-weight:800;direction:ltr;text-align:left;white-space:nowrap}
+.ok{color:var(--green)}.warn2{color:#8a5a00}.bad{color:var(--red)}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:480px;margin:0 auto}
+.bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
+.bar .btn:disabled{background:#b8c0cc}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>أوتو أونلاين <small>Auto Online</small></h1>
+<div class="vin">
+<input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
+<button class="btn" id="decode">فك الشفرة</button>
+</div>
+</header>
+<div id="msg" class="msg" role="status" hidden></div>
+<section id="carBox" hidden>
+<div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl></div>
+</section>
+<section>
+<button class="btn alt" id="toggle" aria-expanded="false">قائمة قطع الغيار</button>
+</section>
+<section id="listBox" hidden>
+<input class="find" id="find" placeholder="بحث داخل القائمة (عربي أو English)" aria-label="بحث داخل القائمة">
+<div id="groups"></div>
+</section>
+<section>
+<div class="tray" id="tray"></div>
+</section>
+<section>
+<button class="btn" id="search" style="width:100%">🔍 بحث</button>
+</section>
+<section id="findBox" hidden>
+<div id="cards"></div>
+<div class="qline">
+  <span id="qline"></span>
+  <div class="links">
+    <a id="cseLink" target="_blank" rel="noopener">بحث المواقع</a>
+    <a id="gLink" target="_blank" rel="noopener">فتح في جوجل</a>
+  </div>
+</div>
+<div id="resBox"></div>
+<button class="btn" id="match" style="width:100%;margin-top:10px">⚖ مطابقة</button>
+<div id="final" class="final" hidden>
+<h3>الجدول النهائي</h3>
+<table id="tbl"></table>
+</div>
+</section>
+</div>
+<div class="bar"><div><button class="btn" id="copy" disabled>نسخ القائمة</button></div></div>
+<script>
+const d=(ar,en,...ds)=>({ar,en,ds});
+const GROUPS=[
+["البودي والرفارف والأبواب",[
+d("غطاء محرك","Hood","F"),d("باب شنطة","Trunk Lid","R"),
+d("صدام أمامي","Front Bumper Cover","F"),d("صدام خلفي","Rear Bumper Cover","R"),
+d("رفرف أمامي","Front Fender","F - RH","F - LH"),d("رفرف خلفي","Rear Quarter Panel","R - RH","R - LH"),
+d("ستريتش رفرف أمامي","Wheel Arch Molding","F - RH","F - LH"),d("ستريتش رفرف خلفي","Wheel Arch Molding","R - RH","R - LH"),
+d("هلال الرفرف أمامي","Fender Liner","F - RH","F - LH"),d("هلال الرفرف خلفي","Fender Liner","R - RH","R - LH"),
+d("باب أمامي","Front Door","F - RH","F - LH"),d("باب خلفي","Rear Door","R - RH","R - LH"),
+d("مقبض باب أمامي","Front Door Handle","F - RH","F - LH"),d("مقبض باب خلفي","Rear Door Handle","R - RH","R - LH"),
+d("عتب جانبي","Rocker Panel","RH","LH"),d("شبك أمامي","Front Grille","F"),
+d("صاجية محرك سفلية","Engine Splash Shield","F - Lower"),d("غطاء محرك علوي","Engine Cover","Upper")]],
+["الأنوار والمرايا",[
+d("فنار أمامي","Headlight Assembly","F - RH","F - LH"),d("اسطوب خلفي","Tail Light Assembly","R - RH","R - LH"),
+d("فليتوري إشارة/ضباب","Fog Light","F - RH","F - LH"),d("مراية جانبية","Side View Mirror","RH","LH")]],
+["العفشة والعجلات (قطع الحوادث)",[
+d("مقص / كروشيرة أمامي","Control Arm","F - RH","F - LH"),d("مساعد / مسطوري أمامي","Front Strut","F - RH","F - LH"),
+d("مساعد / مسطوري خلفي","Rear Shock Absorber","R - RH","R - LH"),d("ركبة / فوزيلي عجل أمامي","Steering Knuckle","F - RH","F - LH"),
+d("ذراع / بيليير توازن أمامي","Sway Bar Link","F - RH","F - LH"),d("أكسل / عكس أمامي","CV Axle","F - RH","F - LH")]],
+["التبريد وعلبة المية والواحات",[
+d("رديتر ماء رئيسي","Main Radiator","F"),d("رديتر مكيف","A/C Condenser","F"),
+d("رديتر ثالث / مبرد تيربو أو قير","Auxiliary Radiator / Intercooler","F"),d("مروحة تبريد","Cooling Fan Assembly","F"),
+d("هواية دخول الهواء","Air Intake Duct","F"),d("قربة مية رديتر","Coolant Expansion Tank","F"),
+d("علبة مية الواحات","Windshield Washer Reservoir","F")]],
+["القواعد والأقفال والمسطوريات",[
+d("صدرية / حامل رديتر","Radiator Core Support","F"),d("قاعدة فنار","Headlight Bracket","F - RH","F - LH"),
+d("مثبت صدام أمامي","Front Bumper Bracket","F - RH","F - LH"),d("مثبت صدام خلفي","Rear Bumper Bracket","R - RH","R - LH"),
+d("مسطوري غطاء محرك","Hood Strut","F - RH","F - LH"),d("مسطوري باب شنطة","Trunk Strut","R - RH","R - LH"),
+d("قفل غطاء محرك","Hood Latch","F"),d("قفل باب شنطة","Trunk Lock Latch","R")]],
+["السلامة والإيرباج",[
+d("إيرباج ستارة سقف","Curtain Airbag","RH","LH"),d("إيرباج مقود / دركسيون","Steering Wheel Airbag","F"),
+d("إيرباج طبلون / راكب","Passenger Airbag","F"),d("حزام أمان أمامي","Seat Belt","F - RH","F - LH")]]
+];
+const $=id=>document.getElementById(id);
+const selected=new Map(), META={}, nums={};
+let car=null, vin='';
+
+const groupsEl=$('groups');
+GROUPS.forEach(([title,items],gi)=>{
+const det=document.createElement('details');
+const sum=document.createElement('summary');
+sum.innerHTML='<div></div><span></span>';
+sum.firstChild.textContent=title;
+const cnt=sum.lastChild; det.appendChild(sum);
+let n=0;
+items.forEach(p=>p.ds.forEach(dir=>{
+const key=gi+'|'+p.en+'|'+dir, label=`${p.ar} (${dir}) - ${p.en} (${dir})`;
+META[key]={en:p.en,dir};
+const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=label.toLowerCase();
+const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
+const tx=document.createElement('span'); tx.textContent=label;
+cb.onchange=()=>{cb.checked?selected.set(key,label):selected.delete(key);renderTray()};
