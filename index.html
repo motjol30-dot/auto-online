@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>أوتو أونلاين | Auto Online</title>
-<link rel="preconnect" href="https://googleapis.com">
-<link href="https://googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1c2530;--paper:#f2f3f5;--card:#fff;--line:#d9dde3;--amber:#e39b0f;--green:#23895a;--red:#c0392b;--mute:#667085}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,9 +45,8 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .card2 .r{display:flex;gap:8px}
 .card2 input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:700 15px Tajawal,monospace;text-transform:uppercase}
 .btn.s{padding:9px 14px;font-size:14px;background:var(--ink);color:#fff}
-.qline{font-size:12.5px;color:var(--mute);direction:ltr;text-align:left;margin:6px 2px 10px;line-height:1.6;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
-.qline .links{direction:rtl;display:flex;gap:10px}
-.qline a{color:var(--ink);font-weight:700;text-decoration:underline}
+.qline{font-size:12.5px;color:var(--mute);direction:ltr;text-align:left;margin:4px 2px 8px;line-height:1.6}
+.qline a{color:var(--ink);font-weight:700;direction:rtl;margin-inline-start:6px}
 #resBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;overflow-x:auto;min-height:48px}
 .final{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
 .final h3{margin:0 0 8px;font-size:16px}
@@ -63,48 +62,50 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 </head>
 <body>
 <div class="app">
-<header>
-<h1>أوتو أونلاين <small>Auto Online</small></h1>
-<div class="vin">
-<input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
-<button class="btn" id="decode">فك الشفرة</button>
+  <header>
+    <h1>أوتو أونلاين <small>Auto Online</small></h1>
+    <div class="vin">
+      <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
+      <button class="btn" id="decode">فك الشفرة</button>
+    </div>
+  </header>
+  <div id="msg" class="msg" role="status" hidden></div>
+
+  <section id="carBox" hidden>
+    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl></div>
+  </section>
+
+  <section>
+    <button class="btn alt" id="toggle" aria-expanded="false">قائمة قطع الغيار</button>
+  </section>
+
+  <section id="listBox" hidden>
+    <input class="find" id="find" placeholder="بحث داخل القائمة (عربي أو English)" aria-label="بحث داخل القائمة">
+    <div id="groups"></div>
+  </section>
+
+  <section>
+    <div class="tray" id="tray"></div>
+  </section>
+
+  <section>
+    <button class="btn" id="search" style="width:100%">🔍 بحث</button>
+  </section>
+
+  <section id="findBox" hidden>
+    <div id="cards"></div>
+    <div class="qline"><span id="qline"></span> <a id="gLink" target="_blank" rel="noopener">فتح في جوجل</a></div>
+    <div id="resBox"></div>
+    <button class="btn" id="match" style="width:100%;margin-top:10px">⚖️ مطابقة</button>
+    <div id="final" class="final" hidden>
+      <h3>الجدول النهائي</h3>
+      <table id="tbl"></table>
+    </div>
+  </section>
 </div>
-</header>
-<div id="msg" class="msg" role="status" hidden></div>
-<section id="carBox" hidden>
-<div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl></div>
-</section>
-<section>
-<button class="btn alt" id="toggle" aria-expanded="false">قائمة قطع الغيار</button>
-</section>
-<section id="listBox" hidden>
-<input class="find" id="find" placeholder="بحث داخل القائمة (عربي أو English)" aria-label="بحث داخل القائمة">
-<div id="groups"></div>
-</section>
-<section>
-<div class="tray" id="tray"></div>
-</section>
-<section>
-<button class="btn" id="search" style="width:100%">🔍 بحث</button>
-</section>
-<section id="findBox" hidden>
-<div id="cards"></div>
-<div class="qline">
-  <span id="qline"></span>
-  <div class="links">
-    <a id="cseLink" target="_blank" rel="noopener">بحث المواقع</a>
-    <a id="gLink" target="_blank" rel="noopener">فتح في جوجل</a>
-  </div>
-</div>
-<div id="resBox"></div>
-<button class="btn" id="match" style="width:100%;margin-top:10px">⚖ مطابقة</button>
-<div id="final" class="final" hidden>
-<h3>الجدول النهائي</h3>
-<table id="tbl"></table>
-</div>
-</section>
-</div>
+
 <div class="bar"><div><button class="btn" id="copy" disabled>نسخ القائمة</button></div></div>
+
 <script>
 const d=(ar,en,...ds)=>({ar,en,ds});
 const GROUPS=[
@@ -120,11 +121,11 @@ d("عتب جانبي","Rocker Panel","RH","LH"),d("شبك أمامي","Front Gri
 d("صاجية محرك سفلية","Engine Splash Shield","F - Lower"),d("غطاء محرك علوي","Engine Cover","Upper")]],
 ["الأنوار والمرايا",[
 d("فنار أمامي","Headlight Assembly","F - RH","F - LH"),d("اسطوب خلفي","Tail Light Assembly","R - RH","R - LH"),
-d("فليتوري إشارة/ضباب","Fog Light","F - RH","F - LH"),d("مراية جانبية","Side View Mirror","RH","LH")]],
+d("فليتوري ضباب/إشارة","Fog Light","F - RH","F - LH"),d("مراية جانبية","Side View Mirror","RH","LH")]],
 ["العفشة والعجلات (قطع الحوادث)",[
-d("مقص / كروشيرة أمامي","Control Arm","F - RH","F - LH"),d("مساعد / مسطوري أمامي","Front Strut","F - RH","F - LH"),
-d("مساعد / مسطوري خلفي","Rear Shock Absorber","R - RH","R - LH"),d("ركبة / فوزيلي عجل أمامي","Steering Knuckle","F - RH","F - LH"),
-d("ذراع / بيليير توازن أمامي","Sway Bar Link","F - RH","F - LH"),d("أكسل / عكس أمامي","CV Axle","F - RH","F - LH")]],
+d("كروشيرة / مقص أمامي","Control Arm","F - RH","F - LH"),d("مسطوري / مساعد أمامي","Front Strut","F - RH","F - LH"),
+d("مسطوري / مساعد خلفي","Rear Shock Absorber","R - RH","R - LH"),d("فوزيلي / ركبة عجل أمامي","Steering Knuckle","F - RH","F - LH"),
+d("بيلير / ذراع توازن أمامي","Sway Bar Link","F - RH","F - LH"),d("عكس / أكسل أمامي","CV Axle","F - RH","F - LH")]],
 ["التبريد وعلبة المية والواحات",[
 d("رديتر ماء رئيسي","Main Radiator","F"),d("رديتر مكيف","A/C Condenser","F"),
 d("رديتر ثالث / مبرد تيربو أو قير","Auxiliary Radiator / Intercooler","F"),d("مروحة تبريد","Cooling Fan Assembly","F"),
@@ -139,22 +140,163 @@ d("قفل غطاء محرك","Hood Latch","F"),d("قفل باب شنطة","Trunk
 d("إيرباج ستارة سقف","Curtain Airbag","RH","LH"),d("إيرباج مقود / دركسيون","Steering Wheel Airbag","F"),
 d("إيرباج طبلون / راكب","Passenger Airbag","F"),d("حزام أمان أمامي","Seat Belt","F - RH","F - LH")]]
 ];
+
 const $=id=>document.getElementById(id);
-const selected=new Map(), META={}, nums={};
+const selected=new Map(), META={}, nums={}; // selected: key -> label
 let car=null, vin='';
 
+// build list
 const groupsEl=$('groups');
 GROUPS.forEach(([title,items],gi)=>{
-const det=document.createElement('details');
-const sum=document.createElement('summary');
-sum.innerHTML='<div></div><span></span>';
-sum.firstChild.textContent=title;
-const cnt=sum.lastChild; det.appendChild(sum);
-let n=0;
-items.forEach(p=>p.ds.forEach(dir=>{
-const key=gi+'|'+p.en+'|'+dir, label=`${p.ar} (${dir}) - ${p.en} (${dir})`;
-META[key]={en:p.en,dir};
-const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=label.toLowerCase();
-const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
-const tx=document.createElement('span'); tx.textContent=label;
-cb.onchange=()=>{cb.checked?selected.set(key,label):selected.delete(key);renderTray()};
+  const det=document.createElement('details');
+  const sum=document.createElement('summary');
+  sum.innerHTML='<div></div><span></span>';
+  sum.firstChild.textContent=title;
+  const cnt=sum.lastChild; det.appendChild(sum);
+  let n=0;
+  items.forEach(p=>p.ds.forEach(dir=>{
+    const key=gi+'|'+p.en+'|'+dir, label=`${p.ar} (${dir}) - ${p.en} (${dir})`;
+    META[key]={en:p.en,dir};
+    const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=label.toLowerCase();
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
+    const tx=document.createElement('span'); tx.textContent=label;
+    cb.onchange=()=>{cb.checked?selected.set(key,label):selected.delete(key);renderTray()};
+    row.append(cb,tx); det.appendChild(row); n++;
+  }));
+  cnt.textContent=n; groupsEl.appendChild(det);
+});
+
+function renderTray(){
+  const t=$('tray'); t.innerHTML='';
+  if(!selected.size){const p=document.createElement('p');p.textContent='القطع التي تختارها تظهر هنا.';t.appendChild(p)}
+  selected.forEach((label,key)=>{
+    const b=document.createElement('button'); b.className='chip';
+    const s=document.createElement('span'); s.textContent=label;
+    const x=document.createElement('b'); x.textContent='×'; x.setAttribute('aria-label','إزالة');
+    b.append(s,x);
+    b.onclick=()=>{selected.delete(key);document.getElementById(key).checked=false;renderTray()};
+    t.appendChild(b);
+  });
+  $('copy').disabled=!selected.size;
+  finalRows=null;
+  if(!$('findBox').hidden){buildCards();$('final').hidden=true}
+}
+renderTray();
+
+$('toggle').onclick=()=>{
+  const box=$('listBox'); box.hidden=!box.hidden;
+  $('toggle').setAttribute('aria-expanded',String(!box.hidden));
+};
+$('find').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.item').forEach(r=>r.classList.toggle('hide',q&&!r.dataset.q.includes(q)));
+  if(q)document.querySelectorAll('details').forEach(x=>x.open=true);
+};
+
+function msg(text,warn){const m=$('msg');m.hidden=!text;m.textContent=text||'';m.className='msg'+(warn?' warn':'')}
+
+async function decode(){
+  vin=$('vin').value.trim().toUpperCase(); msg('');
+  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){msg('رقم الهيكل يجب أن يكون 17 خانة (بدون الحروف I و O و Q).');return}
+  $('decode').disabled=true; $('decode').textContent='...';
+  try{
+    const r=await fetch('/api/vin/'+vin); const j=await r.json();
+    if(!r.ok||j.error)throw new Error(j.error||'فشل فك الشفرة');
+    car=j; showCar(j);
+  }catch(e){msg(e.message||'فشل فك الشفرة');$('carBox').hidden=true;car=null}
+  $('decode').disabled=false; $('decode').textContent='فك الشفرة';
+}
+function showCar(j){
+  const rows=[["الشركة",j.Make],["الموديل",j.Model],["سنة الصنع",j.ModelYear],["المحرك",j.EngineModel],
+    ["السعة (لتر)",j.DisplacementL?(+j.DisplacementL).toFixed(1):''],["الأسطوانات",j.EngineCylinders],["الوقود",j.FuelTypePrimary],["الهيكل",j.BodyClass]]
+    .filter(r=>r[1]);
+  $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
+  const dl=$('carInfo'); dl.innerHTML='';
+  rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
+  $('carBox').hidden=false;
+  const make=(j.Make||'').toUpperCase(), yr=+j.ModelYear;
+  if(!/BMW|MERCEDES/.test(make)) msg('تنبيه: هذه السيارة ليست مرسيدس أو BMW، أو لم تُعرف من قاعدة NHTSA.',true);
+  else if(yr&&(yr<2018||yr>2026)) msg('تنبيه: سنة الصنع خارج النطاق 2018 - 2026.',true);
+}
+const CX='8385bc3f429294b9a';
+var finalRows=null;
+let cseReady=null;
+function loadCSE(){
+  if(cseReady)return cseReady;
+  cseReady=new Promise((ok,no)=>{
+    window.__gcse={parsetags:'explicit',callback:()=>{
+      google.search.cse.element.render({div:'resBox',tag:'searchresults-only',gname:'res'});ok()}};
+    const s=document.createElement('script');s.async=true;
+    s.src='https://cse.google.com/cse.js?cx='+CX;
+    s.onerror=()=>{cseReady=null;no()};
+    document.head.appendChild(s);
+  });
+  return cseReady;
+}
+function queryFor(key){
+  const m=META[key], side=/RH/.test(m.dir)?'Right':/LH/.test(m.dir)?'Left':'';
+  return [car&&car.Make,car&&car.Model,car&&car.ModelYear,side,m.en,'OEM part number'].filter(Boolean).join(' ');
+}
+async function runQuery(key){
+  const q=queryFor(key);
+  $('qline').textContent=q;
+  $('gLink').href='https://cse.google.com/cse?cx='+CX+'&q='+encodeURIComponent(q);
+  try{await loadCSE();google.search.cse.element.getElement('res').execute(q)}
+  catch(e){msg('تعذر تحميل نتائج جوجل هنا. استخدم رابط "فتح في جوجل".',true)}
+}
+function buildCards(){
+  const box=$('cards'); box.innerHTML='';
+  selected.forEach((label,key)=>{
+    const c=document.createElement('div'); c.className='card2';
+    const t=document.createElement('div'); t.className='t'; t.textContent=label;
+    const r=document.createElement('div'); r.className='r';
+    const inp=document.createElement('input'); inp.placeholder='الرقم الصحيح'; inp.value=nums[key]||''; inp.dir='ltr';
+    inp.setAttribute('aria-label','الرقم الصحيح: '+label);
+    inp.oninput=()=>{nums[key]=inp.value;finalRows=null;$('final').hidden=true};
+    const b=document.createElement('button'); b.className='btn s'; b.textContent='نتائج'; b.onclick=()=>runQuery(key);
+    r.append(inp,b); c.append(t,r); box.appendChild(c);
+  });
+}
+$('search').onclick=()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
+  msg(''); $('findBox').hidden=false; buildCards(); runQuery(selected.keys().next().value);
+  $('findBox').scrollIntoView({behavior:'smooth'});
+};
+$('match').onclick=()=>{
+  const rows=[]; let missing=0;
+  selected.forEach((label,key)=>{
+    const raw=(nums[key]||'').toUpperCase().replace(/[\s\-.]/g,'');
+    if(!raw){missing++;rows.push([label,'',0]);return}
+    const fine=/^\d{7}$|^\d{11}$|^[A-Z]\d{10}[A-Z0-9]{0,6}$/.test(raw);
+    rows.push([label,raw,fine?1:2]);
+  });
+  finalRows=rows.filter(r=>r[1]).map(r=>[r[0],r[1]]);
+  const tb=$('tbl'); tb.innerHTML='';
+  rows.forEach(([label,num,st])=>{
+    const tr=document.createElement('tr');
+    const a=document.createElement('td'); a.textContent=label;
+    const b=document.createElement('td'); b.className='n'; b.textContent=num||'—';
+    const c=document.createElement('td');
+    c.className=st===1?'ok':st===2?'warn2':'bad';
+    c.textContent=st===1?'✓':st===2?'تحقق من الصيغة':'ناقص';
+    tr.append(a,b,c); tb.appendChild(tr);
+  });
+  $('final').hidden=false;
+  msg(missing?'بعض القطع بلا رقم، ولن تدخل في القائمة المنسوخة.':'',true);
+};
+$('decode').onclick=decode;
+$('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
+
+$('copy').onclick=async()=>{
+  const head=car?[[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ')]:[];
+  const body=finalRows?finalRows.map((r,i)=>(i+1)+'. '+r[0]+' : '+r[1]):[...selected.values()].map((l,i)=>(i+1)+'. '+l);
+  const lines=[...head,vin?'VIN: '+vin:'','',...body].filter((x,i)=>x||i>0);
+  const text=lines.join('\n');
+  try{await navigator.clipboard.writeText(text)}catch(e){
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  const b=$('copy'); b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent='نسخ القائمة',1500);
+};
+</script>
+</body>
+</html>
