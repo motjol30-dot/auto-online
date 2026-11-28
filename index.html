@@ -110,6 +110,11 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .res summary{padding:6px 0;font-size:13px;color:var(--mute);font-weight:500}
 .res .full{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.8;max-height:50vh;overflow:auto}
 .num{background:#fff3c4;border-radius:3px;padding:0 2px;font-weight:800}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.btn.dark{background:var(--ink);color:#fff}
+.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:340px}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+select.find{background:#fff}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
@@ -145,22 +150,25 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
   </section>
 
   <section>
-    <button class="btn" id="ai" style="width:100%;margin-bottom:8px;background:var(--ink);color:#fff">🤖 بحث AI</button>
-    <button class="btn" id="ai" style="width:100%;background:var(--ink);color:#fff;margin-bottom:8px">✨ بحث AI</button>
-    <button class="btn" id="search" style="width:100%">🔍 بحث</button>
+    <div class="three"><button class="btn dark" id="ai1">بحث 1</button><button class="btn dark" id="ai2">بحث 2</button><button class="btn dark" id="ai3">بحث 3</button></div>
+        <button class="btn" id="search" style="width:100%">🔍 بحث</button>
     <div id="aiPanel" class="panel" hidden>
-      <div class="ptop"><div class="sh" style="margin:0">شاشة <span id="aiName">الذكاء الاصطناعي</span></div><a class="btn s lnk" id="aiOpen" href="#" target="_blank" rel="noopener">فتح</a></div>
+      <div class="ptop"><div class="sh" style="margin:0">شاشة بحث <span id="aiName">1</span></div><a class="btn s lnk" id="aiOpen" href="#" target="_blank" rel="noopener">فتح مستقل</a></div>
+      <div class="frame"><iframe id="aiFrame" title="شاشة البحث" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe></div>
+      <div class="sh2">إن ظهرت الشاشة فارغة فالموقع يمنع عرضه داخل الصفحات، واستخدم "فتح مستقل".</div>
+      <div class="sh2">القطعة (تُستعمل مكان {q} في الرابط)</div>
+      <select id="aiPart" class="find" aria-label="القطعة"></select>
       <div class="sh2">الطلب (اكتب أو عدّل)</div>
       <textarea id="aiReq" rows="5" aria-label="الطلب"></textarea>
       <textarea id="aiReq2" rows="2" hidden aria-label="الطلب الثاني"></textarea>
       <button class="btn" id="aiSearch" style="width:100%;margin-top:8px">بحث</button>
       <div id="aiNote" class="note" role="status" hidden></div>
-      <div class="sh2">الصق رد الذكاء الاصطناعي هنا</div>
-      <textarea id="aiPaste" rows="4" aria-label="رد البحث"></textarea>
+      <div class="sh2">الصق النتيجة هنا</div>
+      <textarea id="aiPaste" rows="4" aria-label="نتيجة البحث"></textarea>
       <div id="aiOut" hidden></div>
       <button class="btn alt" id="aiMatch" style="margin-top:12px">مطابقة</button>
-      <div class="sh2" id="aiPaste2Lbl" hidden>الصق رد المطابقة هنا</div>
-      <textarea id="aiPaste2" rows="4" hidden aria-label="رد المطابقة"></textarea>
+      <div class="sh2" id="aiPaste2Lbl" hidden>الصق نتيجة المطابقة هنا</div>
+      <textarea id="aiPaste2" rows="4" hidden aria-label="نتيجة المطابقة"></textarea>
       <div id="aiOut2" hidden></div>
       <button class="btn s" id="aiCopyOut" style="margin-top:8px" hidden>نسخ النتيجة</button>
     </div>
@@ -184,10 +192,11 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
   <div class="sheet-in">
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
-    <h3>1) موقع الذكاء الاصطناعي</h3>
-    <div class="presets" id="presets"></div>
-    <input type="text" id="cfgUrl" dir="ltr" inputmode="url" placeholder="https://..." aria-label="رابط موقع الذكاء الاصطناعي">
-    <button class="btn" id="cfgUrlOk" style="width:100%">OK</button>
+    <h3>1) روابط البحث (تُعرض داخل الصفحة)</h3>
+    <p class="hint">ضع رابط الموقع في كل خانة. وإن أردت أن يبحث تلقائيًا فاكتب داخل الرابط {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل)، مثل: https://موقعك/search?q={q}</p>
+    <div id="urlRows"></div>
+    <div id="urlErr" class="hint" style="color:var(--red)" hidden></div>
+    <button class="btn" id="urlsOk" style="width:100%">OK</button>
 
     <h3>2) الأمر الأول: البحث</h3>
     <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة، {SITES} المواقع المحددة في القائمة تحت.</p>
@@ -406,31 +415,35 @@ const DEF_CMD=`ابحث لي في الويب فعليًا (لا تعتمد عل�
 2. لا تكتب رقمًا لم تره فعلًا في صفحة ذلك الموقع، ولا تخمّن. إن لم تجد فاكتب "لم أجد".
 3. تأكد أن الرقم يخص هذا الموديل والسنة والجهة (يمين/يسار، أمام/خلف). نبّه على الأرقام المستبدلة (superseded) وعلى أي اختلاف بين المواقع.
 4. اكتب ملخصًا قصيرًا لكل قطعة: الرقم الأرجح وسبب الثقة به.`;
-const AI_PRESETS=[['Gemini','https://gemini.google.com/app'],['ChatGPT','https://chatgpt.com'],['Claude','https://claude.ai'],['Perplexity','https://www.perplexity.ai']];
 const MATCH_CMD='طابق أرقام القطع في الـ 18 موقع، وأعطني الأرقام الصحيحة والأكثر نتيجة فقط مع أسماء القطع.';
-let cfg={url:AI_PRESETS[0][1],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
+let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
+if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
-function aiHost(){try{return new URL(cfg.url).hostname.replace(/^www\./,'')}catch(e){return 'الذكاء الاصطناعي'}}
-function applyAiLink(){$('aiOpen').href=cfg.url;$('aiOpen').textContent='فتح';$('aiName').textContent=aiHost()}
+let curSlot=0;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
   $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
-  if(open){$('cfgUrl').value=cfg.url;$('cfgCmd').value=cfg.cmd;$('cfgMatch').value=cfg.match||MATCH_CMD;$('sheet').scrollTop=0}
+  if(open){renderUrlRows();$('cfgCmd').value=cfg.cmd;$('cfgMatch').value=cfg.match||MATCH_CMD;$('sheet').scrollTop=0}
 }
 $('menuBtn').onclick=()=>openSheet(true);
 $('sheetClose').onclick=()=>openSheet(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)openSheet(false)});
 $('cfgCmdOk').onclick=()=>{cfg.cmd=$('cfgCmd').value; saveCfg(); flash($('cfgCmdOk'))};
-AI_PRESETS.forEach(([n,u])=>{
-  const b=document.createElement('button'); b.className='btn s'; b.textContent=n;
-  b.onclick=()=>{$('cfgUrl').value=u}; $('presets').appendChild(b);
-});
-$('cfgUrlOk').onclick=()=>{
-  const u=$('cfgUrl').value.trim();
-  if(!/^https?:\/\/\S+$/i.test(u)){msg('اكتب رابطًا صحيحًا يبدأ بـ https://');return}
-  cfg.url=u; saveCfg(); applyAiLink(); flash($('cfgUrlOk'));
+function renderUrlRows(){
+  const box=$('urlRows'); box.innerHTML='';
+  cfg.urls.forEach((u,i)=>{
+    const lab=document.createElement('div'); lab.className='sh2'; lab.textContent='رابط بحث '+(i+1);
+    const inp=document.createElement('input'); inp.type='text'; inp.id='urlIn'+i; inp.dir='ltr'; inp.inputMode='url';
+    inp.placeholder='https://...'; inp.value=u; inp.setAttribute('aria-label','رابط بحث '+(i+1));
+    box.append(lab,inp);
+  });
+}
+$('urlsOk').onclick=()=>{
+  const vals=[0,1,2].map(i=>$('urlIn'+i).value.trim()), er=$('urlErr');
+  if(vals.some(v=>v&&!/^https?:\/\/\S+$/i.test(v))){er.hidden=false; er.textContent='كل رابط يجب أن يبدأ بـ https://'; return}
+  er.hidden=true; cfg.urls=vals; saveCfg(); flash($('urlsOk'));
 };
 $('cfgMatchOk').onclick=()=>{cfg.match=$('cfgMatch').value; saveCfg(); flash($('cfgMatchOk'))};
 $('cfgMatchReset').onclick=()=>{cfg.match=MATCH_CMD; $('cfgMatch').value=MATCH_CMD; saveCfg(); flash($('cfgMatchReset'))};
@@ -447,7 +460,7 @@ function renderChecks(){
 }
 $('allOn').onclick=()=>{cfg.off=[];saveCfg();renderChecks()};
 $('allOff').onclick=()=>{cfg.off=SITES.map(x=>x[0]);saveCfg();renderChecks()};
-renderChecks(); applyAiLink();
+renderChecks();
 
 function aiPrompt(){
   const info=[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ');
@@ -469,6 +482,7 @@ const NUM_SRC='(?:\\b[A-Z][ -]?)?\\d(?:[ -]?\\d){6,13}\\b';
 const normNum=x=>x.toUpperCase().replace(/[\s-]/g,'');
 const okNum=n=>/^[A-Z]?\d{7,13}$/.test(n);
 let lastRes2='';
+$('aiReq').addEventListener('input',()=>{$('aiReq').dataset.auto='0'});
 function renderResult(text,el){
   const clean=cleanAi(text);
   const counts=new Map();
@@ -501,21 +515,37 @@ function renderResult(text,el){
   d.append(sm,full); el.appendChild(d);
 }
 function noteShow(t){const n=$('aiNote'); n.hidden=false; n.textContent=t}
-$('aiReq').addEventListener('input',()=>{$('aiReq').dataset.auto='0'});
-$('ai').onclick=()=>{
+function fillParts(){
+  const sel=$('aiPart'), prev=sel.value; sel.innerHTML='';
+  selected.forEach((label,key)=>{const o=document.createElement('option'); o.value=key; o.textContent=label; sel.appendChild(o)});
+  if(prev&&selected.has(prev))sel.value=prev;
+}
+function slotUrl(n){
+  const u=(cfg.urls[n]||'').trim(); if(!u)return '';
+  const key=$('aiPart').value, q=key&&META[key]?queryFor(key).replace(/ OEM part number$/,''):'';
+  return u.split('{q}').join(encodeURIComponent(q)).split('{vin}').join(encodeURIComponent(vin));
+}
+function loadFrame(){const u=slotUrl(curSlot); $('aiFrame').src=u||'about:blank'; $('aiOpen').href=u||'#'}
+function openSlot(n){
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
-  msg(''); $('aiPanel').hidden=false; applyAiLink();
+  if(!(cfg.urls[n]||'').trim()){msg('ضع رابط بحث '+(n+1)+' في القائمة ☰ أولاً.');return}
+  curSlot=n; msg(''); $('aiPanel').hidden=false; $('aiName').textContent=n+1;
+  fillParts();
   const ta=$('aiReq');
   if(!ta.value.trim()||ta.dataset.auto!=='0'){ta.value=aiPrompt(); ta.dataset.auto='1'}
+  loadFrame();
   $('aiPanel').scrollIntoView({behavior:'smooth'});
-};
+}
+$('ai1').onclick=()=>openSlot(0);
+$('ai2').onclick=()=>openSlot(1);
+$('ai3').onclick=()=>openSlot(2);
+$('aiPart').onchange=loadFrame;
 $('aiSearch').onclick=async()=>{
   const q=$('aiReq').value.trim();
   if(!q){msg('اكتب الطلب أولاً.');return}
-  msg(''); window.open(cfg.url,'_blank','noopener');
-  await copyText(q);
-  noteShow('تم نسخ الطلب. الصقه في '+aiHost()+' ثم انسخ رده والصقه في الخانة أدناه.');
+  msg(''); loadFrame(); await copyText(q);
+  noteShow('تم نسخ الطلب. الصقه في خانة الموقع داخل الشاشة أعلاه، ثم انسخ النتيجة والصقها في الخانة أدناه.');
 };
 $('aiPaste').addEventListener('input',()=>{
   const v=$('aiPaste').value.trim(), b=$('aiSearch');
@@ -528,7 +558,7 @@ $('aiMatch').onclick=async()=>{
   $('aiPaste2Lbl').hidden=false; $('aiPaste2').hidden=false;
   const q=r2.value.trim(); if(!q){msg('الأمر الثاني فارغ.');return}
   await copyText(q);
-  noteShow('تم نسخ أمر المطابقة. الصقه في نفس محادثة '+aiHost()+' ثم انسخ رده والصقه في الخانة تحت زر مطابقة.');
+  noteShow('تم نسخ أمر المطابقة. الصقه في الشاشة أعلاه، ثم انسخ النتيجة والصقها في الخانة تحت زر مطابقة.');
 };
 $('aiPaste2').addEventListener('input',()=>{
   const v=$('aiPaste2').value.trim(), b=$('aiMatch');
