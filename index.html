@@ -115,11 +115,11 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:340px}
 .frame iframe{width:100%;height:100%;border:0;display:block}
 select.find{background:#fff}
-.onl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:#d5dbe4}
-.onl input{width:20px;height:20px;accent-color:var(--amber)}
 .barin{display:flex;gap:8px}.barin .btn{flex:1}
 .bar .btn.wa{background:#fff;color:#128c4a;border:2px solid #128c4a}
 .bar .btn.wa:disabled{background:#eef0f3;color:#98a2b3;border-color:#d0d5dd}
+.res .lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.res .lk a{font-size:12.5px;color:var(--ink);background:#f2f3f5;border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none;direction:ltr}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
@@ -134,7 +134,6 @@ select.find{background:#fff}
       <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
       <button class="btn" id="decode">فك الشفرة</button>
     </div>
-    <label class="onl"><input type="checkbox" id="onl"> بحث حي (Online)</label>
   </header>
   <div id="msg" class="msg" role="status" hidden></div>
 
@@ -259,6 +258,12 @@ d("إيرباج ستارة سقف","Curtain Airbag","RH","LH"),d("إيرباج �
 d("إيرباج طبلون / راكب","Passenger Airbag","F"),d("حزام أمان أمامي","Seat Belt","F - RH","F - LH")]]
 ];
 
+// extra parts from the 100-part dictionary (new ones only)
+GROUPS.push(["الهيكل الخارجي والصدامات (القاموس الموسّع)",[d("حشوة صدام أمامي","Front Bumper Absorber",""),d("عارضة صدام أمامي","Front Bumper Reinforcement Bar",""),d("عارضة صدام خلفي","Rear Bumper Reinforcement Bar",""),d("شبك أمامي علوي","Front Upper Grille",""),d("شبك صدام سفلي","Front Lower Bumper Grille",""),d("غطاء هوك صدام","Tow Hook Eye Cover",""),d("دفيوزر خلفي","Rear Bumper Diffuser",""),d("سبويلر / جناح خلفي","Rear Trunk Spoiler",""),d("مفصلة كبوت","Hood Hinge","RH","LH"),d("باب شنطة هاتشباك/دفع رباعي","Tailgate Liftgate",""),d("مفصلة شنطة","Trunk Hinge","RH","LH"),d("كالون / قفل باب","Door Lock Actuator","F - RH","F - LH","R - RH","R - LH"),d("ماكينة زجاج باب","Window Regulator","F - RH","F - LH","R - RH","R - LH"),d("مفصلة باب","Door Hinge","F - RH","F - LH","R - RH","R - LH"),d("زجاج مراية جانبية","Mirror Glass","RH","LH"),d("غطاء مراية","Mirror Cap Cover","RH","LH"),d("غطاء خزان وقود","Fuel Filler Door",""),d("سقف بانوراما / فتحة سقف","Sunroof Glass Panel","")]]);
+GROUPS.push(["الإنارة والكهرباء الخارجية (القاموس الموسّع)",[d("كنترول / محول فنار","Headlight Control Module Ballast","RH","LH"),d("اسطوب خلفي داخلي (بالشنطة)","Inner Tail Light Assembly","RH","LH"),d("عاكس صدام خلفي","Rear Bumper Reflector","RH","LH"),d("إشارة مراية جانبية","Mirror Turn Signal Lamp","RH","LH"),d("لمبة فرامل علوية","Third Brake Light",""),d("حساس ركن / باركنج","Parking Assist Sensor","F","R"),d("رادار أمامي","Front Distance Radar Sensor","F"),d("كاميرا أمامية / خلفية","Surround View Camera","F","R"),d("رشاش ماء فنار","Headlight Washer Nozzle","RH","LH"),d("موتور مساحات زجاج","Windshield Wiper Motor",""),d("ذراع مساحة","Windshield Wiper Arm","RH","LH")]]);
+GROUPS.push(["التبريد والمحرك والتكييف (القاموس الموسّع)",[d("مبرد زيت محرك","Engine Oil Cooler",""),d("مبرد زيت جيربوكس","Transmission Oil Cooler",""),d("علبة فلتر هواء","Air Cleaner Filter Box",""),d("طرمبة ماء","Water Pump",""),d("ثيرموستات","Engine Coolant Thermostat",""),d("كمبروسر مكيف","A/C Compressor",""),d("دينامو شحن","Alternator",""),d("سلف تشغيل","Starter Motor",""),d("كرسي محرك","Engine Mount","RH","LH"),d("كرسي جيربوكس","Transmission Mount",""),d("حساس هواء (ماف)","Mass Air Flow Sensor",""),d("حساس شكمان (أكسجين)","Oxygen O2 Sensor","")]]);
+GROUPS.push(["نظام التعليق والتوجيه والفرامل (القاموس الموسّع)",[d("مقص أمامي علوي","Front Upper Control Arm","F - RH","F - LH"),d("مقص خلفي","Rear Control Arm","R - RH","R - LH"),d("ياى / سوستة","Coil Spring","F - RH","F - LH","R - RH","R - LH"),d("بطاحة مساعد","Strut Mount","F - RH","F - LH"),d("فلنجة / رولمان بلي عجل","Wheel Hub Bearing Assembly","F - RH","F - LH","R - RH","R - LH"),d("عمود توازن","Stabilizer Sway Bar",""),d("بارة دركسيون خارجية","Outer Tie Rod End","RH","LH"),d("بارة دركسيون داخلية","Inner Tie Rod End","RH","LH"),d("علبة دركسيون","Steering Rack and Pinion",""),d("كليبر فرامل","Brake Caliper","F - RH","F - LH","R - RH","R - LH"),d("هوب / ديسك فرامل","Brake Rotor Disc","F - RH","F - LH","R - RH","R - LH"),d("تيل / فحمات فرامل","Brake Pad Set",""),d("حساس سرعة عجل (ABS)","ABS Wheel Speed Sensor","F - RH","F - LH","R - RH","R - LH"),d("قنطرة أمامية","Front Subframe Crossmember",""),d("قنطرة خلفية","Rear Subframe Crossmember","")]]);
+GROUPS.push(["السلامة الداخلية (القاموس الموسّع)",[d("إيرباج كرسي","Seat Side Airbag","RH","LH"),d("إيرباج ركبة","Knee Airbag","RH","LH"),d("حزام أمان خلفي","Rear Seat Belt Assembly","R - RH","R - LH"),d("كنترول إيرباج","Airbag Control Module SRS","")]]);
 const $=id=>document.getElementById(id);
 const selected=new Map(), META={}, nums={}; // selected: key -> label
 let car=null, vin='';
@@ -273,7 +278,7 @@ GROUPS.forEach(([title,items],gi)=>{
   const cnt=sum.lastChild; det.appendChild(sum);
   let n=0;
   items.forEach(p=>p.ds.forEach(dir=>{
-    const key=gi+'|'+p.en+'|'+dir, label=`${p.ar} (${dir}) - ${p.en} (${dir})`;
+    const key=gi+'|'+p.en+'|'+dir, label=dir?`${p.ar} (${dir}) - ${p.en} (${dir})`:`${p.ar} - ${p.en}`;
     META[key]={en:p.en,dir};
     const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=label.toLowerCase();
     const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
@@ -634,7 +639,6 @@ function vinMaps(j){
   list.forEach(([n,u])=>{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent='خريطة '+n; box.appendChild(a)});
 }
 // ---------- online toggle ----------
-$('onl').onchange=()=>{try{localStorage.setItem('onl',$('onl').checked?'1':'0')}catch(e){}};
 // ---------- automatic search + matching (server -> OpenRouter) ----------
 async function postJson(url,body){
   for(let t=0;t<2;t++){
@@ -654,31 +658,40 @@ $('aiAuto').onclick=async()=>{
   msg('');
   const keys=[...selected.keys()];
   const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),query:queryFor(k).replace(/ OEM part number$/,'')}));
-  const payload={
-    car:{make:car.Make,model:car.Model,year:car.ModelYear,vin,
-      engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')},
-    parts, online:$('onl').checked
-  };
+  const carInfo={make:car.Make,model:car.Model,year:car.ModelYear,vin,
+    engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
   const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
-  st.hidden=false; st.className='res'; st.textContent='المرحلة 1 من 2: البحث في المواقع'+(payload.online?' (بحث حي)':'')+'... قد يستغرق دقيقة أو أكثر.';
+  st.hidden=false; st.className='res'; st.style.color='';
+  st.textContent='المرحلة 1 من 2: البحث في المواقع الـ30... قد يستغرق دقيقة.';
   try{
-    const s1=await postJson('/api/auto/search',payload);
-    st.textContent='المرحلة 2 من 2: المطابقة...';
-    const s2=await postJson('/api/auto/match',{...payload,stage1:s1.text});
+    const s1=await postJson('/api/auto/search',{car:carInfo,parts});
+    st.textContent='المرحلة 2 من 2: التدقيق والمطابقة...';
+    const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
     st.innerHTML='';
+    const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};
+    if(!s1.engines||(!s1.engines.serper&&!s1.engines.exa))info('لم يُضبط مفتاح SERPER_API_KEY على السيرفر، فاستُخدم البحث الاحتياطي فقط وقد لا يعطي نتائج.');
+    if(s2.warn)info(s2.warn);
+    info(s2.source==='ai'?'المطابقة: مدقَّقة بالذكاء الاصطناعي':'المطابقة: تصويت محلي بدون ذكاء اصطناعي');
     s2.results.forEach(r=>{
       const k=keys[r.id-1]; if(!k)return;
       if(r.number)nums[k]=r.number;
-      const row=document.createElement('div'); row.className='nr '+(r.number?'green':'red');
+      const lv=r.number?(r.hosts>=2?'green':'yellow'):'red';
+      const row=document.createElement('div'); row.className='nr '+lv;
       const l=document.createElement('span'); l.textContent=selected.get(k); l.style.fontSize='12.5px';
       const n=document.createElement('span'); n.className='nn'; n.textContent=r.number||'فارغ — راجع يدويًا';
       row.append(l,n); st.appendChild(row);
-      if(r.note){const t=document.createElement('div'); t.className='sh2'; t.textContent=r.note; st.appendChild(t)}
+      if(r.number){
+        const lk=document.createElement('div'); lk.className='lk';
+        const c=document.createElement('span'); c.className='sh2'; c.style.margin='0'; c.textContent=r.hosts+(r.hosts===1?' موقع:':' مواقع:'); lk.appendChild(c);
+        (r.links||[]).filter(x=>/^https?:\/\//.test(x.u)).forEach(x=>{const a=document.createElement('a'); a.href=x.u; a.target='_blank'; a.rel='noopener'; a.textContent=x.h; lk.appendChild(a)});
+        st.appendChild(lk);
+      }
+      if(r.note)info(r.note);
     });
     saveState();
     $('findBox').hidden=false; buildCards(); finalRows=null; $('match').onclick();
   }catch(e){st.className='res'; st.textContent=e.message||'فشل البحث'; st.style.color='var(--red)'; b.disabled=false; return}
-  st.style.color=''; b.disabled=false;
+  b.disabled=false;
 };
 // ---------- restore last session ----------
 (function restore(){
@@ -691,7 +704,6 @@ $('aiAuto').onclick=async()=>{
       Object.assign(nums,st.nums||{});
       renderTray();
     }
-    if(localStorage.getItem('onl')==='1')$('onl').checked=true;
   }catch(e){}
   stateReady=true;
 })();
