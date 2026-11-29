@@ -341,7 +341,7 @@ function showCar(j){
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  $('carBox').hidden=false; vinMaps(j);
+  $('carBox').hidden=false;
   const make=(j.Make||'').toUpperCase(), yr=+j.ModelYear;
   if(!/BMW|MERCEDES/.test(make)) msg('تنبيه: هذه السيارة ليست مرسيدس أو BMW، أو لم تُعرف من قاعدة NHTSA.',true);
   else if(yr&&(yr<2018||yr>2026)) msg('تنبيه: سنة الصنع خارج النطاق 2018 - 2026.',true);
@@ -632,18 +632,6 @@ function saveState(){
   if(!stateReady)return;
   try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums}))}catch(e){}
 }
-// ---------- VIN map buttons under the car card ----------
-function vinMaps(j){
-  let box=$('vinMaps');
-  if(!box){box=document.createElement('div'); box.id='vinMaps'; box.className='sites'; box.style.marginTop='10px'; $('carBox').firstElementChild.appendChild(box)}
-  box.innerHTML='';
-  const g=t=>'https://www.google.com/search?q='+encodeURIComponent(t);
-  const list=[['PartsSouq','https://partsouq.com/en/search/all?q='+encodeURIComponent(vin)],['LLLParts',g('site:lllparts.com '+vin)]];
-  if(/BMW/i.test(j.Make||''))list.push(['RealOEM',g('site:realoem.com '+vin)]);
-  if(/MERCEDES/i.test(j.Make||''))list.push(['MB Parts Center',g('site:mbpartscenter.com '+vin)],['MB Parts Giant',g('site:mbpartsgiant.com '+vin)],['7zap',g('site:7zap.com '+vin)]);
-  list.forEach(([n,u])=>{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent='خريطة '+n; box.appendChild(a)});
-}
-// ---------- online toggle ----------
 // ---------- automatic search + matching (server -> OpenRouter) ----------
 async function postJson(url,body){
   for(let t=0;t<2;t++){
@@ -660,12 +648,13 @@ async function postJson(url,body){
 function engineChips(en,s2,sc){
   const box=document.createElement('div'); box.className='chips';
   const word={ok:'يبحث ✓',fail:'لا يعمل ✗',empty:'لا نتائج',off:'غير مفعّل',unused:'لم يُستخدم'};
-  [['serper','سبارك'],['exa','إكسل'],['tavily','تافيلي'],['duckduckgo','المجاني']].forEach(([k,n])=>{
+  [['gemini','جيميناي'],['serper','سبارك'],['exa','إكسل'],['tavily','تافيلي'],['duckduckgo','المجاني']].forEach(([k,n])=>{
     const state=(en&&en[k])||'unused', c=document.createElement('span');
     c.className='chip2 e-'+state; c.textContent=n+(sc&&sc[k]?' ('+sc[k]+' موقعًا) ':' ')+word[state]; box.appendChild(c);
   });
   const ai=s2&&s2.source==='ai'?'ok':(en&&en.ai?'fail':'off'), c=document.createElement('span');
-  c.className='chip2 e-'+ai; c.textContent='الذكاء الاصطناعي '+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
+  const who=s2&&s2.who==='gemini'?'جيميناي':s2&&s2.who==='deepseek'?'ديب سيك':'';
+  c.className='chip2 e-'+ai; c.textContent='التدقيق'+(who?' ('+who+') ':' ')+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
   return box;
 }
 $('aiAuto').onclick=async()=>{
@@ -678,10 +667,10 @@ $('aiAuto').onclick=async()=>{
     engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
   const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
   st.hidden=false; st.className='res'; st.style.color='';
-  st.textContent='المرحلة 1 من 2: كل المحركات تبحث معًا (سبارك 20 موقعًا، إكسل 10، تافيلي والمجاني 30)... قد يستغرق دقيقة.';
+  st.textContent='المرحلة 1 من 2: جيميناي يبحث في جوجل، وما لم يجده تبحث عنه المحركات (سبارك 10، إكسل 10، تافيلي 5، المجاني 5)... قد يستغرق دقيقة.';
   try{
     const s1=await postJson('/api/auto/search',{car:carInfo,parts});
-    st.textContent='المرحلة 2 من 2: الفلتر المحلي + فلتر الذكاء الاصطناعي ثم المقارنة...';
+    st.textContent='المرحلة 2 من 2: الفلتر المحلي ثم تدقيق جيميناي (وديب سيك إن فشل) ثم المقارنة...';
     const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
     st.innerHTML='';
     const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};

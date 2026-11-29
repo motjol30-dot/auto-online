@@ -3,13 +3,16 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const SERPER = process.env.SERPER_API_KEY;          // 1st engine: serper.dev (Google results)
-const EXA = process.env.EXA_API_KEY;                // 2nd engine: exa.ai
-const TAVILY = process.env.TAVILY_API_KEY;          // 3rd engine: tavily.com (also works without a key, with a lower limit)
-const OR_KEY = process.env.OPENROUTER_API_KEY;      // layer 2: AI filter
+const GEMINI = process.env.GEMINI_API_KEY;          // FIRST: Gemini searches Google itself, then also judges the numbers
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_FALLBACK = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash'; // used if Google refuses the first model for this key
+const SERPER = process.env.SERPER_API_KEY;          // fallback engine 1: serper.dev (Google results)
+const EXA = process.env.EXA_API_KEY;                // fallback engine 2: exa.ai
+const TAVILY = process.env.TAVILY_API_KEY;          // fallback engine 3: tavily.com (also works without a key, with a lower limit)
+const OR_KEY = process.env.OPENROUTER_API_KEY;      // LAST resort AI (DeepSeek or any OpenRouter model) if Gemini fails
 const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
-// 4th engine: DuckDuckGo (no key)
+// fallback engine 4: DuckDuckGo (no key)
 
 // ---- the 30 sites in priority order ----
 const SITES = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com',
@@ -179,31 +182,70 @@ function collect(results, part, kind, map, eng) {
   });
   return added;
 }
-// Every engine searches its own share of the 30 sites, ALL AT THE SAME TIME:
-//   serper -> first 20 sites (two queries of 10, because Google limits a query to ~32 terms)
-//   exa    -> the other 10 sites
-//   tavily and duckduckgo -> all 30 sites each
+// ---------- Gemini (Google Search grounding) ----------
+async function geminiCall(prompt, search) {
+  const models = [GEMINI_MODEL, GEMINI_FALLBACK].filter((m, i, a) => m && a.indexOf(m) === i);
+  let lastErr;
+  for (const model of models) {
+    const body = { contents: [{ parts: [{ text: prompt }] }] };
+    if (search) body.tools = [{ google_search: {} }]; else body.generationConfig = { responseMimeType: 'application/json' };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI }, body: JSON.stringify(body), signal: T(90000)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      const c = (j.candidates || [])[0] || {};
+      const text = ((c.content || {}).parts || []).map(p => p.text || '').join('');
+      const titles = (((c.groundingMetadata || {}).groundingChunks) || []).map(x => ((x.web && x.web.title) || '').toLowerCase());
+      return { text, titles, model };
+    }
+    lastErr = new Error((j.error && j.error.message) || ('gemini ' + r.status));
+    if (![400, 403, 404].includes(r.status)) throw lastErr;     // quota or server trouble: another model will not help
+  }
+  throw lastErr;
+}
+// Gemini searches Google for one part (the 30 sites first), then we keep only findings whose website really appears in Google's own sources
+async function geminiSearch(part, car, kind, map, stat) {
+  const s = stat.gemini; s.a++;
+  try {
+    const { text, titles } = await geminiCall(`Find the genuine OEM part number for this car part by searching Google.
+Car: ${car.make} ${car.model} ${car.year}${car.engine ? ', engine ' + car.engine : ''}, VIN ${car.vin}
+Part: ${part.query}
+Search these websites first, then other reliable catalogs: ${SITES.join(', ')}.
+Return ONLY this JSON, no other text:
+{"findings":[{"site":"domain","number":"OEM part number","url":"exact page URL","title":"page title","text":"short exact text from the page that contains the number"}]}
+Rules: report only numbers you actually saw on a page; never guess or invent; it must fit this model, year and side/position; if nothing found return {"findings":[]}.`, true);
+    let data = {}; try { data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}
+    const results = (Array.isArray(data.findings) ? data.findings : []).filter(f => {
+      const h = hostOf(f.url || ''); return h && titles.some(t => t && (h.includes(t) || t.includes(h)));
+    }).map(f => ({ title: String(f.title || f.site || ''), link: f.url, snippet: String(f.text || '') + ' ' + String(f.number || '') }));
+    if (collect(results, part, kind, map, 'gemini') > 0) s.ok++;
+  } catch (e) { s.e++; }
+}
+
+// ---------- fallback engines: used only for parts Gemini did not find; each takes its own share of the 30 sites, all at once ----------
+//   serper 10 sites, exa 10 sites, tavily 5 sites, duckduckgo 5 sites
 const ENGINES = [
-  { name: 'serper', sites: SITES.slice(0, 20), size: 10, on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
-  { name: 'exa', sites: SITES.slice(20), size: 10, on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
-  { name: 'tavily', sites: SITES, size: 30, on: () => true, run: (q, d) => tavilySearch(q, d) },
-  { name: 'duckduckgo', sites: SITES, size: 6, seq: true, on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
+  { name: 'serper', sites: SITES.slice(0, 10), on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
+  { name: 'exa', sites: SITES.slice(10, 20), on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
+  { name: 'tavily', sites: SITES.slice(20, 25), on: () => true, run: (q, d) => tavilySearch(q, d) },
+  { name: 'duckduckgo', sites: SITES.slice(25), on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
 ];
-const SCOPES = { serper: 20, exa: 10, tavily: 30, duckduckgo: 30 };
+const SCOPES = { gemini: 30, serper: 10, exa: 10, tavily: 5, duckduckgo: 5 };
+const topScore = map => Math.max(0, ...[...map.values()].map(c => c.score));
 async function searchPart(part, car, stat) {
   const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
   const one = async (name, run, domains) => {
     const s = stat[name]; s.a++;
-    let res = []; try { res = await run(base, domains); } catch (e) { s.e++; return false; }
+    let res = []; try { res = await run(base, domains); } catch (e) { s.e++; return; }
     if (collect(res, part, kind, map, name) > 0) s.ok++;
-    return true;
   };
-  await Promise.all(ENGINES.filter(e => e.on()).map(async eng => {
-    const groups = chunk(eng.sites, eng.size);
-    if (eng.seq) { for (const g of groups) if (!(await one(eng.name, eng.run, g))) break; }  // gentle with the free scraper; stop at its first failure
-    else await Promise.all(groups.map(g => one(eng.name, eng.run, g)));
-  }));
-  if (!map.size) await one('tavily', tavilySearch, []);                                       // nothing anywhere: one open-web try
+  const g = stat.gemini;
+  if (GEMINI && !(g.ok === 0 && g.e >= 2)) await geminiSearch(part, car, kind, map, stat);   // first; stop trying after two failures in a row
+  if (topScore(map) < 3) {                                                                   // Gemini did not find it: the engines search together
+    await Promise.all(ENGINES.filter(e => e.on()).map(e => one(e.name, e.run, e.sites)));
+    if (!map.size) await one('tavily', tavilySearch, []);                                    // nothing anywhere: one open-web try
+  }
   const candidates = [...map.values()].sort((m, n) => n.score - m.score).slice(0, 4)
     .map(c => ({ number: c.number, score: c.score, engines: Object.keys(c.engines), hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }));
   return { id: part.id, candidates };
@@ -233,6 +275,12 @@ async function orChat(prompt) {
   const text = (((j.choices || [])[0] || {}).message || {}).content;
   return String(text || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
+async function aiJudge(prompt) {
+  let err;
+  if (GEMINI) { try { const r = await geminiCall(prompt, false); if (r.text.trim()) return { text: r.text, who: 'gemini' }; } catch (e) { err = e; } }
+  if (OR_KEY) return { text: await orChat(prompt), who: 'deepseek' };                      // last resort
+  throw err || new Error('no AI available');
+}
 function aiPrompt({ car, parts, evidence }) {
   const block = parts.map(p => {
     const e = [...((evidence.find(x => x.id === p.id) || {}).candidates || [])].sort((a, b) => a.number.localeCompare(b.number)); // no ranking hint: the AI judges on its own
@@ -256,10 +304,10 @@ async function matchStage({ car, parts, evidence }) {
   const cand = id => ((evidence.find(x => x.id === id) || {}).candidates || []);
   const local = {};                                                // layer 1 pick: the leader if at least one top-10 site has it
   parts.forEach(p => { const t = cand(p.id)[0]; local[p.id] = t && t.score >= 3 ? t.number : ''; });
-  let ai = null, warn = '';                                        // layer 2 picks (null = did not run)
-  if (OR_KEY && evidence.some(e => e.candidates && e.candidates.length)) {
+  let ai = null, warn = '', who = '';                              // layer 2 picks (null = did not run)
+  if ((GEMINI || OR_KEY) && evidence.some(e => e.candidates && e.candidates.length)) {
     try {
-      const text = await orChat(aiPrompt({ car, parts, evidence }));
+      const judged = await aiJudge(aiPrompt({ car, parts, evidence })), text = judged.text; who = judged.who;
       const data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
       const arr = Array.isArray(data.parts) ? data.parts : [];
       ai = {};
@@ -291,7 +339,7 @@ async function matchStage({ car, parts, evidence }) {
     const c = cand(p.id).find(x => x.number === p.number);
     return { ...p, hosts: c ? c.hosts.length : 0, engines: c && c.engines ? c.engines.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
   });
-  return { results, source: ai ? 'ai' : 'local', warn };
+  return { results, source: ai ? 'ai' : 'local', who: ai ? who : '', warn };
 }
 
 // ================= http =================
@@ -318,10 +366,10 @@ http.createServer(async (req, res) => {
       const body = await readBody(req);
       if (url.pathname === '/api/auto/search') {
         if (!checkBody(body, false)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
-        const stat = { serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
+        const stat = { gemini: { a: 0, e: 0, ok: 0 }, serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
         const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
         const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
-        return sendJson(res, 200, { evidence, engines: { serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!OR_KEY }, scopes: SCOPES });
+        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: SCOPES });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));
