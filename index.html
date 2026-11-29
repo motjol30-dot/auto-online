@@ -115,6 +115,11 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:340px}
 .frame iframe{width:100%;height:100%;border:0;display:block}
 select.find{background:#fff}
+.onl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:#d5dbe4}
+.onl input{width:20px;height:20px;accent-color:var(--amber)}
+.barin{display:flex;gap:8px}.barin .btn{flex:1}
+.bar .btn.wa{background:#fff;color:#128c4a;border:2px solid #128c4a}
+.bar .btn.wa:disabled{background:#eef0f3;color:#98a2b3;border-color:#d0d5dd}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
@@ -129,6 +134,7 @@ select.find{background:#fff}
       <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
       <button class="btn" id="decode">فك الشفرة</button>
     </div>
+    <label class="onl"><input type="checkbox" id="onl"> بحث حي (Online)</label>
   </header>
   <div id="msg" class="msg" role="status" hidden></div>
 
@@ -150,6 +156,8 @@ select.find{background:#fff}
   </section>
 
   <section>
+    <button class="btn" id="aiAuto" style="width:100%;margin-bottom:8px;background:var(--amber);color:#1c2530">🤖 بحث AI</button>
+    <div id="autoStat" class="res" hidden></div>
     <div class="three"><button class="btn dark" id="ai1">بحث 1</button><button class="btn dark" id="ai2">بحث 2</button><button class="btn dark" id="ai3">بحث 3</button></div>
         <button class="btn" id="search" style="width:100%">🔍 بحث</button>
     <div id="aiPanel" class="panel" hidden>
@@ -214,7 +222,7 @@ select.find{background:#fff}
   </div>
 </div>
 
-<div class="bar"><div><button class="btn" id="copy" disabled>نسخ القائمة</button></div></div>
+<div class="bar"><div class="barin"><button class="btn" id="copy" disabled>نسخ القائمة</button><button class="btn wa" id="wa" disabled>واتساب</button></div></div>
 
 <script>
 const d=(ar,en,...ds)=>({ar,en,ds});
@@ -287,8 +295,8 @@ function renderTray(){
     b.onclick=()=>{selected.delete(key);document.getElementById(key).checked=false;renderTray()};
     t.appendChild(b);
   });
-  $('copy').disabled=!selected.size;
-  finalRows=null;
+  $('copy').disabled=!selected.size; $('wa').disabled=!selected.size;
+  finalRows=null; saveState();
   if(!$('findBox').hidden){buildCards();$('final').hidden=true}
 }
 renderTray();
@@ -312,7 +320,7 @@ async function decode(){
   try{
     const r=await fetch('/api/vin/'+vin); const j=await r.json();
     if(!r.ok||j.error)throw new Error(j.error||'فشل فك الشفرة');
-    car=j; showCar(j);
+    car=j; showCar(j); saveState();
   }catch(e){msg(e.message||'فشل فك الشفرة');$('carBox').hidden=true;car=null}
   $('decode').disabled=false; $('decode').textContent='فك الشفرة';
 }
@@ -323,7 +331,7 @@ function showCar(j){
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  $('carBox').hidden=false;
+  $('carBox').hidden=false; vinMaps(j);
   const make=(j.Make||'').toUpperCase(), yr=+j.ModelYear;
   if(!/BMW|MERCEDES/.test(make)) msg('تنبيه: هذه السيارة ليست مرسيدس أو BMW، أو لم تُعرف من قاعدة NHTSA.',true);
   else if(yr&&(yr<2018||yr>2026)) msg('تنبيه: سنة الصنع خارج النطاق 2018 - 2026.',true);
@@ -362,7 +370,7 @@ function buildCards(){
     const r=document.createElement('div'); r.className='r';
     const inp=document.createElement('input'); inp.placeholder='الرقم الصحيح'; inp.value=nums[key]||''; inp.dir='ltr';
     inp.setAttribute('aria-label','الرقم الصحيح: '+label);
-    inp.oninput=()=>{nums[key]=inp.value;finalRows=null;$('final').hidden=true};
+    inp.oninput=()=>{nums[key]=inp.value;finalRows=null;$('final').hidden=true;saveState()};
     const b=document.createElement('button'); b.className='btn s'; b.textContent='نتائج'; b.onclick=()=>runQuery(key);
     r.append(inp,b); c.append(t,r); box.appendChild(c);
   });
@@ -597,15 +605,96 @@ $('match').onclick=()=>{
 $('decode').onclick=decode;
 $('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
 
-$('copy').onclick=async()=>{
+function listText(){
   const head=car?[[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ')]:[];
   const body=finalRows?finalRows.map((r,i)=>(i+1)+'. '+r[0]+' : '+r[1]):[...selected.values()].map((l,i)=>(i+1)+'. '+l);
-  const lines=[...head,vin?'VIN: '+vin:'','',...body].filter((x,i)=>x||i>0);
-  const text=lines.join('\n');
-  try{await navigator.clipboard.writeText(text)}catch(e){
-    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  return [...head,vin?'VIN: '+vin:'','',...body].filter((x,i)=>x||i>0).join('\n');
+}
+$('copy').onclick=async()=>{
+  await copyText(listText());
   const b=$('copy'); b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent='نسخ القائمة',1500);
 };
+$('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(listText()),'_blank','noopener')};
+
+// ---------- auto-save ----------
+var stateReady=false;
+function saveState(){
+  if(!stateReady)return;
+  try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums}))}catch(e){}
+}
+// ---------- VIN map buttons under the car card ----------
+function vinMaps(j){
+  let box=$('vinMaps');
+  if(!box){box=document.createElement('div'); box.id='vinMaps'; box.className='sites'; box.style.marginTop='10px'; $('carBox').firstElementChild.appendChild(box)}
+  box.innerHTML='';
+  const g=t=>'https://www.google.com/search?q='+encodeURIComponent(t);
+  const list=[['PartsSouq','https://partsouq.com/en/search/all?q='+encodeURIComponent(vin)],['LLLParts',g('site:lllparts.com '+vin)]];
+  if(/BMW/i.test(j.Make||''))list.push(['RealOEM',g('site:realoem.com '+vin)]);
+  if(/MERCEDES/i.test(j.Make||''))list.push(['MB Parts Center',g('site:mbpartscenter.com '+vin)],['MB Parts Giant',g('site:mbpartsgiant.com '+vin)],['7zap',g('site:7zap.com '+vin)]);
+  list.forEach(([n,u])=>{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent='خريطة '+n; box.appendChild(a)});
+}
+// ---------- online toggle ----------
+$('onl').onchange=()=>{try{localStorage.setItem('onl',$('onl').checked?'1':'0')}catch(e){}};
+// ---------- automatic search + matching (server -> OpenRouter) ----------
+async function postJson(url,body){
+  for(let t=0;t<2;t++){
+    let pin=''; try{pin=localStorage.getItem('pin')||''}catch(e){}
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(body)});
+    if(r.status===401){
+      const p=prompt('أدخل رمز الدخول'); if(!p)throw new Error('رمز الدخول مطلوب');
+      try{localStorage.setItem('pin',p)}catch(e){} continue;
+    }
+    const j=await r.json().catch(()=>({})); if(!r.ok)throw new Error(j.error||('خطأ '+r.status)); return j;
+  }
+  throw new Error('رمز الدخول غير صحيح');
+}
+$('aiAuto').onclick=async()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
+  msg('');
+  const keys=[...selected.keys()];
+  const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),query:queryFor(k).replace(/ OEM part number$/,'')}));
+  const payload={
+    car:{make:car.Make,model:car.Model,year:car.ModelYear,vin,
+      engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')},
+    parts, online:$('onl').checked
+  };
+  const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
+  st.hidden=false; st.className='res'; st.textContent='المرحلة 1 من 2: البحث في المواقع'+(payload.online?' (بحث حي)':'')+'... قد يستغرق دقيقة أو أكثر.';
+  try{
+    const s1=await postJson('/api/auto/search',payload);
+    st.textContent='المرحلة 2 من 2: المطابقة...';
+    const s2=await postJson('/api/auto/match',{...payload,stage1:s1.text});
+    st.innerHTML='';
+    s2.results.forEach(r=>{
+      const k=keys[r.id-1]; if(!k)return;
+      if(r.number)nums[k]=r.number;
+      const row=document.createElement('div'); row.className='nr '+(r.number?'green':'red');
+      const l=document.createElement('span'); l.textContent=selected.get(k); l.style.fontSize='12.5px';
+      const n=document.createElement('span'); n.className='nn'; n.textContent=r.number||'فارغ — راجع يدويًا';
+      row.append(l,n); st.appendChild(row);
+      if(r.note){const t=document.createElement('div'); t.className='sh2'; t.textContent=r.note; st.appendChild(t)}
+    });
+    saveState();
+    $('findBox').hidden=false; buildCards(); finalRows=null; $('match').onclick();
+  }catch(e){st.className='res'; st.textContent=e.message||'فشل البحث'; st.style.color='var(--red)'; b.disabled=false; return}
+  st.style.color=''; b.disabled=false;
+};
+// ---------- restore last session ----------
+(function restore(){
+  try{
+    const st=JSON.parse(localStorage.getItem('state')||'null');
+    if(st){
+      if(st.vin){vin=st.vin; $('vin').value=vin}
+      if(st.car){car=st.car; showCar(car); msg('')}
+      (st.sel||[]).forEach(([k,l])=>{const cb=document.getElementById(k); if(cb){cb.checked=true; selected.set(k,l)}});
+      Object.assign(nums,st.nums||{});
+      renderTray();
+    }
+    if(localStorage.getItem('onl')==='1')$('onl').checked=true;
+  }catch(e){}
+  stateReady=true;
+})();
 </script>
 </body>
 </html>
