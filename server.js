@@ -5,10 +5,11 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const SERPER = process.env.SERPER_API_KEY;          // 1st engine: serper.dev (Google results)
 const EXA = process.env.EXA_API_KEY;                // 2nd engine: exa.ai
+const TAVILY = process.env.TAVILY_API_KEY;          // 3rd engine: tavily.com (also works without a key, with a lower limit)
 const OR_KEY = process.env.OPENROUTER_API_KEY;      // layer 2: AI filter
 const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
-// 3rd engine: DuckDuckGo (no key)
+// 4th engine: DuckDuckGo (no key)
 
 // ---- the 30 sites in priority order; the first 15 are searched first, then the other 15 ----
 const SITES = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com',
@@ -21,7 +22,7 @@ const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.
 const STAGES = [chunk(SITES.slice(0, 15), 8), chunk(SITES.slice(15), 8), [[]]];
 
 // ---- English part dictionary (used by layer 1 to understand what a result is about) ----
-const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber", "Front Bumper Reinforcement Bar", "Rear Bumper Reinforcement Bar", "Front Upper Grille", "Front Lower Bumper Grille", "Tow Hook Eye Cover", "Rear Bumper Diffuser", "Rear Trunk Spoiler", "Front Fender", "Rear Quarter Panel", "Fender Liner", "Wheel Arch Molding", "Hood Panel", "Hood Hinge", "Hood Latch Lock", "Hood Lift Support Strut", "Trunk Lid", "Tailgate Liftgate", "Trunk Hinge", "Trunk Lock Actuator", "Trunk Lift Support Strut", "Front Door Shell", "Rear Door Shell", "Exterior Door Handle", "Door Lock Actuator", "Window Regulator", "Door Hinge", "Rocker Panel Molding", "Side View Mirror Assembly", "Mirror Glass", "Mirror Cap Cover", "Engine Splash Shield", "Fuel Filler Door", "Sunroof Glass Panel", "Headlight Assembly", "Headlight Control Module Ballast", "Headlight Mounting Bracket", "Outer Tail Light Assembly", "Inner Tail Light Assembly", "Front Fog Light Assembly", "Rear Bumper Reflector", "Mirror Turn Signal Lamp", "Third Brake Light", "Parking Assist Sensor", "Front Distance Radar Sensor", "Surround View Camera", "Headlight Washer Nozzle", "Windshield Wiper Motor", "Windshield Wiper Arm", "Radiator Core Support", "Engine Coolant Radiator", "A/C Condenser", "Intercooler Charge Air Cooler", "Engine Oil Cooler", "Transmission Oil Cooler", "Radiator Cooling Fan Assembly", "Coolant Expansion Tank", "Windshield Washer Reservoir", "Air Cleaner Filter Box", "Air Intake Duct Hose", "Water Pump", "Engine Coolant Thermostat", "A/C Compressor", "Alternator", "Starter Motor", "Engine Mount", "Transmission Mount", "Mass Air Flow Sensor", "Oxygen O2 Sensor", "Front Lower Control Arm", "Front Upper Control Arm", "Rear Control Arm", "Front Strut Shock Absorber", "Rear Shock Absorber", "Coil Spring", "Strut Mount", "Front Steering Knuckle", "Wheel Hub Bearing Assembly", "Stabilizer Sway Bar Link", "Stabilizer Sway Bar", "Outer Tie Rod End", "Inner Tie Rod End", "Steering Rack and Pinion", "Front CV Axle Shaft", "Brake Caliper", "Brake Rotor Disc", "Brake Pad Set", "ABS Wheel Speed Sensor", "Front Subframe Crossmember", "Rear Subframe Crossmember", "Driver Steering Wheel Airbag", "Passenger Dashboard Airbag", "Curtain Side Airbag", "Seat Side Airbag", "Knee Airbag", "Front Seat Belt Assembly", "Rear Seat Belt Assembly", "Airbag Control Module SRS", "Hood", "Front Door", "Rear Door", "Front Door Handle", "Rear Door Handle", "Rocker Panel", "Front Grille", "Engine Cover", "Tail Light Assembly", "Fog Light", "Side View Mirror", "Control Arm", "Front Strut", "Steering Knuckle", "Sway Bar Link", "CV Axle", "Main Radiator", "Auxiliary Radiator / Intercooler", "Cooling Fan Assembly", "Air Intake Duct", "Headlight Bracket", "Front Bumper Bracket", "Rear Bumper Bracket", "Hood Strut", "Trunk Strut", "Hood Latch", "Trunk Lock Latch", "Curtain Airbag", "Steering Wheel Airbag", "Passenger Airbag", "Seat Belt"];
+const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber", "Front Bumper Reinforcement Bar", "Rear Bumper Reinforcement Bar", "Front Upper Grille", "Front Lower Bumper Grille", "Tow Hook Eye Cover", "Rear Bumper Diffuser", "Rear Trunk Spoiler", "Front Fender", "Rear Quarter Panel", "Fender Liner", "Wheel Arch Molding", "Hood Panel", "Hood Hinge", "Hood Latch Lock", "Hood Lift Support Strut", "Trunk Lid", "Tailgate Liftgate", "Trunk Hinge", "Trunk Lock Actuator", "Trunk Lift Support Strut", "Front Door Shell", "Rear Door Shell", "Exterior Door Handle", "Door Lock Actuator", "Window Regulator", "Door Hinge", "Rocker Panel Molding", "Side View Mirror Assembly", "Mirror Glass", "Mirror Cap Cover", "Engine Splash Shield", "Fuel Filler Door", "Sunroof Glass Panel", "Headlight Assembly", "Headlight Control Module Ballast", "Headlight Mounting Bracket", "Outer Tail Light Assembly", "Inner Tail Light Assembly", "Front Fog Light Assembly", "Rear Bumper Reflector", "Mirror Turn Signal Lamp", "Third Brake Light", "Parking Assist Sensor", "Front Distance Radar Sensor", "Surround View Camera", "Headlight Washer Nozzle", "Windshield Wiper Motor", "Windshield Wiper Arm", "Radiator Core Support", "Engine Coolant Radiator", "A/C Condenser", "Intercooler Charge Air Cooler", "Engine Oil Cooler", "Transmission Oil Cooler", "Radiator Cooling Fan Assembly", "Coolant Expansion Tank", "Windshield Washer Reservoir", "Air Cleaner Filter Box", "Air Intake Duct Hose", "Water Pump", "Engine Coolant Thermostat", "A/C Compressor", "Alternator", "Starter Motor", "Engine Mount", "Transmission Mount", "Mass Air Flow Sensor", "Oxygen O2 Sensor", "Front Lower Control Arm", "Front Upper Control Arm", "Rear Control Arm", "Front Strut Shock Absorber", "Rear Shock Absorber", "Coil Spring", "Strut Mount", "Front Steering Knuckle", "Wheel Hub Bearing Assembly", "Stabilizer Sway Bar Link", "Stabilizer Sway Bar", "Outer Tie Rod End", "Inner Tie Rod End", "Steering Rack and Pinion", "Front CV Axle Shaft", "Brake Caliper", "Brake Rotor Disc", "Brake Pad Set", "ABS Wheel Speed Sensor", "Front Subframe Crossmember", "Rear Subframe Crossmember", "Driver Steering Wheel Airbag", "Passenger Dashboard Airbag", "Curtain Side Airbag", "Seat Side Airbag", "Knee Airbag", "Front Seat Belt Assembly", "Rear Seat Belt Assembly", "Airbag Control Module SRS", "Hood", "Front Door", "Rear Door", "Front Door Handle", "Rear Door Handle", "Rocker Panel", "Front Grille", "Engine Cover", "Tail Light Assembly", "Fog Light", "Side View Mirror", "Control Arm", "Front Strut", "Steering Knuckle", "Sway Bar Link", "CV Axle", "Main Radiator", "Auxiliary Radiator / Intercooler", "Cooling Fan Assembly", "Air Intake Duct", "Headlight Bracket", "Front Bumper Bracket", "Rear Bumper Bracket", "Hood Strut", "Trunk Strut", "Hood Latch", "Trunk Lock Latch", "Curtain Airbag", "Steering Wheel Airbag", "Passenger Airbag", "Seat Belt", "Front View Camera", "Rear View Camera"];
 
 const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': type }); res.end(body); };
 const sendJson = (res, code, obj) => send(res, code, 'application/json; charset=utf-8', JSON.stringify(obj));
@@ -54,6 +55,16 @@ async function exaSearch(query, domains) {
   if (!r.ok) throw new Error('exa ' + r.status);
   const j = await r.json();
   return (j.results || []).map(x => ({ title: x.title || '', link: x.url || '', snippet: String(x.text || '').slice(0, 600) }));
+}
+async function tavilySearch(query, domains) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (TAVILY) headers.Authorization = 'Bearer ' + TAVILY; else headers['X-Tavily-Access-Mode'] = 'keyless';
+  const body = { query, max_results: 10 };
+  if (domains.length) body.include_domains = domains;
+  const r = await fetch('https://api.tavily.com/search', { method: 'POST', headers, body: JSON.stringify(body), signal: T(20000) });
+  if (!r.ok) throw new Error('tavily ' + r.status);
+  const j = await r.json();
+  return (j.results || []).map(x => ({ title: x.title || '', link: x.url || '', snippet: String(x.content || '').slice(0, 600) }));
 }
 async function ddgSearch(q) { // best effort: hosting IPs are sometimes blocked
   const r = await fetch('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q), { headers: { 'User-Agent': 'AutoOnline/1.0' }, signal: T(15000) });
@@ -103,21 +114,42 @@ function extractNumbers(text, kind) {
 // words ignored when comparing part names; front/rear and left/right are handled separately
 const STOP = new Set(['front', 'rear', 'assembly', 'assy', 'set', 'kit', 'the', 'and', 'of', 'for', 'exterior', 'complete', 'genuine', 'oem', 'original', 'new', 'left', 'right', 'lh', 'rh', 'a', 'c']);
 const GENERIC = new Set(['panel', 'shell', 'module']); // extra words that do not make a different part
-const tokens = s => (String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w)).map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+// catalog wording that means the same thing (so "headlamp" matches our "headlight")
+const SYN = { lamp: ['light'], headlamp: ['headlight'], taillight: ['tail', 'light'], taillamp: ['tail', 'light'], bonnet: ['hood'], boot: ['trunk'], decklid: ['trunk'],
+  wing: ['fender'], sill: ['rocker'], wishbone: ['control', 'arm'], grill: ['grille'], airbag: ['air', 'bag'], seatbelt: ['seat', 'belt'], strut: ['shock'], absorber: ['shock'] };
+const tokens = s => (String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w))
+  .map(w => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)).flatMap(w => SYN[w] || [w]);
 const DICT_TOK = DICT.map(d => ({ name: d, t: tokens(d) })).filter(d => d.t.length);
+// different wording for the SAME part (our list vs the dictionary vs catalogs): never treated as a conflict
+const ALIAS = [['Hood', 'Hood Panel'], ['Hood Latch', 'Hood Latch Lock'], ['Hood Strut', 'Hood Lift Support Strut'], ['Trunk Lock Latch', 'Trunk Lock Actuator'],
+  ['Trunk Strut', 'Trunk Lift Support Strut'], ['Front Door', 'Front Door Shell'], ['Rear Door', 'Rear Door Shell'], ['Front Door Handle', 'Rear Door Handle', 'Exterior Door Handle'],
+  ['Rocker Panel', 'Rocker Panel Molding'], ['Side View Mirror', 'Side View Mirror Assembly'], ['Headlight Bracket', 'Headlight Mounting Bracket'],
+  ['Tail Light Assembly', 'Outer Tail Light Assembly'], ['Fog Light', 'Front Fog Light Assembly'], ['Main Radiator', 'Engine Coolant Radiator'],
+  ['Auxiliary Radiator / Intercooler', 'Intercooler', 'Intercooler Charge Air Cooler'], ['Cooling Fan Assembly', 'Radiator Cooling Fan Assembly'], ['Air Intake Duct', 'Air Intake Duct Hose'],
+  ['Control Arm', 'Front Lower Control Arm'], ['Front Strut', 'Front Strut Shock Absorber'], ['Steering Knuckle', 'Front Steering Knuckle'], ['Sway Bar Link', 'Stabilizer Sway Bar Link'],
+  ['CV Axle', 'Front CV Axle Shaft'], ['Steering Wheel Airbag', 'Driver Steering Wheel Airbag'], ['Passenger Airbag', 'Passenger Dashboard Airbag'],
+  ['Curtain Airbag', 'Curtain Side Airbag'], ['Seat Belt', 'Front Seat Belt Assembly']];
+const ALIAS_OF = {}; ALIAS.forEach((g, i) => g.forEach(n => { ALIAS_OF[n.toLowerCase()] = i; }));
+const sameThing = (a, b) => { const x = ALIAS_OF[String(a).toLowerCase()]; return x !== undefined && x === ALIAS_OF[String(b).toLowerCase()]; };
+// a name with "/" lists alternatives ("Auxiliary Radiator / Intercooler"): matching any one of them is enough
 function relevant(part, title, snippet) {
-  const req = part.en || '';
+  const alts = String(part.en || '').split(/\s\/\s/).map(x => x.trim()).filter(Boolean);
+  return alts.length > 1 ? alts.some(a => relevantOne({ ...part, en: a }, title, snippet)) : relevantOne(part, title, snippet);
+}
+function relevantOne(part, title, snippet) {
+  const req = part.en || '', dir = String(part.dir || '');
   const rt = tokens(req);
   if (!rt.length) return true;
-  const all = tokens(title + ' ' + snippet), tt = new Set(tokens(title));
-  if (rt.filter(t => all.includes(t)).length < Math.ceil(rt.length * 0.6)) return false;      // not about this part
+  const all = tokens(title + ' ' + snippet), tl = tokens(title);
+  if (rt.filter(t => all.includes(t)).length < Math.ceil(rt.length * 0.5)) return false;    // not about this part (half of its words must appear)
   const text = (title + ' ' + snippet).toLowerCase();
-  const wantsFront = /\bfront\b/i.test(req), wantsRear = /\brear\b/i.test(req);
+  const wantsFront = /\bfront\b/i.test(req) || /^F\b/.test(dir), wantsRear = /\brear\b/i.test(req) || /^R\b/.test(dir);
   if (wantsFront && !wantsRear && /\brear\b/.test(text) && !/\bfront\b/.test(text)) return false; // wrong end of the car
   if (wantsRear && !wantsFront && /\bfront\b/.test(text) && !/\brear\b/.test(text)) return false;
-  // the title is about a more specific part (e.g. "Hood Hinge" when we want "Hood")
+  // the title starts with a more specific part (e.g. "Hood Hinge ..." when we want "Hood")
+  const head = tl.slice(0, 5);
   for (const d of DICT_TOK) {
-    if (d.t.length > rt.length && rt.every(t => d.t.includes(t)) && d.t.every(t => tt.has(t))) {
+    if (d.t.length > rt.length && !sameThing(d.name, req) && rt.every(t => d.t.includes(t)) && d.t.every(t => head.includes(t))) {
       const extra = d.t.filter(t => !rt.includes(t));
       if (!extra.every(t => GENERIC.has(t))) return false;
     }
@@ -126,10 +158,10 @@ function relevant(part, title, snippet) {
 }
 const SMALL = /\b(bolt|screw|nut|clip|washer|bracket|cap|seal|gasket)\b/i;
 const MAIN = /(bumper cover|headlight|door|fender|hood|trunk lid|quarter panel|tail light|radiator|condenser|side view mirror|liftgate|tailgate)/i;
-const rejectSmall = (req, title) => MAIN.test(req) && !SMALL.test(req) && SMALL.test(title);
+const rejectSmall = (req, title) => MAIN.test(req) && !SMALL.test(req) && SMALL.test(title.split(/\s+/).slice(0, 6).join(' '));
 function rejectDir(q, text) {
-  if (/\bRight\b/i.test(q)) return /\b(LH|Left|Driver)\b/i.test(text) && !/\b(RH|Right|Passenger)\b/i.test(text);
-  if (/\bLeft\b/i.test(q)) return /\b(RH|Right|Passenger)\b/i.test(text) && !/\b(LH|Left|Driver)\b/i.test(text);
+  if (/\bRight\b/i.test(q)) return /\b(LH|Left)\b/i.test(text) && !/\b(RH|Right)\b/i.test(text);
+  if (/\bLeft\b/i.test(q)) return /\b(RH|Right)\b/i.test(text) && !/\b(LH|Left)\b/i.test(text);
   return false;
 }
 function collect(results, part, kind, map) {
@@ -148,28 +180,38 @@ function collect(results, part, kind, map) {
   });
   return added;
 }
-// one query: Serper first; if it gave no usable numbers, Exa; if still none, DuckDuckGo
-async function searchQuery(query, domains, part, kind, map, stat) {
-  const sitesQ = domains.length ? '(' + domains.map(d => 'site:' + d).join(' OR ') + ') ' : '';
-  const engines = [];
-  if (SERPER) engines.push(['serper', () => serperSearch(sitesQ + query)]);
-  if (EXA) engines.push(['exa', () => exaSearch(query, domains)]);
-  engines.push(['duckduckgo', () => ddgSearch((domains.length ? domains.slice(0, 4).map(d => 'site:' + d).join(' OR ') + ' ' : '') + query)]);
-  for (const [name, fn] of engines) {
-    const s = stat[name]; s.a++;                                   // attempts / errors / successes, to show which engine works
-    let res = []; try { res = await fn(); } catch (e) { s.e++; }
-    if (collect(res, part, kind, map) > 0) { s.ok++; return; }
+const topScore = map => Math.max(0, ...[...map.values()].map(c => c.score));
+const WIDE = [[SITES.slice(0, 15)], [SITES.slice(15)], [[]]];   // engines without a query-length limit take 15 sites per query
+// engines in priority order. A part moves to the next engine only if the previous one did not find it.
+const ENGINES = [
+  { name: 'serper', on: () => !!SERPER, stages: STAGES, run: (q, d) => serperSearch((d.length ? '(' + d.map(x => 'site:' + x).join(' OR ') + ') ' : '') + q) },
+  { name: 'exa', on: () => !!EXA, stages: WIDE, run: (q, d) => exaSearch(q, d) },
+  { name: 'tavily', on: () => true, stages: WIDE, run: (q, d) => tavilySearch(q, d) },
+  { name: 'duckduckgo', on: () => true, stages: [[SITES.slice(0, 4)], [[]]], run: (q, d) => ddgSearch((d.length ? d.map(x => 'site:' + x).join(' OR ') + ' ' : '') + q) }
+];
+async function searchWith(eng, st, car, stat) {
+  const kind = makeKind(car.make), base = st.part.query + ' OEM part number', s = stat[eng.name];
+  for (const queries of eng.stages) {                              // first 15 sites, then the other 15, then open web
+    for (const domains of queries) {
+      s.a++; let res = []; try { res = await eng.run(base, domains); } catch (e) { s.e++; }
+      if (collect(res, st.part, kind, st.map) > 0) s.ok++;
+    }
+    if (topScore(st.map) >= 4) break;                              // enough: stop searching this part
   }
 }
-async function searchPart(part, car, stat) {
-  const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
-  for (const queries of STAGES) {                                  // first 15 sites, then the other 15, then open web
-    for (const domains of queries) await searchQuery(base, domains, part, kind, map, stat);
-    if (Math.max(0, ...[...map.values()].map(c => c.score)) >= 4) break; // enough: hand over to the layers
+async function searchAll(parts, car, stat) {
+  const sts = parts.map(part => ({ part, map: new Map() }));
+  for (const eng of ENGINES) {
+    if (!eng.on()) continue;
+    const todo = sts.filter(x => topScore(x.map) < 3);             // only parts that are still not found
+    if (!todo.length) break;
+    await pool(todo, 3, x => searchWith(eng, x, car, stat));
   }
-  const candidates = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 4)
-    .map(c => ({ number: c.number, score: c.score, hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }));
-  return { id: part.id, candidates };
+  return sts.map(x => ({
+    id: x.part.id,
+    candidates: [...x.map.values()].sort((m, n) => n.score - m.score).slice(0, 4)
+      .map(c => ({ number: c.number, score: c.score, hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }))
+  }));
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
@@ -281,10 +323,10 @@ http.createServer(async (req, res) => {
       const body = await readBody(req);
       if (url.pathname === '/api/auto/search') {
         if (!checkBody(body, false)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
-        const stat = { serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
-        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
+        const stat = { serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
+        const evidence = await searchAll(body.parts, body.car, stat);
         const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
-        return sendJson(res, 200, { evidence, engines: { serper: state('serper', !!SERPER), exa: state('exa', !!EXA), duckduckgo: state('duckduckgo', true), ai: !!OR_KEY } });
+        return sendJson(res, 200, { evidence, engines: { serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!OR_KEY } });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));
