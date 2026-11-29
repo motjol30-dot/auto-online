@@ -11,15 +11,13 @@ const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
 // 4th engine: DuckDuckGo (no key)
 
-// ---- the 30 sites in priority order; the first 15 are searched first, then the other 15 ----
+// ---- the 30 sites in priority order ----
 const SITES = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com',
   'mbpartscenter.com', 'mbparts.mbusa.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'toyotapartsdeal.com',
   'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com',
   'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'summitracing.com', 'ebay.com'];
 const TOP10 = SITES.slice(0, 10); // strongest catalogs: 3 points, the rest 1 point
 const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
-// Google limits a query to ~32 terms, so each group of 15 sites is sent as two queries
-const STAGES = [chunk(SITES.slice(0, 15), 8), chunk(SITES.slice(15), 8), [[]]];
 
 // ---- English part dictionary (used by layer 1 to understand what a result is about) ----
 const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber", "Front Bumper Reinforcement Bar", "Rear Bumper Reinforcement Bar", "Front Upper Grille", "Front Lower Bumper Grille", "Tow Hook Eye Cover", "Rear Bumper Diffuser", "Rear Trunk Spoiler", "Front Fender", "Rear Quarter Panel", "Fender Liner", "Wheel Arch Molding", "Hood Panel", "Hood Hinge", "Hood Latch Lock", "Hood Lift Support Strut", "Trunk Lid", "Tailgate Liftgate", "Trunk Hinge", "Trunk Lock Actuator", "Trunk Lift Support Strut", "Front Door Shell", "Rear Door Shell", "Exterior Door Handle", "Door Lock Actuator", "Window Regulator", "Door Hinge", "Rocker Panel Molding", "Side View Mirror Assembly", "Mirror Glass", "Mirror Cap Cover", "Engine Splash Shield", "Fuel Filler Door", "Sunroof Glass Panel", "Headlight Assembly", "Headlight Control Module Ballast", "Headlight Mounting Bracket", "Outer Tail Light Assembly", "Inner Tail Light Assembly", "Front Fog Light Assembly", "Rear Bumper Reflector", "Mirror Turn Signal Lamp", "Third Brake Light", "Parking Assist Sensor", "Front Distance Radar Sensor", "Surround View Camera", "Headlight Washer Nozzle", "Windshield Wiper Motor", "Windshield Wiper Arm", "Radiator Core Support", "Engine Coolant Radiator", "A/C Condenser", "Intercooler Charge Air Cooler", "Engine Oil Cooler", "Transmission Oil Cooler", "Radiator Cooling Fan Assembly", "Coolant Expansion Tank", "Windshield Washer Reservoir", "Air Cleaner Filter Box", "Air Intake Duct Hose", "Water Pump", "Engine Coolant Thermostat", "A/C Compressor", "Alternator", "Starter Motor", "Engine Mount", "Transmission Mount", "Mass Air Flow Sensor", "Oxygen O2 Sensor", "Front Lower Control Arm", "Front Upper Control Arm", "Rear Control Arm", "Front Strut Shock Absorber", "Rear Shock Absorber", "Coil Spring", "Strut Mount", "Front Steering Knuckle", "Wheel Hub Bearing Assembly", "Stabilizer Sway Bar Link", "Stabilizer Sway Bar", "Outer Tie Rod End", "Inner Tie Rod End", "Steering Rack and Pinion", "Front CV Axle Shaft", "Brake Caliper", "Brake Rotor Disc", "Brake Pad Set", "ABS Wheel Speed Sensor", "Front Subframe Crossmember", "Rear Subframe Crossmember", "Driver Steering Wheel Airbag", "Passenger Dashboard Airbag", "Curtain Side Airbag", "Seat Side Airbag", "Knee Airbag", "Front Seat Belt Assembly", "Rear Seat Belt Assembly", "Airbag Control Module SRS", "Hood", "Front Door", "Rear Door", "Front Door Handle", "Rear Door Handle", "Rocker Panel", "Front Grille", "Engine Cover", "Tail Light Assembly", "Fog Light", "Side View Mirror", "Control Arm", "Front Strut", "Steering Knuckle", "Sway Bar Link", "CV Axle", "Main Radiator", "Auxiliary Radiator / Intercooler", "Cooling Fan Assembly", "Air Intake Duct", "Headlight Bracket", "Front Bumper Bracket", "Rear Bumper Bracket", "Hood Strut", "Trunk Strut", "Hood Latch", "Trunk Lock Latch", "Curtain Airbag", "Steering Wheel Airbag", "Passenger Airbag", "Seat Belt", "Front View Camera", "Rear View Camera"];
@@ -164,54 +162,51 @@ function rejectDir(q, text) {
   if (/\bLeft\b/i.test(q)) return /\b(RH|Right)\b/i.test(text) && !/\b(LH|Left)\b/i.test(text);
   return false;
 }
-function collect(results, part, kind, map) {
+function collect(results, part, kind, map, eng) {
   let added = 0;
   results.forEach(r => {
     const text = r.title + ' ' + r.snippet, host = hostOf(r.link);
     if (!host || rejectSmall(part.en || part.query, r.title) || rejectDir(part.query, text) || !relevant(part, r.title, r.snippet)) return;
     const pts = TOP10.some(d => host === d || host.endsWith('.' + d)) ? 3 : 1;
     extractNumbers(text, kind).forEach(n => {
-      const c = map.get(n) || { number: n, score: 0, hosts: {}, ev: [] };
-      if (!c.hosts[host]) { c.hosts[host] = r.link; c.score += pts; }
-      added++;                                                      // any accepted number means this engine gave usable results
+      const c = map.get(n) || { number: n, score: 0, hosts: {}, engines: {}, ev: [] };
+      if (!c.hosts[host]) { c.hosts[host] = r.link; c.score += pts; }                 // a new site saw this number
+      if (eng && !c.engines[eng]) { if (Object.keys(c.engines).length) c.score += 1; c.engines[eng] = 1; } // another engine confirms it
       if (c.ev.length < 2) c.ev.push((r.title + ' - ' + r.snippet).slice(0, 170));
       map.set(n, c);
+      added++;                                                                         // any accepted number = usable results
     });
   });
   return added;
 }
-const topScore = map => Math.max(0, ...[...map.values()].map(c => c.score));
-const WIDE = [[SITES.slice(0, 15)], [SITES.slice(15)], [[]]];   // engines without a query-length limit take 15 sites per query
-// engines in priority order. A part moves to the next engine only if the previous one did not find it.
+// Every engine searches its own share of the 30 sites, ALL AT THE SAME TIME:
+//   serper -> first 20 sites (two queries of 10, because Google limits a query to ~32 terms)
+//   exa    -> the other 10 sites
+//   tavily and duckduckgo -> all 30 sites each
 const ENGINES = [
-  { name: 'serper', on: () => !!SERPER, stages: STAGES, run: (q, d) => serperSearch((d.length ? '(' + d.map(x => 'site:' + x).join(' OR ') + ') ' : '') + q) },
-  { name: 'exa', on: () => !!EXA, stages: WIDE, run: (q, d) => exaSearch(q, d) },
-  { name: 'tavily', on: () => true, stages: WIDE, run: (q, d) => tavilySearch(q, d) },
-  { name: 'duckduckgo', on: () => true, stages: [[SITES.slice(0, 4)], [[]]], run: (q, d) => ddgSearch((d.length ? d.map(x => 'site:' + x).join(' OR ') + ' ' : '') + q) }
+  { name: 'serper', sites: SITES.slice(0, 20), size: 10, on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
+  { name: 'exa', sites: SITES.slice(20), size: 10, on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
+  { name: 'tavily', sites: SITES, size: 30, on: () => true, run: (q, d) => tavilySearch(q, d) },
+  { name: 'duckduckgo', sites: SITES, size: 6, seq: true, on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
 ];
-async function searchWith(eng, st, car, stat) {
-  const kind = makeKind(car.make), base = st.part.query + ' OEM part number', s = stat[eng.name];
-  for (const queries of eng.stages) {                              // first 15 sites, then the other 15, then open web
-    for (const domains of queries) {
-      s.a++; let res = []; try { res = await eng.run(base, domains); } catch (e) { s.e++; }
-      if (collect(res, st.part, kind, st.map) > 0) s.ok++;
-    }
-    if (topScore(st.map) >= 4) break;                              // enough: stop searching this part
-  }
-}
-async function searchAll(parts, car, stat) {
-  const sts = parts.map(part => ({ part, map: new Map() }));
-  for (const eng of ENGINES) {
-    if (!eng.on()) continue;
-    const todo = sts.filter(x => topScore(x.map) < 3);             // only parts that are still not found
-    if (!todo.length) break;
-    await pool(todo, 3, x => searchWith(eng, x, car, stat));
-  }
-  return sts.map(x => ({
-    id: x.part.id,
-    candidates: [...x.map.values()].sort((m, n) => n.score - m.score).slice(0, 4)
-      .map(c => ({ number: c.number, score: c.score, hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }))
+const SCOPES = { serper: 20, exa: 10, tavily: 30, duckduckgo: 30 };
+async function searchPart(part, car, stat) {
+  const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
+  const one = async (name, run, domains) => {
+    const s = stat[name]; s.a++;
+    let res = []; try { res = await run(base, domains); } catch (e) { s.e++; return false; }
+    if (collect(res, part, kind, map, name) > 0) s.ok++;
+    return true;
+  };
+  await Promise.all(ENGINES.filter(e => e.on()).map(async eng => {
+    const groups = chunk(eng.sites, eng.size);
+    if (eng.seq) { for (const g of groups) if (!(await one(eng.name, eng.run, g))) break; }  // gentle with the free scraper; stop at its first failure
+    else await Promise.all(groups.map(g => one(eng.name, eng.run, g)));
   }));
+  if (!map.size) await one('tavily', tavilySearch, []);                                       // nothing anywhere: one open-web try
+  const candidates = [...map.values()].sort((m, n) => n.score - m.score).slice(0, 4)
+    .map(c => ({ number: c.number, score: c.score, engines: Object.keys(c.engines), hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }));
+  return { id: part.id, candidates };
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
@@ -294,7 +289,7 @@ async function matchStage({ car, parts, evidence }) {
   picks.forEach(p => { if (p.number && cnt[p.number] > 1) { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; p.level = 'red'; } });
   const results = picks.map(p => {
     const c = cand(p.id).find(x => x.number === p.number);
-    return { ...p, hosts: c ? c.hosts.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
+    return { ...p, hosts: c ? c.hosts.length : 0, engines: c && c.engines ? c.engines.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
   });
   return { results, source: ai ? 'ai' : 'local', warn };
 }
@@ -324,9 +319,9 @@ http.createServer(async (req, res) => {
       if (url.pathname === '/api/auto/search') {
         if (!checkBody(body, false)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
         const stat = { serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
-        const evidence = await searchAll(body.parts, body.car, stat);
+        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
         const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
-        return sendJson(res, 200, { evidence, engines: { serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!OR_KEY } });
+        return sendJson(res, 200, { evidence, engines: { serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!OR_KEY }, scopes: SCOPES });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));

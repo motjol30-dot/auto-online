@@ -657,12 +657,12 @@ async function postJson(url,body){
   }
   throw new Error('رمز الدخول غير صحيح');
 }
-function engineChips(en,s2){
+function engineChips(en,s2,sc){
   const box=document.createElement('div'); box.className='chips';
   const word={ok:'يبحث ✓',fail:'لا يعمل ✗',empty:'لا نتائج',off:'غير مفعّل',unused:'لم يُستخدم'};
   [['serper','سبارك'],['exa','إكسل'],['tavily','تافيلي'],['duckduckgo','المجاني']].forEach(([k,n])=>{
     const state=(en&&en[k])||'unused', c=document.createElement('span');
-    c.className='chip2 e-'+state; c.textContent=n+' '+word[state]; box.appendChild(c);
+    c.className='chip2 e-'+state; c.textContent=n+(sc&&sc[k]?' ('+sc[k]+' موقعًا) ':' ')+word[state]; box.appendChild(c);
   });
   const ai=s2&&s2.source==='ai'?'ok':(en&&en.ai?'fail':'off'), c=document.createElement('span');
   c.className='chip2 e-'+ai; c.textContent='الذكاء الاصطناعي '+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
@@ -678,14 +678,14 @@ $('aiAuto').onclick=async()=>{
     engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
   const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
   st.hidden=false; st.className='res'; st.style.color='';
-  st.textContent='المرحلة 1 من 2: البحث في أول 15 موقعًا، ثم بقية الـ30 عند الحاجة... قد يستغرق دقيقة.';
+  st.textContent='المرحلة 1 من 2: كل المحركات تبحث معًا (سبارك 20 موقعًا، إكسل 10، تافيلي والمجاني 30)... قد يستغرق دقيقة.';
   try{
     const s1=await postJson('/api/auto/search',{car:carInfo,parts});
     st.textContent='المرحلة 2 من 2: الفلتر المحلي + فلتر الذكاء الاصطناعي ثم المقارنة...';
     const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
     st.innerHTML='';
     const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};
-    st.appendChild(engineChips(s1.engines,s2));
+    st.appendChild(engineChips(s1.engines,s2,s1.scopes));
     s2.results.forEach(r=>{
       const k=keys[r.id-1]; if(!k)return;
       if(r.number)nums[k]=r.number;
@@ -696,7 +696,7 @@ $('aiAuto').onclick=async()=>{
       row.append(l,n); st.appendChild(row);
       if(r.number){
         const lk=document.createElement('div'); lk.className='lk';
-        const c=document.createElement('span'); c.className='sh2'; c.style.margin='0'; c.textContent=r.hosts+(r.hosts===1?' موقع:':' مواقع:'); lk.appendChild(c);
+        const c=document.createElement('span'); c.className='sh2'; c.style.margin='0'; c.textContent=r.hosts+(r.hosts===1?' موقع':' مواقع')+(r.engines>1?' · '+r.engines+' محركات':'')+':'; lk.appendChild(c);
         (r.links||[]).filter(x=>/^https?:\/\//.test(x.u)).forEach(x=>{const a=document.createElement('a'); a.href=x.u; a.target='_blank'; a.rel='noopener'; a.textContent=x.h; lk.appendChild(a)});
         st.appendChild(lk);
       }
