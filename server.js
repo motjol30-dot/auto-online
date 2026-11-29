@@ -5,7 +5,6 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const GEMINI = process.env.GEMINI_API_KEY;          // FIRST: Gemini searches Google itself, then also judges the numbers
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const GEMINI_FALLBACK = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash'; // used if Google refuses the first model for this key
 const SERPER = process.env.SERPER_API_KEY;          // fallback engine 1: serper.dev (Google results)
 const EXA = process.env.EXA_API_KEY;                // fallback engine 2: exa.ai
 const TAVILY = process.env.TAVILY_API_KEY;          // fallback engine 3: tavily.com (also works without a key, with a lower limit)
@@ -184,8 +183,8 @@ function collect(results, part, kind, map, eng) {
 }
 // ---------- Gemini (Google Search grounding) ----------
 async function geminiCall(prompt, search) {
-  const models = [GEMINI_MODEL, GEMINI_FALLBACK].filter((m, i, a) => m && a.indexOf(m) === i);
-  let lastErr;
+  const models = [GEMINI_MODEL];                               // gemini-2.5-flash only, no other model
+  const errs = [];
   for (const model of models) {
     const body = { contents: [{ parts: [{ text: prompt }] }] };
     if (search) body.tools = [{ google_search: {} }]; else body.generationConfig = { responseMimeType: 'application/json' };
@@ -199,10 +198,10 @@ async function geminiCall(prompt, search) {
       const titles = (((c.groundingMetadata || {}).groundingChunks) || []).map(x => ((x.web && x.web.title) || '').toLowerCase());
       return { text, titles, model };
     }
-    lastErr = new Error((j.error && j.error.message) || ('gemini ' + r.status));
-    if (![400, 403, 404].includes(r.status)) throw lastErr;     // quota or server trouble: another model will not help
+    errs.push(`${model} [${r.status}]: ` + String((j.error && j.error.message) || 'no message').slice(0, 220));
+    if (![400, 403, 404].includes(r.status)) break;             // quota or server trouble: another model will not help
   }
-  throw lastErr;
+  throw new Error(errs.join(' | '));
 }
 // Gemini searches Google for one part (the 30 sites first), then we keep only findings whose website really appears in Google's own sources
 async function geminiSearch(part, car, kind, map, stat) {
@@ -220,7 +219,7 @@ Rules: report only numbers you actually saw on a page; never guess or invent; it
       const h = hostOf(f.url || ''); return h && titles.some(t => t && (h.includes(t) || t.includes(h)));
     }).map(f => ({ title: String(f.title || f.site || ''), link: f.url, snippet: String(f.text || '') + ' ' + String(f.number || '') }));
     if (collect(results, part, kind, map, 'gemini') > 0) s.ok++;
-  } catch (e) { s.e++; }
+  } catch (e) { s.e++; s.msg = String(e.message || e).slice(0, 400); }
 }
 
 // ---------- fallback engines: used only for parts Gemini did not find; each takes its own share of the 30 sites, all at once ----------
@@ -237,7 +236,7 @@ async function searchPart(part, car, stat) {
   const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
   const one = async (name, run, domains) => {
     const s = stat[name]; s.a++;
-    let res = []; try { res = await run(base, domains); } catch (e) { s.e++; return; }
+    let res = []; try { res = await run(base, domains); } catch (e) { s.e++; s.msg = String(e.message || e).slice(0, 300); return; }
     if (collect(res, part, kind, map, name) > 0) s.ok++;
   };
   const g = stat.gemini;
@@ -369,7 +368,7 @@ http.createServer(async (req, res) => {
         const stat = { gemini: { a: 0, e: 0, ok: 0 }, serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
         const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
         const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
-        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: SCOPES });
+        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: SCOPES, reasons: Object.fromEntries(Object.entries(stat).filter(([k, x]) => x.msg && !x.ok).map(([k, x]) => [k, x.msg])) });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));
