@@ -4,7 +4,8 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const KEY = process.env.OPENROUTER_API_KEY;
-const MODEL = process.env.OPENROUTER_MODEL || 'deepseek/deepseek-r1-0528:free';
+// 'openrouter/free' = OpenRouter picks any currently available free model. Set OPENROUTER_MODEL to force a specific one.
+const MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN; // optional but recommended: stops strangers from using your key
 
 const SITE_NAMES = ['PartsSouq', 'MB Parts Giant', 'LLLParts', 'RealOEM', 'MB Parts Center', 'RockAuto', 'Amayama', 'FCP Euro', 'ECS Tuning', 'Pelican Parts', 'AutoZone', "O'Reilly Auto", 'CarParts', 'Summit Racing', 'eBay Motors', 'Amazon Auto', 'Yandex', 'Google'];
