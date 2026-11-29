@@ -120,6 +120,11 @@ select.find{background:#fff}
 .bar .btn.wa:disabled{background:#eef0f3;color:#98a2b3;border-color:#d0d5dd}
 .res .lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
 .res .lk a{font-size:12.5px;color:var(--ink);background:#f2f3f5;border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none;direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip2{border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--mute)}
+.chip2.e-ok{border-color:#23895a;background:#eaf6ef;color:#1b6b46}
+.chip2.e-fail{border-color:#c0392b;background:#fdecea;color:#a12d22}
+.chip2.e-empty{border-color:#e0a800;background:#fff8e1;color:#8a5a00}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
@@ -652,30 +657,39 @@ async function postJson(url,body){
   }
   throw new Error('رمز الدخول غير صحيح');
 }
+function engineChips(en,s2){
+  const box=document.createElement('div'); box.className='chips';
+  const word={ok:'يبحث ✓',fail:'لا يعمل ✗',empty:'لا نتائج',off:'غير مفعّل',unused:'لم يُستخدم'};
+  [['serper','سبارك'],['exa','إكسل'],['duckduckgo','المجاني']].forEach(([k,n])=>{
+    const state=(en&&en[k])||'unused', c=document.createElement('span');
+    c.className='chip2 e-'+state; c.textContent=n+' '+word[state]; box.appendChild(c);
+  });
+  const ai=s2&&s2.source==='ai'?'ok':(en&&en.ai?'fail':'off'), c=document.createElement('span');
+  c.className='chip2 e-'+ai; c.textContent='الذكاء الاصطناعي '+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
+  return box;
+}
 $('aiAuto').onclick=async()=>{
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
   msg('');
   const keys=[...selected.keys()];
-  const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),query:queryFor(k).replace(/ OEM part number$/,'')}));
+  const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),en:META[k].en,dir:META[k].dir,query:queryFor(k).replace(/ OEM part number$/,'')}));
   const carInfo={make:car.Make,model:car.Model,year:car.ModelYear,vin,
     engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
   const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
   st.hidden=false; st.className='res'; st.style.color='';
-  st.textContent='المرحلة 1 من 2: البحث في المواقع الـ30... قد يستغرق دقيقة.';
+  st.textContent='المرحلة 1 من 2: البحث في أول 15 موقعًا، ثم بقية الـ30 عند الحاجة... قد يستغرق دقيقة.';
   try{
     const s1=await postJson('/api/auto/search',{car:carInfo,parts});
-    st.textContent='المرحلة 2 من 2: التدقيق والمطابقة...';
+    st.textContent='المرحلة 2 من 2: الفلتر المحلي + فلتر الذكاء الاصطناعي ثم المقارنة...';
     const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
     st.innerHTML='';
     const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};
-    if(!s1.engines||(!s1.engines.serper&&!s1.engines.exa))info('لم يُضبط مفتاح SERPER_API_KEY على السيرفر، فاستُخدم البحث الاحتياطي فقط وقد لا يعطي نتائج.');
-    if(s2.warn)info(s2.warn);
-    info(s2.source==='ai'?'المطابقة: مدقَّقة بالذكاء الاصطناعي':'المطابقة: تصويت محلي بدون ذكاء اصطناعي');
+    st.appendChild(engineChips(s1.engines,s2));
     s2.results.forEach(r=>{
       const k=keys[r.id-1]; if(!k)return;
       if(r.number)nums[k]=r.number;
-      const lv=r.number?(r.hosts>=2?'green':'yellow'):'red';
+      const lv=r.level||(r.number?(r.hosts>=2?'green':'yellow'):'red');
       const row=document.createElement('div'); row.className='nr '+lv;
       const l=document.createElement('span'); l.textContent=selected.get(k); l.style.fontSize='12.5px';
       const n=document.createElement('span'); n.className='nn'; n.textContent=r.number||'فارغ — راجع يدويًا';
@@ -690,7 +704,7 @@ $('aiAuto').onclick=async()=>{
     });
     saveState();
     $('findBox').hidden=false; buildCards(); finalRows=null; $('match').onclick();
-  }catch(e){st.className='res'; st.textContent=e.message||'فشل البحث'; st.style.color='var(--red)'; b.disabled=false; return}
+  }catch(e){st.className='res'; st.style.color=''; st.textContent='تعذر إتمام البحث الآن، حاول مرة أخرى بعد قليل.'; b.disabled=false; return}
   b.disabled=false;
 };
 // ---------- restore last session ----------

@@ -3,16 +3,25 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const SERPER = process.env.SERPER_API_KEY;          // serper.dev  (Google results)
-const EXA = process.env.EXA_API_KEY;                // exa.ai      (optional helper)
-const OR_KEY = process.env.OPENROUTER_API_KEY;      // optional final AI check
+const SERPER = process.env.SERPER_API_KEY;          // 1st engine: serper.dev (Google results)
+const EXA = process.env.EXA_API_KEY;                // 2nd engine: exa.ai
+const OR_KEY = process.env.OPENROUTER_API_KEY;      // layer 2: AI filter
 const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
+// 3rd engine: DuckDuckGo (no key)
 
-// ---- the 30 sites, in priority groups ----
-const G1 = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com'];
-const G2 = ['mbpartscenter.com', 'mbparts.mbusa.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'toyotapartsdeal.com', 'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com'];
-const G3 = ['fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'summitracing.com', 'ebay.com'];
+// ---- the 30 sites in priority order; the first 15 are searched first, then the other 15 ----
+const SITES = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com',
+  'mbpartscenter.com', 'mbparts.mbusa.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'toyotapartsdeal.com',
+  'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com',
+  'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'summitracing.com', 'ebay.com'];
+const TOP10 = SITES.slice(0, 10); // strongest catalogs: 3 points, the rest 1 point
+const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+// Google limits a query to ~32 terms, so each group of 15 sites is sent as two queries
+const STAGES = [chunk(SITES.slice(0, 15), 8), chunk(SITES.slice(15), 8), [[]]];
+
+// ---- English part dictionary (used by layer 1 to understand what a result is about) ----
+const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber", "Front Bumper Reinforcement Bar", "Rear Bumper Reinforcement Bar", "Front Upper Grille", "Front Lower Bumper Grille", "Tow Hook Eye Cover", "Rear Bumper Diffuser", "Rear Trunk Spoiler", "Front Fender", "Rear Quarter Panel", "Fender Liner", "Wheel Arch Molding", "Hood Panel", "Hood Hinge", "Hood Latch Lock", "Hood Lift Support Strut", "Trunk Lid", "Tailgate Liftgate", "Trunk Hinge", "Trunk Lock Actuator", "Trunk Lift Support Strut", "Front Door Shell", "Rear Door Shell", "Exterior Door Handle", "Door Lock Actuator", "Window Regulator", "Door Hinge", "Rocker Panel Molding", "Side View Mirror Assembly", "Mirror Glass", "Mirror Cap Cover", "Engine Splash Shield", "Fuel Filler Door", "Sunroof Glass Panel", "Headlight Assembly", "Headlight Control Module Ballast", "Headlight Mounting Bracket", "Outer Tail Light Assembly", "Inner Tail Light Assembly", "Front Fog Light Assembly", "Rear Bumper Reflector", "Mirror Turn Signal Lamp", "Third Brake Light", "Parking Assist Sensor", "Front Distance Radar Sensor", "Surround View Camera", "Headlight Washer Nozzle", "Windshield Wiper Motor", "Windshield Wiper Arm", "Radiator Core Support", "Engine Coolant Radiator", "A/C Condenser", "Intercooler Charge Air Cooler", "Engine Oil Cooler", "Transmission Oil Cooler", "Radiator Cooling Fan Assembly", "Coolant Expansion Tank", "Windshield Washer Reservoir", "Air Cleaner Filter Box", "Air Intake Duct Hose", "Water Pump", "Engine Coolant Thermostat", "A/C Compressor", "Alternator", "Starter Motor", "Engine Mount", "Transmission Mount", "Mass Air Flow Sensor", "Oxygen O2 Sensor", "Front Lower Control Arm", "Front Upper Control Arm", "Rear Control Arm", "Front Strut Shock Absorber", "Rear Shock Absorber", "Coil Spring", "Strut Mount", "Front Steering Knuckle", "Wheel Hub Bearing Assembly", "Stabilizer Sway Bar Link", "Stabilizer Sway Bar", "Outer Tie Rod End", "Inner Tie Rod End", "Steering Rack and Pinion", "Front CV Axle Shaft", "Brake Caliper", "Brake Rotor Disc", "Brake Pad Set", "ABS Wheel Speed Sensor", "Front Subframe Crossmember", "Rear Subframe Crossmember", "Driver Steering Wheel Airbag", "Passenger Dashboard Airbag", "Curtain Side Airbag", "Seat Side Airbag", "Knee Airbag", "Front Seat Belt Assembly", "Rear Seat Belt Assembly", "Airbag Control Module SRS", "Hood", "Front Door", "Rear Door", "Front Door Handle", "Rear Door Handle", "Rocker Panel", "Front Grille", "Engine Cover", "Tail Light Assembly", "Fog Light", "Side View Mirror", "Control Arm", "Front Strut", "Steering Knuckle", "Sway Bar Link", "CV Axle", "Main Radiator", "Auxiliary Radiator / Intercooler", "Cooling Fan Assembly", "Air Intake Duct", "Headlight Bracket", "Front Bumper Bracket", "Rear Bumper Bracket", "Hood Strut", "Trunk Strut", "Hood Latch", "Trunk Lock Latch", "Curtain Airbag", "Steering Wheel Airbag", "Passenger Airbag", "Seat Belt"];
 
 const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': type }); res.end(body); };
 const sendJson = (res, code, obj) => send(res, code, 'application/json; charset=utf-8', JSON.stringify(obj));
@@ -22,7 +31,7 @@ const readBody = req => new Promise((ok, no) => {
   req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { no(e); } });
 });
 
-// ================= search engines (Serper -> Exa -> DuckDuckGo) =================
+// ================= search engines =================
 const T = ms => AbortSignal.timeout(ms);
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } };
 
@@ -46,10 +55,8 @@ async function exaSearch(query, domains) {
   const j = await r.json();
   return (j.results || []).map(x => ({ title: x.title || '', link: x.url || '', snippet: String(x.text || '').slice(0, 600) }));
 }
-async function ddgSearch(q) { // best effort only: may be blocked from hosting IPs
-  const r = await fetch('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q), {
-    headers: { 'User-Agent': 'AutoOnline/1.0' }, signal: T(15000)
-  });
+async function ddgSearch(q) { // best effort: hosting IPs are sometimes blocked
+  const r = await fetch('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q), { headers: { 'User-Agent': 'AutoOnline/1.0' }, signal: T(15000) });
   if (!r.ok) throw new Error('ddg ' + r.status);
   const html = await r.text(), out = [];
   const re = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;
@@ -62,15 +69,8 @@ async function ddgSearch(q) { // best effort only: may be blocked from hosting I
   }
   return out;
 }
-async function webSearch(query, domains) {
-  let out = [];
-  if (SERPER) { try { out = await serperSearch(domains.length ? `(${domains.map(d => 'site:' + d).join(' OR ')}) ${query}` : query); } catch (e) {} }
-  if (out.length < 3 && EXA) { try { out = out.concat(await exaSearch(query, domains)); } catch (e) {} }
-  if (!out.length) { try { out = await ddgSearch((domains.length ? domains.slice(0, 4).map(d => 'site:' + d).join(' OR ') + ' ' : '') + query); } catch (e) {} }
-  return out;
-}
 
-// ================= local smart filter =================
+// ================= layer 1: our own filter =================
 function makeKind(make) {
   const m = String(make || '').toUpperCase();
   if (/MERCEDES/.test(m)) return 'mb';
@@ -100,34 +100,72 @@ function extractNumbers(text, kind) {
   }
   return [...out];
 }
-const MAIN = /(bumper cover|headlight|door shell|front door|rear door|fender|hood|trunk lid|quarter panel|tail light|radiator|condenser|side view mirror|liftgate|tailgate)/i;
+// words ignored when comparing part names; front/rear and left/right are handled separately
+const STOP = new Set(['front', 'rear', 'assembly', 'assy', 'set', 'kit', 'the', 'and', 'of', 'for', 'exterior', 'complete', 'genuine', 'oem', 'original', 'new', 'left', 'right', 'lh', 'rh', 'a', 'c']);
+const GENERIC = new Set(['panel', 'shell', 'module']); // extra words that do not make a different part
+const tokens = s => (String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w)).map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+const DICT_TOK = DICT.map(d => ({ name: d, t: tokens(d) })).filter(d => d.t.length);
+function relevant(part, title, snippet) {
+  const req = part.en || '';
+  const rt = tokens(req);
+  if (!rt.length) return true;
+  const all = tokens(title + ' ' + snippet), tt = new Set(tokens(title));
+  if (rt.filter(t => all.includes(t)).length < Math.ceil(rt.length * 0.6)) return false;      // not about this part
+  const text = (title + ' ' + snippet).toLowerCase();
+  const wantsFront = /\bfront\b/i.test(req), wantsRear = /\brear\b/i.test(req);
+  if (wantsFront && !wantsRear && /\brear\b/.test(text) && !/\bfront\b/.test(text)) return false; // wrong end of the car
+  if (wantsRear && !wantsFront && /\bfront\b/.test(text) && !/\brear\b/.test(text)) return false;
+  // the title is about a more specific part (e.g. "Hood Hinge" when we want "Hood")
+  for (const d of DICT_TOK) {
+    if (d.t.length > rt.length && rt.every(t => d.t.includes(t)) && d.t.every(t => tt.has(t))) {
+      const extra = d.t.filter(t => !rt.includes(t));
+      if (!extra.every(t => GENERIC.has(t))) return false;
+    }
+  }
+  return true;
+}
 const SMALL = /\b(bolt|screw|nut|clip|washer|bracket|cap|seal|gasket)\b/i;
-const rejectSmall = (q, title) => MAIN.test(q) && !SMALL.test(q) && SMALL.test(title);
+const MAIN = /(bumper cover|headlight|door|fender|hood|trunk lid|quarter panel|tail light|radiator|condenser|side view mirror|liftgate|tailgate)/i;
+const rejectSmall = (req, title) => MAIN.test(req) && !SMALL.test(req) && SMALL.test(title);
 function rejectDir(q, text) {
   if (/\bRight\b/i.test(q)) return /\b(LH|Left|Driver)\b/i.test(text) && !/\b(RH|Right|Passenger)\b/i.test(text);
   if (/\bLeft\b/i.test(q)) return /\b(RH|Right|Passenger)\b/i.test(text) && !/\b(LH|Left|Driver)\b/i.test(text);
   return false;
 }
 function collect(results, part, kind, map) {
+  let added = 0;
   results.forEach(r => {
     const text = r.title + ' ' + r.snippet, host = hostOf(r.link);
-    if (!host || rejectSmall(part.query, r.title) || rejectDir(part.query, text)) return;
-    const pts = G1.some(d => host === d || host.endsWith('.' + d)) ? 3 : 1;
+    if (!host || rejectSmall(part.en || part.query, r.title) || rejectDir(part.query, text) || !relevant(part, r.title, r.snippet)) return;
+    const pts = TOP10.some(d => host === d || host.endsWith('.' + d)) ? 3 : 1;
     extractNumbers(text, kind).forEach(n => {
       const c = map.get(n) || { number: n, score: 0, hosts: {}, ev: [] };
       if (!c.hosts[host]) { c.hosts[host] = r.link; c.score += pts; }
+      added++;                                                      // any accepted number means this engine gave usable results
       if (c.ev.length < 2) c.ev.push((r.title + ' - ' + r.snippet).slice(0, 170));
       map.set(n, c);
     });
   });
+  return added;
 }
-async function searchPart(part, car) {
+// one query: Serper first; if it gave no usable numbers, Exa; if still none, DuckDuckGo
+async function searchQuery(query, domains, part, kind, map, stat) {
+  const sitesQ = domains.length ? '(' + domains.map(d => 'site:' + d).join(' OR ') + ') ' : '';
+  const engines = [];
+  if (SERPER) engines.push(['serper', () => serperSearch(sitesQ + query)]);
+  if (EXA) engines.push(['exa', () => exaSearch(query, domains)]);
+  engines.push(['duckduckgo', () => ddgSearch((domains.length ? domains.slice(0, 4).map(d => 'site:' + d).join(' OR ') + ' ' : '') + query)]);
+  for (const [name, fn] of engines) {
+    const s = stat[name]; s.a++;                                   // attempts / errors / successes, to show which engine works
+    let res = []; try { res = await fn(); } catch (e) { s.e++; }
+    if (collect(res, part, kind, map) > 0) { s.ok++; return; }
+  }
+}
+async function searchPart(part, car, stat) {
   const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
-  for (const group of [G1, G2, G3, []]) {
-    collect(await webSearch(base, group), part, kind, map);
-    const top = Math.max(0, ...[...map.values()].map(c => c.score));
-    if (top >= 4) break;
-    if (!group.length) break;
+  for (const queries of STAGES) {                                  // first 15 sites, then the other 15, then open web
+    for (const domains of queries) await searchQuery(base, domains, part, kind, map, stat);
+    if (Math.max(0, ...[...map.values()].map(c => c.score)) >= 4) break; // enough: hand over to the layers
   }
   const candidates = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 4)
     .map(c => ({ number: c.number, score: c.score, hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }));
@@ -141,10 +179,9 @@ async function pool(items, n, fn) {
   return out;
 }
 
-// ================= final AI check (optional) =================
+// ================= layer 2: AI filter =================
 const norm = n => String(n || '').toUpperCase().replace(/[\s.]/g, '');
 const carLine = c => `${c.make} ${c.model} ${c.year}${c.engine ? ', engine ' + c.engine : ''}, VIN ${c.vin}`;
-
 async function orChat(prompt) {
   const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -161,8 +198,8 @@ async function orChat(prompt) {
 }
 function aiPrompt({ car, parts, evidence }) {
   const block = parts.map(p => {
-    const e = (evidence.find(x => x.id === p.id) || {}).candidates || [];
-    const lines = e.length ? e.map(c => `   - ${c.number} (score ${c.score}; sites: ${c.hosts.map(x => x.h).join(', ')}) e.g. "${(c.ev[0] || '').slice(0, 120)}"`).join('\n') : '   (no candidates)';
+    const e = [...((evidence.find(x => x.id === p.id) || {}).candidates || [])].sort((a, b) => a.number.localeCompare(b.number)); // no ranking hint: the AI judges on its own
+    const lines = e.length ? e.map(c => `   - ${c.number} (seen on: ${c.hosts.map(x => x.h).join(', ')}) e.g. "${(c.ev[0] || '').slice(0, 120)}"`).join('\n') : '   (no candidates)';
     return `${p.id}. ${p.query}\n${lines}`;
   }).join('\n');
   return `You verify OEM part numbers. Car: ${carLine(car)}
@@ -176,32 +213,48 @@ Rules:
 4. If you are not 100% sure, leave the number empty.
 Return ONLY JSON: {"parts":[{"id":1,"number":"","note":"short reason"}]}`;
 }
+
+// ================= compare layer 1 with layer 2 =================
 async function matchStage({ car, parts, evidence }) {
   const cand = id => ((evidence.find(x => x.id === id) || {}).candidates || []);
-  // local decision (voting): accept the leader only if it is strong enough
-  let picks = parts.map(p => { const t = cand(p.id)[0]; return { id: p.id, number: t && t.score >= 4 ? t.number : '', note: t ? (t.score >= 4 ? 'تصويت محلي' : 'ضعيف: مصدر واحد فقط') : 'لا توجد نتائج' }; });
-  let source = 'local', warn = '';
+  const local = {};                                                // layer 1 pick: the leader if at least one top-10 site has it
+  parts.forEach(p => { const t = cand(p.id)[0]; local[p.id] = t && t.score >= 3 ? t.number : ''; });
+  let ai = null, warn = '';                                        // layer 2 picks (null = did not run)
   if (OR_KEY && evidence.some(e => e.candidates && e.candidates.length)) {
     try {
       const text = await orChat(aiPrompt({ car, parts, evidence }));
       const data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
       const arr = Array.isArray(data.parts) ? data.parts : [];
-      picks = parts.map(p => {
+      ai = {};
+      parts.forEach(p => {
         const f = arr.find(x => +x.id === p.id) || {}, n = norm(f.number);
-        const ok = n && cand(p.id).some(c => norm(c.number) === n);
-        return { id: p.id, number: ok ? n : '', note: String(f.note || (ok ? '' : 'لا رقم مؤكد')).slice(0, 160) };
+        ai[p.id] = { number: n && cand(p.id).some(c => norm(c.number) === n) ? n : '', note: String(f.note || '').slice(0, 160) };
       });
-      source = 'ai';
-    } catch (e) { warn = 'تعذر تدقيق الذكاء الاصطناعي (' + (e.message || 'خطأ') + ')، اعتُمد التصويت المحلي.'; }
+    } catch (e) { warn = 'تعذر تدقيق الذكاء الاصطناعي (' + (e.message || 'خطأ') + ')، النتيجة من الفلتر المحلي فقط.'; }
   }
-  // same number for two different parts -> remove from both
-  const cnt = {}; picks.forEach(p => { if (p.number) cnt[p.number] = (cnt[p.number] || 0) + 1; });
-  picks.forEach(p => { if (p.number && cnt[p.number] > 1) { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; } });
-  const results = picks.map(p => {
-    const c = cand(p.id).find(x => norm(x.number) === p.number);
-    return { id: p.id, number: p.number, note: p.note, hosts: c ? c.hosts.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
+  const picks = parts.map(p => {
+    const L = local[p.id], c = cand(p.id), top = c[0];
+    let number = '', level = 'red', note = '';
+    if (!ai) {
+      if (L && top.score >= 4) { number = L; level = 'yellow'; note = 'الفلتر المحلي فقط (بدون تأكيد الذكاء الاصطناعي)'; }
+      else note = top ? 'نتيجة ضعيفة: مصدر واحد فقط' : 'لا توجد نتائج';
+    } else {
+      const A = ai[p.id].number;
+      if (A && L && A === L) { number = A; const h = (c.find(x => x.number === A) || { hosts: [] }).hosts.length; level = h >= 2 ? 'green' : 'yellow'; note = h >= 2 ? 'الطبقتان متفقتان' : 'الطبقتان متفقتان لكن من موقع واحد'; }
+      else if (A && L) { number = A; level = 'yellow'; note = `اختلاف: الفلتر المحلي ${L} والذكاء الاصطناعي ${A}. ${ai[p.id].note}`; }
+      else if (A) { number = A; level = 'yellow'; note = 'الذكاء الاصطناعي فقط (الفلتر المحلي لم يكتفِ). ' + ai[p.id].note; }
+      else if (L) { note = `الفلتر المحلي اقترح ${L} ولم يؤكده الذكاء الاصطناعي. ${ai[p.id].note}`; }
+      else note = top ? 'لا رقم مؤكد' : 'لا توجد نتائج';
+    }
+    return { id: p.id, number, level, note: note.trim() };
   });
-  return { results, source, warn };
+  const cnt = {}; picks.forEach(p => { if (p.number) cnt[p.number] = (cnt[p.number] || 0) + 1; });
+  picks.forEach(p => { if (p.number && cnt[p.number] > 1) { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; p.level = 'red'; } });
+  const results = picks.map(p => {
+    const c = cand(p.id).find(x => x.number === p.number);
+    return { ...p, hosts: c ? c.hosts.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
+  });
+  return { results, source: ai ? 'ai' : 'local', warn };
 }
 
 // ================= http =================
@@ -209,7 +262,6 @@ function checkBody(b, needEvidence) {
   return b && b.car && b.car.vin && Array.isArray(b.parts) && b.parts.length && b.parts.length <= 30 &&
     b.parts.every(p => Number.isInteger(p.id) && typeof p.query === 'string') && (!needEvidence || Array.isArray(b.evidence));
 }
-
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
@@ -229,8 +281,10 @@ http.createServer(async (req, res) => {
       const body = await readBody(req);
       if (url.pathname === '/api/auto/search') {
         if (!checkBody(body, false)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
-        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car));
-        return sendJson(res, 200, { evidence, engines: { serper: !!SERPER, exa: !!EXA, ai: !!OR_KEY } });
+        const stat = { serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
+        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
+        const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
+        return sendJson(res, 200, { evidence, engines: { serper: state('serper', !!SERPER), exa: state('exa', !!EXA), duckduckgo: state('duckduckgo', true), ai: !!OR_KEY } });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));
