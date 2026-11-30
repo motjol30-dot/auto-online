@@ -10,7 +10,8 @@
 :root{--ink:#1c2530;--paper:#f2f3f5;--card:#fff;--line:#d9dde3;--amber:#e39b0f;--green:#23895a;--red:#c0392b;--mute:#667085}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;font-size:16px}
-.app{max-width:480px;margin:0 auto;padding:0 0 96px}
+.app{max-width:480px;margin:0 auto;padding:0 0 24px}
+body:has(.bar:not([hidden])) .app{padding-bottom:96px}
 header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;position:sticky;top:0;z-index:5}
 header h1{margin:0 0 10px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
 header h1 small{font-weight:500;font-size:13px;color:#aab4c2;direction:ltr}
@@ -160,8 +161,10 @@ select.find{background:#fff}
   </section>
 
   <section>
-    <div class="two" style="margin-bottom:8px"><button class="btn dark" id="ai1">بحث 1</button><button class="btn dark" id="ai2">بحث 2</button></div>
+    <button class="btn" id="aiAuto" hidden style="width:100%;margin-bottom:8px;background:var(--amber);color:#1c2530">🤖 بحث AI</button>
+    <div id="autoStat" class="res" hidden></div>
     <div id="copyNote" class="note" role="status" hidden></div>
+    <div class="three"><button class="btn dark" id="ai1">بحث 1</button><button class="btn dark" id="ai2">بحث 2</button><button class="btn dark" id="ai3">بحث 3</button></div>
         <button class="btn" id="search" style="width:100%">🔍 بحث</button>
   </section>
 
@@ -184,7 +187,7 @@ select.find{background:#fff}
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
     <h3>1) روابط البحث (تُفتح في صفحة خارجية)</h3>
-    <p class="hint">الرابط في الخانة 1 يُفتح عند الضغط على بحث 1، والخانة 2 لبحث 2، ويُنسخ الطلب جاهزًا في نفس اللحظة (من الأمر الأول تحت). وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
+    <p class="hint">الرابط في الخانة 1 يُفتح عند الضغط على بحث 1، والخانة 2 لبحث 2، والخانة 3 لبحث 3، ويُنسخ الطلب جاهزًا في نفس اللحظة (من الأمر الأول تحت). وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
     <div id="urlRows"></div>
     <div id="urlErr" class="hint" style="color:var(--red)" hidden></div>
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
@@ -194,7 +197,7 @@ select.find{background:#fff}
     <textarea id="cfgCmd" rows="12"></textarea>
     <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
 
-    <h3>3) الأمر الثاني (احتياطي، غير مستخدم الآن)</h3>
+    <h3>3) الأمر الثاني: المطابقة</h3>
     <textarea id="cfgMatch" rows="3"></textarea>
     <div class="two"><button class="btn" id="cfgMatchOk">OK</button><button class="btn alt" id="cfgMatchReset">استرجاع الأصلي</button></div>
 
@@ -205,7 +208,7 @@ select.find{background:#fff}
   </div>
 </div>
 
-<div class="bar"><div class="barin"><button class="btn" id="copy" disabled>نسخ القائمة</button><button class="btn wa" id="wa" disabled>واتساب</button></div></div>
+<div class="bar" hidden><div class="barin"><button class="btn" id="copy" disabled>نسخ القائمة</button><button class="btn wa" id="wa" disabled>واتساب</button></div></div>
 
 <script>
 const d=(ar,en,...ds)=>({ar,en,ds});
@@ -410,10 +413,10 @@ function buildSites(key){
   });
 }
 let aiKeys=[], aiLabels=[];
-const DEF_CMD=`ابحث لي في هذه المواقع الـ{N} (مواقع قطع الغيار) عن أرقام القطع الأصلية OEM للسيارة التالية:
+const DEF_CMD=`ابحث لي في الـ {N} موقعًا التالية بدقة عالية، واستخرج جميع أرقام القطع المطلوبة للسيارة التالية:
 
-السيارة: {CAR}
 رقم الهيكل VIN: {VIN}
+السيارة: {CAR}
 المحرك: {ENGINE}
 
 القطع المطلوبة:
@@ -422,14 +425,11 @@ const DEF_CMD=`ابحث لي في هذه المواقع الـ{N} (مواقع ق
 المواقع: {SITES}
 
 نفّذ بالترتيب:
-1. ابحث في المواقع واحدًا واحدًا، ثم في أي مصادر موثوقة إضافية. لا تكتب رقمًا لم تره فعلًا في صفحة الموقع، ولا تخمّن.
-2. اجمع أرقام كل قطعة مطلوبة متسلسلة، قطعة بعد قطعة، بدون جدول.
-3. قارن الأرقام بين المواقع، وتأكد أنها تخص هذا الموديل والسنة ورقم الهيكل والجهة (يمين/يسار، أمام/خلف).
-4. طابق واعتمد الرقم الأكثر ورودًا في المواقع لكل قطعة، واستبعد أي رقم مكرر لقطعتين مختلفتين. وإن لم تتأكد فاترك الرقم فارغًا.
-5. أخرج الخلاصة فقط، بدون شرح وبدون جدول، بهذا الشكل لأقوم بنسخها:
-رقم الهيكل: ...
-نوع السيارة: ...
-ثم سطر لكل قطعة: اسم القطعة: رقمها`;
+1. ابحث في المواقع واحدًا واحدًا (ثم في أي مصادر موثوقة إضافية). لا تكتب رقمًا لم تره فعلًا في الموقع، ولا تخمّن.
+2. أنزل الأرقام المستخرجة بالتسلسل، قطعة بعد قطعة، بأقل معلومات ممكنة وبدون جداول.
+3. بعد نزولها قارن الأرقام بين المواقع، وتأكد أنها تخص هذا الموديل والسنة ورقم الهيكل والجهة (يمين/يسار، أمام/خلف).
+4. بعد المقارنة طابقها: اعتمد الرقم الأكثر ورودًا لكل قطعة، واستبعد الرقم المكرر بين قطعتين مختلفتين، وإن لم تتأكد فاترك الرقم فارغًا.
+5. في النهاية أعطني الملخص فقط، بدون جداول وبدون شرح: رقم الهيكل، معلومات السيارة، ثم القطع المطلوبة مع رقم كل قطعة.`;
 const MATCH_CMD='طابق أرقام القطع في الـ 18 موقع، وأعطني الأرقام الصحيحة والأكثر نتيجة فقط مع أسماء القطع.';
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
@@ -438,7 +438,7 @@ if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
 if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.v=CMD_VERSION;saveCfg()}
 let curSlot=0;
-const CMD_VERSION=3;
+const CMD_VERSION=4;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
   $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
@@ -451,7 +451,7 @@ $('cfgCmdOk').onclick=()=>{cfg.cmd=$('cfgCmd').value; saveCfg(); flash($('cfgCmd
 function renderUrlRows(){
   const box=$('urlRows'); box.innerHTML='';
   cfg.urls.forEach((u,i)=>{
-    const lab=document.createElement('div'); lab.className='sh2'; lab.textContent='رابط بحث '+(i+1)+(i===2?' (غير مستخدم في الصفحة الرئيسية)':'');
+    const lab=document.createElement('div'); lab.className='sh2'; lab.textContent='رابط بحث '+(i+1);
     const inp=document.createElement('input'); inp.type='text'; inp.id='urlIn'+i; inp.dir='ltr'; inp.inputMode='url';
     inp.placeholder='https://...'; inp.value=u; inp.setAttribute('aria-label','رابط بحث '+(i+1));
     box.append(lab,inp);
@@ -508,10 +508,11 @@ async function runSlot(n){
   if(url)window.open(url,'_blank','noopener');                 // the page opens right away, inside the tap
   await copyText(aiPrompt());                                  // and the ready request is copied
   const note=$('copyNote'); note.hidden=false;
-  note.textContent=url?'تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها وانسخ الخلاصة منها.':'تم نسخ الطلب جاهزًا. ضع رابط بحث '+(n+1)+' في القائمة ☰ ليُفتح تلقائيًا.';
+  note.textContent=url?'تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها وانسخ الملخص منها.':'تم نسخ الطلب جاهزًا. ضع رابط بحث '+(n+1)+' في القائمة ☰ ليُفتح تلقائيًا.';
 }
 $('ai1').onclick=()=>runSlot(0);
 $('ai2').onclick=()=>runSlot(1);
+$('ai3').onclick=()=>runSlot(2);
 $('search').onclick=()=>{
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
@@ -560,6 +561,75 @@ function saveState(){
   if(!stateReady)return;
   try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums}))}catch(e){}
 }
+// ---------- automatic search + matching (server -> OpenRouter) ----------
+async function postJson(url,body){
+  for(let t=0;t<2;t++){
+    let pin=''; try{pin=localStorage.getItem('pin')||''}catch(e){}
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(body)});
+    if(r.status===401){
+      const p=prompt('أدخل رمز الدخول'); if(!p)throw new Error('رمز الدخول مطلوب');
+      try{localStorage.setItem('pin',p)}catch(e){} continue;
+    }
+    const j=await r.json().catch(()=>({})); if(!r.ok)throw new Error(j.error||('خطأ '+r.status)); return j;
+  }
+  throw new Error('رمز الدخول غير صحيح');
+}
+function engineChips(en,s2,sc,why){
+  const wrap=document.createElement('div'); const box=document.createElement('div'); box.className='chips'; wrap.appendChild(box);
+  const word={ok:'يبحث ✓',fail:'لا يعمل ✗',empty:'لا نتائج',off:'غير مفعّل',unused:'لم يُستخدم'};
+  [['gemini','جيميناي'],['serper','سبارك'],['exa','إكسل'],['tavily','تافيلي'],['duckduckgo','المجاني']].forEach(([k,n])=>{
+    const state=(en&&en[k])||'unused', c=document.createElement('span');
+    c.className='chip2 e-'+state; c.textContent=n+(sc&&sc[k]?' ('+sc[k]+' موقعًا) ':' ')+word[state]; box.appendChild(c);
+  });
+  const ai=s2&&s2.source==='ai'?'ok':(en&&en.ai?'fail':'off'), c=document.createElement('span');
+  const who=s2&&s2.who==='gemini'?'جيميناي':s2&&s2.who==='deepseek'?'ديب سيك':'';
+  c.className='chip2 e-'+ai; c.textContent='التدقيق'+(who?' ('+who+') ':' ')+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
+  const names={gemini:'جيميناي',serper:'سبارك',exa:'إكسل',tavily:'تافيلي',duckduckgo:'المجاني'};
+  Object.entries(why||{}).forEach(([k,m])=>{
+    const d=document.createElement('div'); d.className='sh2'; d.dir='ltr'; d.style.textAlign='left'; d.style.wordBreak='break-word';
+    d.textContent=(names[k]||k)+': '+m; wrap.appendChild(d);
+  });
+  return wrap;
+}
+$('aiAuto').onclick=async()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
+  msg('');
+  const keys=[...selected.keys()];
+  const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),en:META[k].en,dir:META[k].dir,query:queryFor(k).replace(/ OEM part number$/,'')}));
+  const carInfo={make:car.Make,model:car.Model,year:car.ModelYear,vin,
+    engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
+  const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
+  st.hidden=false; st.className='res'; st.style.color='';
+  st.textContent='المرحلة 1 من 2: جيميناي يبحث في جوجل، وما لم يجده تبحث عنه المحركات (سبارك 10، إكسل 10، تافيلي 5، المجاني 5)... قد يستغرق دقيقة.';
+  try{
+    const s1=await postJson('/api/auto/search',{car:carInfo,parts});
+    st.textContent='المرحلة 2 من 2: الفلتر المحلي ثم تدقيق جيميناي (وديب سيك إن فشل) ثم المقارنة...';
+    const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
+    st.innerHTML='';
+    const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};
+    st.appendChild(engineChips(s1.engines,s2,s1.scopes,s1.reasons));
+    s2.results.forEach(r=>{
+      const k=keys[r.id-1]; if(!k)return;
+      if(r.number)nums[k]=r.number;
+      const lv=r.level||(r.number?(r.hosts>=2?'green':'yellow'):'red');
+      const row=document.createElement('div'); row.className='nr '+lv;
+      const l=document.createElement('span'); l.textContent=selected.get(k); l.style.fontSize='12.5px';
+      const n=document.createElement('span'); n.className='nn'; n.textContent=r.number||'فارغ — راجع يدويًا';
+      row.append(l,n); st.appendChild(row);
+      if(r.number){
+        const lk=document.createElement('div'); lk.className='lk';
+        const c=document.createElement('span'); c.className='sh2'; c.style.margin='0'; c.textContent=r.hosts+(r.hosts===1?' موقع':' مواقع')+(r.engines>1?' · '+r.engines+' محركات':'')+':'; lk.appendChild(c);
+        (r.links||[]).filter(x=>/^https?:\/\//.test(x.u)).forEach(x=>{const a=document.createElement('a'); a.href=x.u; a.target='_blank'; a.rel='noopener'; a.textContent=x.h; lk.appendChild(a)});
+        st.appendChild(lk);
+      }
+      if(r.note)info(r.note);
+    });
+    saveState();
+    $('findBox').hidden=false; buildCards(); finalRows=null; $('match').onclick();
+  }catch(e){st.className='res'; st.style.color=''; st.textContent='تعذر إتمام البحث الآن، حاول مرة أخرى بعد قليل.'; b.disabled=false; return}
+  b.disabled=false;
+};
 // ---------- restore last session ----------
 (function restore(){
   try{
