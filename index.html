@@ -186,8 +186,14 @@ select.find{background:#fff}
   <div class="sheet-in">
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
-    <h3>1) روابط البحث (تُفتح في صفحة خارجية)</h3>
-    <p class="hint">الرابط في الخانة 1 يُفتح عند الضغط على بحث 1، والخانة 2 لبحث 2، والخانة 3 لبحث 3، ويُنسخ الطلب جاهزًا في نفس اللحظة (من الأمر الأول تحت). وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
+    <h3>1) روابط البحث / الذكاء الاصطناعي</h3>
+    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. يمكنك وضع محركات بحث أو خدمات ذكاء اصطناعي (DeepSeek، ChatGPT، Gemini، Claude). عند الضغط على زر "بحث 1/2/3" في الشاشة الرئيسية، يُفتح الرابط في نافذة جديدة ويُنسخ طلب كامل يحتوي السيارة والقطع والمواقع الـ30 جاهزًا — الصقه في الذكاء الاصطناعي وسيعيد لك ملخص الأرقام. وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
+    <div class="presets" id="aiPresets">
+      <button type="button" class="btn s" data-url="https://chat.deepseek.com">DeepSeek</button>
+      <button type="button" class="btn s" data-url="https://chatgpt.com/">ChatGPT</button>
+      <button type="button" class="btn s" data-url="https://gemini.google.com/app">Gemini</button>
+      <button type="button" class="btn s" data-url="https://claude.ai/new">Claude</button>
+    </div>
     <div id="urlRows"></div>
     <div id="urlErr" class="hint" style="color:var(--red)" hidden></div>
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
@@ -201,7 +207,7 @@ select.find{background:#fff}
     <textarea id="cfgMatch" rows="3"></textarea>
     <div class="two"><button class="btn" id="cfgMatchOk">OK</button><button class="btn alt" id="cfgMatchReset">استرجاع الأصلي</button></div>
 
-    <h3>4) المواقع الـ18 (ثابتة)</h3>
+    <h3>4) المواقع الـ30 (ثابتة)</h3>
     <p class="hint">المحدَّد فقط يُرسل للذكاء الاصطناعي. حدّد الكل أو موقعًا واحدًا فقط.</p>
     <div class="two"><button class="btn s" id="allOn">تحديد الكل</button><button class="btn s" id="allOff">إلغاء الكل</button></div>
     <div id="siteChecks"></div>
@@ -478,6 +484,16 @@ function renderChecks(){
 $('allOn').onclick=()=>{cfg.off=[];saveCfg();renderChecks()};
 $('allOff').onclick=()=>{cfg.off=SITES.map(x=>x[0]);saveCfg();renderChecks()};
 renderChecks();
+
+// fill the first empty URL slot with a one-tap AI shortcut
+$('aiPresets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-url]'); if(!b)return;
+  const u=b.dataset.url;
+  let target=0;
+  for(let i=0;i<3;i++){ const inp=$('urlIn'+i); if(inp && !inp.value.trim()){ target=i; break; } }
+  const inp=$('urlIn'+target);
+  if(inp){ inp.value=u; cfg.urls[target]=u; saveCfg(); flash(b); }
+});
 
 function aiPrompt(){
   const info=[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ');
