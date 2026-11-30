@@ -431,6 +431,7 @@ const DEF_CMD=`ابحث لي في الـ {N} موقعًا التالية بدق�
 4. بعد المقارنة طابقها: اعتمد الرقم الأكثر ورودًا لكل قطعة، واستبعد الرقم المكرر بين قطعتين مختلفتين، وإن لم تتأكد فاترك الرقم فارغًا.
 5. في النهاية أعطني الملخص فقط، بدون جداول وبدون شرح: رقم الهيكل، معلومات السيارة، ثم القطع المطلوبة مع رقم كل قطعة.`;
 const MATCH_CMD='طابق أرقام القطع في الـ 18 موقع، وأعطني الأرقام الصحيحة والأكثر نتيجة فقط مع أسماء القطع.';
+const CMD_VERSION=4;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
@@ -438,7 +439,6 @@ if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
 if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.v=CMD_VERSION;saveCfg()}
 let curSlot=0;
-const CMD_VERSION=4;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
   $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
