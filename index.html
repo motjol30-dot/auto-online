@@ -165,7 +165,8 @@ select.find{background:#fff}
     <div id="autoStat" class="res" hidden></div>
     <div id="copyNote" class="note" role="status" hidden></div>
     <div class="three"><button class="btn dark" id="ai1">بحث 1</button><button class="btn dark" id="ai2">بحث 2</button><button class="btn dark" id="ai3">بحث 3</button></div>
-        <button class="btn" id="search" style="width:100%">🔍 بحث</button>
+    <button class="btn" id="copyPrompt" style="width:100%;margin-bottom:8px;background:var(--green);color:#fff;font-size:15px">📋 نسخ كل المعلومات للذكاء الاصطناعي</button>
+    <button class="btn" id="search" style="width:100%">🔍 بحث</button>
   </section>
 
   <section id="findBox" hidden>
@@ -187,7 +188,7 @@ select.find{background:#fff}
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
     <h3>1) روابط البحث / الذكاء الاصطناعي</h3>
-    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. يمكنك وضع محركات بحث أو خدمات ذكاء اصطناعي (DeepSeek، ChatGPT، Gemini، Claude). عند الضغط على زر "بحث 1/2/3" في الشاشة الرئيسية، يُفتح الرابط في نافذة جديدة ويُنسخ طلب كامل يحتوي السيارة والقطع والمواقع الـ30 جاهزًا — الصقه في الذكاء الاصطناعي وسيعيد لك ملخص الأرقام. وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
+    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. عند الضغط على زر "بحث 1/2/3" يُفتح الرابط ويُنسخ الطلب الكامل. زر "📋 نسخ كل المعلومات" ينسخ الطلب فقط بدون فتح أي رابط (للاستخدام اليدوي في أي AI). وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
     <div class="presets" id="aiPresets">
       <button type="button" class="btn s" data-url="https://chat.deepseek.com">DeepSeek</button>
       <button type="button" class="btn s" data-url="https://chatgpt.com/">ChatGPT</button>
@@ -199,8 +200,8 @@ select.find{background:#fff}
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
 
     <h3>2) الأمر الأول: البحث</h3>
-    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة، {SITES} المواقع المحددة في القائمة تحت.</p>
-    <textarea id="cfgCmd" rows="12"></textarea>
+    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة، {SITES} المواقع المحددة تحت، {N} عدد المواقع.</p>
+    <textarea id="cfgCmd" rows="16"></textarea>
     <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
 
     <h3>3) الأمر الثاني: المطابقة</h3>
@@ -389,7 +390,7 @@ const SITES=[
 ["MB Parts (MBUSA)","site:mbparts.mbusa.com","mbparts.mbusa.com"],
 ["BMW Parts Deal","site:bmwpartsdeal.com","bmwpartsdeal.com"],
 ["Get BMW Parts","site:getbmwparts.com","getbmwparts.com"],
-["Toyota Parts Deal","site:toyotapartsdeal.com","toyotapartsdeal.com"],
+["Toyota Parts Deal","site:todototapartsdeal.com","toyotapartsdeal.com"],
 ["Honda Parts Now","site:hondapartsnow.com","hondapartsnow.com"],
 ["Hyundai Parts Deal","site:hyundaipartsdeal.com","hyundaipartsdeal.com"],
 ["Kia Parts Now","site:kiapartsnow.com","kiapartsnow.com"],
@@ -419,31 +420,64 @@ function buildSites(key){
   });
 }
 let aiKeys=[], aiLabels=[];
-const DEF_CMD=`ابحث لي في الـ {N} موقعًا التالية بدقة عالية، واستخرج جميع أرقام القطع المطلوبة للسيارة التالية:
 
-رقم الهيكل VIN: {VIN}
+// ★★★ NEW structured prompt — 4 sections, no tables, two-phase output ★★★
+const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصلية OEM. مهمتك: البحث في 30 موقعًا متخصصًا، استخراج أرقام القطع، مقارنتها بين المواقع، ثم إعطاء ملخص نهائي فقط.
+
+━━━━━━━━━━━━━━━━━━━━
+■ 1) معلومات السيارة:
+• VIN: {VIN}
+• السيارة: {CAR}
+• المحرك: {ENGINE}
+
+■ 2) القطع المطلوبة ({N} قطعة):
+{PARTS}
+
+■ 3) المواقع الإلزامية (30 موقعًا — ابحث فيها جميعًا واحدًا واحدًا):
+{SITES}
+
+━━━━━━━━━━━━━━━━━━━━
+■ 4) خطوات العمل بالترتيب:
+1. ابحث في كل موقع من الـ30 واحدًا واحدًا. لا تتجاوز أي موقع.
+2. استخرج أرقام القطع OEM الأصلية فقط من نتائج البحث الفعلية في كل موقع.
+3. تحقق أن الرقم يطابق: الموديل + السنة + المحرك + VIN + الجهة (يمين/يسار، أمام/خلف).
+4. لا تخمّن ولا تخترع رقمًا. إن لم تجد رقمًا في موقع، تخطَّه.
+5. بعد إتمام البحث في جميع المواقع، قارن الأرقام لكل قطعة:
+   • اعتمد الرقم الأكثر تكرارًا بين المواقع الموثوقة.
+   • استبعد أي رقم مكرر بين قطعتين مختلفتين (لو تكرر، احتفظ به للقطعة الأصح فقط).
+   • أعطِ أولوية أعلى للمواقع المتخصصة: partsouq, realoem, 7zap, mbpartsgiant, amayama.
+   • إن لم تحصل على رقم مؤكد لقطعة، اتركها فارغة.
+
+━━━━━━━━━━━━━━━━━━━━
+■ 5) المخرجات المطلوبة (بالترتيب — بدون جداول، بدون شرح، بدون مقدمات):
+
+المرحلة 1 — النتائج الخام (قطعة قطعة):
+[اسم القطعة]
+- رقم: XXX (المصدر: اسم الموقع)
+- رقم: YYY (المصدر: اسم الموقع)
+
+[اسم القطعة التالية]
+- رقم: ...
+
+المرحلة 2 — الملخص النهائي (بعد المقارنة):
+VIN: {VIN}
 السيارة: {CAR}
 المحرك: {ENGINE}
 
-القطع المطلوبة:
-{PARTS}
+1. [اسم القطعة] — [الرقم النهائي المعتمد]
+2. [اسم القطعة] — [الرقم النهائي المعتمد]
+...
 
-المواقع: {SITES}
+⚠️ ممنوع نهائيًا: الجداول، الشروحات الطويلة، المعلومات الإضافية، الأسعار، الروابط، المقدمات. فقط اسم القطعة + رقمها النهائي في الملخص.`;
 
-نفّذ بالترتيب:
-1. ابحث في المواقع واحدًا واحدًا (ثم في أي مصادر موثوقة إضافية). لا تكتب رقمًا لم تره فعلًا في الموقع، ولا تخمّن.
-2. أنزل الأرقام المستخرجة بالتسلسل، قطعة بعد قطعة، بأقل معلومات ممكنة وبدون جداول.
-3. بعد نزولها قارن الأرقام بين المواقع، وتأكد أنها تخص هذا الموديل والسنة ورقم الهيكل والجهة (يمين/يسار، أمام/خلف).
-4. بعد المقارنة طابقها: اعتمد الرقم الأكثر ورودًا لكل قطعة، واستبعد الرقم المكرر بين قطعتين مختلفتين، وإن لم تتأكد فاترك الرقم فارغًا.
-5. في النهاية أعطني الملخص فقط، بدون جداول وبدون شرح: رقم الهيكل، معلومات السيارة، ثم القطع المطلوبة مع رقم كل قطعة.`;
-const MATCH_CMD='طابق أرقام القطع في الـ 18 موقع، وأعطني الأرقام الصحيحة والأكثر نتيجة فقط مع أسماء القطع.';
-const CMD_VERSION=4;
+const MATCH_CMD='طابق أرقام القطع في الـ 30 موقعًا، وأعطني الأرقام الصحيحة والأكثر تكرارًا فقط مع أسماء القطع بدون جداول.';
+const CMD_VERSION=5;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
 if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
-if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.v=CMD_VERSION;saveCfg()}
+if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.v=CMD_VERSION;saveCfg()}
 let curSlot=0;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
@@ -507,9 +541,23 @@ function aiPrompt(){
   if(!hasParts)t+='\n\nالقطع المطلوبة:\n'+parts;
   return t;
 }
+
+// ★★★ improved copyText — works on mobile even without HTTPS ★★★
 async function copyText(t){
-  try{await navigator.clipboard.writeText(t)}catch(e){
-    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  if(navigator.clipboard && window.isSecureContext){
+    try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  }
+  const ta=document.createElement('textarea');
+  ta.value=t;
+  ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try{ta.setSelectionRange(0,t.length)}catch(e){}
+  let ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  return ok;
 }
 function slotUrl(n){
   const u=(cfg.urls[n]||'').trim(); if(!u)return '';
@@ -521,14 +569,27 @@ async function runSlot(n){
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
   msg('');
   const url=slotUrl(n);
-  if(url)window.open(url,'_blank','noopener');                 // the page opens right away, inside the tap
-  await copyText(aiPrompt());                                  // and the ready request is copied
+  if(url)window.open(url,'_blank','noopener');
+  await copyText(aiPrompt());
   const note=$('copyNote'); note.hidden=false;
-  note.textContent=url?'تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها وانسخ الملخص منها.':'تم نسخ الطلب جاهزًا. ضع رابط بحث '+(n+1)+' في القائمة ☰ ليُفتح تلقائيًا.';
+  note.textContent=url?'✅ تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها وانسخ الملخص منها.':'تم نسخ الطلب. ضع رابط بحث '+(n+1)+' في القائمة ☰ ليُفتح تلقائيًا.';
 }
 $('ai1').onclick=()=>runSlot(0);
 $('ai2').onclick=()=>runSlot(1);
 $('ai3').onclick=()=>runSlot(2);
+
+// ★★★ NEW: dedicated copy-all button — copies the full request, no popup, works every time ★★★
+$('copyPrompt').onclick=async()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
+  msg('');
+  const ok=await copyText(aiPrompt());
+  const note=$('copyNote'); note.hidden=false;
+  note.textContent=ok
+    ?'✅ تم نسخ كل المعلومات (VIN + السيارة + '+selected.size+' قطعة + 30 موقعًا + طريقة البحث). افتح أي ذكاء اصطناعي والصقها.'
+    :'⚠️ لم يتم النسخ تلقائيًا. حدد النص يدويًا من الإعدادات ← الأمر الأول، أو استخدم HTTPS.';
+};
+
 $('search').onclick=()=>{
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
