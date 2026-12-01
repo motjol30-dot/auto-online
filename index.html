@@ -60,28 +60,10 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .sites a{display:block;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 6px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;direction:ltr}
 .sites a:active{background:#fff4dc;border-color:var(--amber)}
 .note{margin:8px 2px 0;font-size:13.5px;color:var(--green);line-height:1.6}
-.air{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 0;background:#fff}
-.air .t{font-size:13.5px;line-height:1.5;margin-bottom:6px}
-.air .n{font:800 19px Tajawal,monospace;direction:ltr;text-align:right;letter-spacing:.5px}
-.air .s{font-size:13px;margin-top:2px;font-weight:700}
-.air .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.air .lk a{font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:4px 8px;text-decoration:none;direction:ltr}
-.air.green{border-color:#23895a;background:#eaf6ef}.air.green .s{color:#1b6b46}
-.air.yellow{border-color:#e0a800;background:#fff8e1}.air.yellow .s{color:#8a5a00}
-.air.red{border-color:#c0392b;background:#fdecea}.air.red .s{color:#a12d22}
-.air.wait .b{color:var(--mute);font-size:14px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn.lnk{display:block;text-decoration:none;text-align:center}
-#aiPaste{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px monospace;resize:vertical}
 .vr{margin-top:10px}
 .vc{font-size:12.5px;font-weight:700;margin:6px 0 2px}
-.vl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.1)}
-.vl .nm{flex:1 0 100%;font-size:13px;font-weight:700;direction:ltr;text-align:right}
-.vl input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;font:700 14px Tajawal,monospace;direction:ltr;text-transform:uppercase;background:#fff}
-.vl .btn.s{padding:8px 12px;font-size:13px}
-.vl .vs{font-size:13px;font-weight:800;min-width:56px;text-align:center}
-.vs.ok{color:#1b6b46}.vs.bad{color:#a12d22}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .top h1,.top h2{margin:0;flex:1}
 .menu{background:transparent;border:1px solid #3b4756;color:#fff;border-radius:10px;width:42px;height:42px;font-size:20px;line-height:1}
@@ -94,38 +76,25 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chk{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:6px 0;font-weight:700;direction:ltr;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:var(--green);margin:0;flex:none}
-.btn.ready{background:var(--green);color:#fff}
-.out{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:14px;line-height:1.8;max-height:60vh;overflow:auto}
-.out.err{border-color:var(--red);color:var(--red)}
-#aiPaste2{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px Tajawal,sans-serif;margin-top:8px}
-.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .sh2{font-size:13px;color:var(--mute);margin:10px 2px 4px}
-#aiReq,#aiReq2,#aiPaste,#aiPaste2{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13.5px Tajawal,sans-serif;line-height:1.7;margin-bottom:6px}
 .res{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
 .nr{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px;font-weight:700}
 .nr .nn{font:800 16px Tajawal,monospace;direction:ltr}
 .nr.green{border-color:#23895a;background:#eaf6ef;color:#1b6b46}
 .nr.yellow{border-color:#e0a800;background:#fff8e1;color:#8a5a00}
 .nr.red{border-color:#c0392b;background:#fdecea;color:#a12d22}
-.res details{border:0;background:none;margin:8px 0 0}
-.res summary{padding:6px 0;font-size:13px;color:var(--mute);font-weight:500}
-.res .full{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.8;max-height:50vh;overflow:auto}
-.num{background:#fff3c4;border-radius:3px;padding:0 2px;font-weight:800}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-.btn.dark{background:var(--ink);color:#fff}
-.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:340px}
-.frame iframe{width:100%;height:100%;border:0;display:block}
-select.find{background:#fff}
-.barin{display:flex;gap:8px}.barin .btn{flex:1}
-.bar .btn.wa{background:#fff;color:#128c4a;border:2px solid #128c4a}
-.bar .btn.wa:disabled{background:#eef0f3;color:#98a2b3;border-color:#d0d5dd}
-.res .lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
-.res .lk a{font-size:12.5px;color:var(--ink);background:#f2f3f5;border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none;direction:ltr}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .chip2{border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--mute)}
 .chip2.e-ok{border-color:#23895a;background:#eaf6ef;color:#1b6b46}
 .chip2.e-fail{border-color:#c0392b;background:#fdecea;color:#a12d22}
 .chip2.e-empty{border-color:#e0a800;background:#fff8e1;color:#8a5a00}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.btn.dark{background:var(--ink);color:#fff}
+.barin{display:flex;gap:8px}.barin .btn{flex:1}
+.bar .btn.wa{background:#fff;color:#128c4a;border:2px solid #128c4a}
+.bar .btn.wa:disabled{background:#eef0f3;color:#98a2b3;border-color:#d0d5dd}
+.res .lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.res .lk a{font-size:12.5px;color:var(--ink);background:#f2f3f5;border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none;direction:ltr}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
@@ -187,8 +156,13 @@ select.find{background:#fff}
   <div class="sheet-in">
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
+    <h3>0) قالب بيانات السيارة (يُضاف تلقائيًا فوق القالب الرئيسي)</h3>
+    <p class="hint">هذا القالب يُبنى من بيانات السيارة المفكوكة ويُضاف في أعلى الرسالة المنسوخة. يستخدم: {VIN} · [رقم الهيكل] · {CAR} · [السيارة] · [النوع والموديل والسنة والفئة] · {ENGINE} · [المحرك]. إذا تركته فارغًا لن يُضاف رأس تلقائي.</p>
+    <textarea id="cfgHeader" rows="6"></textarea>
+    <div class="two"><button class="btn" id="cfgHeaderOk">OK</button><button class="btn alt" id="cfgHeaderReset">استرجاع الأصلي</button></div>
+
     <h3>1) روابط البحث / الذكاء الاصطناعي</h3>
-    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. وإن أردت أن يبحث الرابط تلقائيًا فاكتب {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
+    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3.</p>
     <div class="presets" id="aiPresets">
       <button type="button" class="btn s" data-url="https://chat.deepseek.com">DeepSeek</button>
       <button type="button" class="btn s" data-url="https://chatgpt.com/">ChatGPT</button>
@@ -200,7 +174,7 @@ select.find{background:#fff}
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
 
     <h3>2) الأمر الأول: البحث</h3>
-    <p class="hint">استخدم: {VIN} · {CAR} · {ENGINE} · {PARTS} · {SITES} · {N}=عدد القطع · {NSITES}=عدد المواقع.</p>
+    <p class="hint">الصيغ المدعومة: {VIN} · [رقم الهيكل] · {CAR} · [السيارة] · {ENGINE} · [المحرك] · {PARTS} · [القطع] · {SITES} · {N} · {NSITES}. (يمكنك ترك قسم 1 فارغًا/مكررًا لأن الرأس سيتكفل به.)</p>
     <textarea id="cfgCmd" rows="20"></textarea>
     <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
 
@@ -400,7 +374,7 @@ async function decode(){
   try{
     const r=await fetch('/api/vin/'+vin); const j=await r.json();
     if(!r.ok||j.error)throw new Error(j.error||'فشل فك الشفرة');
-    if(!j.VIN) j.VIN=vin;   // ★ ensure VIN always exists in car object
+    if(!j.VIN) j.VIN=vin;
     car=j; showCar(j); saveState();
   }catch(e){msg(e.message||'فشل فك الشفرة');$('carBox').hidden=true;car=null}
   $('decode').disabled=false; $('decode').textContent='فك الشفرة';
@@ -501,73 +475,72 @@ let aiKeys=[], aiLabels=[];
 
 const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصلية OEM. مهمتك: البحث في {NSITES} موقعًا متخصصًا، استخراج أرقام القطع، مقارنتها بين المواقع، ثم إعطاء ملخص نهائي فقط.
 
-━━━━━━━━━━━━━━━━━━━━
-■ 1) معلومات السيارة:
-• VIN: {VIN}
-• السيارة: {CAR}
-• المحرك: {ENGINE}
-
 ■ 2) القطع المطلوبة ({N} قطعة):
 {PARTS}
 
-■ 3) المواقع الإلزامية ({NSITES} موقعًا — ابحث فيها جميعًا واحدًا واحدًا):
+■ 3) المواقع الإلزامية ({NSITES} موقعًا):
 {SITES}
 
-━━━━━━━━━━━━━━━━━━━━
 ■ 4) قاموس الاتجاهات القياسي (LHD Standard):
-كل الاتجاهات تُقاس دائماً وأنت جالس على مقعد السائق وتنظر للأمام (فرض LHD — مقود يسار قياسي):
 • يسار (Left / LH) = جهة السائق (Driver Side).
 • يمين (Right / RH) = جهة الراكب (Passenger Side).
-• LHD = جهة المقود (مقود يسار) — لا تخلط بينها وبين "Left" التي تعني جهة القطعة.
+• LHD = جهة المقود، لا تخلط بينها وبين "Left" التي تعني جهة القطعة.
 
-■ 5) خطوات العمل بالترتيب:
-1. ابحث في كل موقع من الـ {NSITES} موقعًا. لا تتجاوز أي موقع.
-2. استخرج أرقام القطع OEM الأصلية فقط من نتائج البحث الفعلية.
-3. تحقق أن الرقم يطابق: الموديل + السنة + المحرك + VIN + الجهة.
-4. لا تخمّن ولا تخترع رقمًا.
-5. بعد إتمام البحث، قارن الأرقام لكل قطعة:
-   • اعتمد الرقم الأكثر تكرارًا بين المواقع الموثوقة.
-   • استبعد أي رقم مكرر بين قطعتين مختلفتين.
-   • أعطِ أولوية أعلى للمواقع: partsouq, realoem, 7zap, mbpartsgiant, amayama.
-   • إن لم تحصل على رقم مؤكد لقطعة، اتركها فارغة.
+■ 5) خطوات العمل:
+1. ابحث في كل موقع من الـ {NSITES}.
+2. استخرج أرقام OEM الأصلية فقط من نتائج البحث الفعلية.
+3. تحقق: الموديل + السنة + المحرك + VIN + الجهة.
+4. لا تخمّن. إن لم تجد رقمًا، تخطَّه.
+5. اعتمد الرقم الأكثر تكرارًا بين المواقع الموثوقة (partsouq, realoem, 7zap, mbpartsgiant, amayama).
 
-━━━━━━━━━━━━━━━━━━━━
-■ 6) المخرجات المطلوبة (بدون جداول، بدون شرح، بدون مقدمات):
+■ 6) المخرجات (بدون جداول، بدون شرح):
+المرحلة 1 — النتائج الخام لكل قطعة.
+المرحلة 2 — الملخص النهائي: 1. [اسم القطعة] — [الرقم النهائي].
 
-المرحلة 1 — النتائج الخام (قطعة قطعة):
-[اسم القطعة]
-- رقم: XXX (المصدر: اسم الموقع)
-- رقم: YYY (المصدر: اسم الموقع)
+⚠️ ممنوع: الجداول، الشروحات، الأسعار، الروابط، المقدمات.`;
 
-المرحلة 2 — الملخص النهائي (بعد المقارنة):
-VIN: {VIN}
-السيارة: {CAR}
-المحرك: {ENGINE}
-
-1. [اسم القطعة] — [الرقم النهائي المعتمد]
-2. [اسم القطعة] — [الرقم النهائي المعتمد]
-...
-
-⚠️ ممنوع نهائيًا: الجداول، الشروحات الطويلة، المعلومات الإضافية، الأسعار، الروابط، المقدمات.`;
+const DEF_HEADER=`━━━━━━━━━━━━━━━━━━━━
+■ 0) بيانات السيارة الأساسية:
+• VIN: {VIN}
+• السيارة: {CAR}
+• المحرك: {ENGINE}
+━━━━━━━━━━━━━━━━━━━━`;
 
 const MATCH_CMD='طابق أرقام القطع في الـ 30 موقعًا، وأعطني الأرقام الصحيحة والأكثر تكرارًا فقط مع أسماء القطع بدون جداول.';
-const CMD_VERSION=8;
-let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
+const CMD_VERSION=9;
+let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[],header:DEF_HEADER};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
 if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
+if(typeof cfg.header!=='string'||!cfg.header.trim())cfg.header=DEF_HEADER;
+if(typeof cfg.cmd!=='string'||!cfg.cmd.trim())cfg.cmd=DEF_CMD;
+if(typeof cfg.match!=='string'||!cfg.match.trim())cfg.match=MATCH_CMD;
+cfg.v=CMD_VERSION;
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
-if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.v=CMD_VERSION;saveCfg()}
-let curSlot=0;
+saveCfg();
+
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
   $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
-  if(open){renderUrlRows();$('cfgCmd').value=cfg.cmd;$('cfgMatch').value=cfg.match||MATCH_CMD;$('sheet').scrollTop=0}
+  if(open){
+    renderUrlRows();
+    $('cfgHeader').value=cfg.header||DEF_HEADER;
+    $('cfgCmd').value=cfg.cmd;
+    $('cfgMatch').value=cfg.match||MATCH_CMD;
+    $('sheet').scrollTop=0;
+  }
 }
 $('menuBtn').onclick=()=>openSheet(true);
 $('sheetClose').onclick=()=>openSheet(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)openSheet(false)});
+
+$('cfgHeaderOk').onclick=()=>{cfg.header=$('cfgHeader').value; saveCfg(); flash($('cfgHeaderOk'))};
+$('cfgHeaderReset').onclick=()=>{cfg.header=DEF_HEADER; $('cfgHeader').value=DEF_HEADER; saveCfg(); flash($('cfgHeaderReset'))};
 $('cfgCmdOk').onclick=()=>{cfg.cmd=$('cfgCmd').value; saveCfg(); flash($('cfgCmdOk'))};
+$('cfgMatchOk').onclick=()=>{cfg.match=$('cfgMatch').value; saveCfg(); flash($('cfgMatchOk'))};
+$('cfgMatchReset').onclick=()=>{cfg.match=MATCH_CMD; $('cfgMatch').value=MATCH_CMD; saveCfg(); flash($('cfgMatchReset'))};
+$('cfgCmdReset').onclick=()=>{cfg.cmd=DEF_CMD; $('cfgCmd').value=DEF_CMD; saveCfg(); flash($('cfgCmdReset'))};
+
 function renderUrlRows(){
   const box=$('urlRows'); box.innerHTML='';
   cfg.urls.forEach((u,i)=>{
@@ -582,9 +555,6 @@ $('urlsOk').onclick=()=>{
   if(vals.some(v=>v&&!/^https?:\/\/\S+$/i.test(v))){er.hidden=false; er.textContent='كل رابط يجب أن يبدأ بـ https://'; return}
   er.hidden=true; cfg.urls=vals; saveCfg(); flash($('urlsOk'));
 };
-$('cfgMatchOk').onclick=()=>{cfg.match=$('cfgMatch').value; saveCfg(); flash($('cfgMatchOk'))};
-$('cfgMatchReset').onclick=()=>{cfg.match=MATCH_CMD; $('cfgMatch').value=MATCH_CMD; saveCfg(); flash($('cfgMatchReset'))};
-$('cfgCmdReset').onclick=()=>{cfg.cmd=DEF_CMD; $('cfgCmd').value=DEF_CMD; saveCfg(); flash($('cfgCmdReset'))};
 function renderChecks(){
   const box=$('siteChecks'); box.innerHTML='';
   SITES.forEach(([name])=>{
@@ -608,82 +578,111 @@ $('aiPresets').addEventListener('click',e=>{
   if(inp){ inp.value=u; cfg.urls[target]=u; saveCfg(); flash(b); }
 });
 
-/* ★★★ TRIPLE-LAYER DEFENSIVE aiPrompt ★★★ */
-function aiPrompt(){
-  // ══ 1. VIN from all sources (car.VIN → vin variable → input field) ══
-  let vinActual='';
+/* ═══════ ★★★ NEW: car data + prepend header ═══════ */
+function getVin(){
+  let v='';
   try{
-    if(car && car.VIN) vinActual=String(car.VIN);
-    else if(vin) vinActual=String(vin);
-    else if($('vin') && $('vin').value) vinActual=String($('vin').value);
-    vinActual=vinActual.trim().toUpperCase();
-  }catch(e){ vinActual=''; }
-
-  // ══ 2. Car info (Make + Model + ModelYear) from car object or DOM fallback ══
-  let carInfo='';
+    if(car && car.VIN) v=String(car.VIN);
+    if(!v && vin) v=String(vin);
+    if(!v && $('vin') && $('vin').value) v=String($('vin').value);
+    v=v.trim().toUpperCase();
+  }catch(e){}
+  return v;
+}
+function getCarInfo(){
+  let info='';
   try{
     if(car){
-      const cparts=[car.Make,car.Model,car.ModelYear].filter(Boolean);
-      const uniq=cparts.filter((v,i,a)=>a.indexOf(v)===i);
-      carInfo=uniq.join(' ').trim();
+      const c=[car.Make,car.Model,car.ModelYear].filter(Boolean);
+      info=[...new Set(c)].join(' ').trim();
     }
-    if(!carInfo && $('carTitle')){
+    if(!info && $('carTitle')){
       const t=($('carTitle').textContent||'').trim();
-      if(t && t!=='لم تُعرف السيارة' && t!=='—') carInfo=t;
+      if(t && t!=='لم تُعرف السيارة' && t!=='—') info=t;
     }
   }catch(e){}
-  if(!carInfo) carInfo='—';
-
-  // ══ 3. Engine info ══
-  let eng='';
+  return info||'—';
+}
+function getEngine(){
+  let e='';
   try{
     if(car){
-      const eparts=[
-        car.EngineModel,
-        car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',
-        car.EngineCylinders?car.EngineCylinders+' cyl':''
-      ].filter(Boolean);
-      eng=eparts.join(' ').trim();
+      e=[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',car.EngineCylinders?car.EngineCylinders+' cyl':''].filter(Boolean).join(' ').trim();
     }
   }catch(e){}
-  if(!eng) eng='—';
+  return e||'—';
+}
+function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nSites){
+  // strip invisible Unicode first
+  t=t.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'');
+  const R=(v,keys)=>keys.forEach(k=>{t=t.split(k).join(v);});
+  R(vinActual,['{VIN}','[VIN]','[vin]','[رقم الهيكل]','[الهيكل]','[رقم الشاسيه]','[الشاسيه]','[VIN (رقم الهيكل)]','[VIN / رقم الهيكل]']);
+  R(carInfo,['{CAR}','[CAR]','[car]','[السيارة]','[السيارات]','[سيارة]','[النوع والموديل والسنة والفئة]','[النوع والموديل والسنة]','[النوع والموديل]','[الموديل والسنة]','[الموديل]','[السيارة والموديل]','[السيارة والموديل والسنة]','[بيانات السيارة]','[معلومات السيارة]','[نوع السيارة]','[ماركة السيارة]']);
+  R(eng,['{ENGINE}','[ENGINE]','[engine]','[المحرك]','[محرك]','[محرك السيارة]','[المحرك سعة]','[سعة المحرك]','[نوع المحرك]']);
+  R(partsBlock,['{PARTS}','[PARTS]','[parts]','[القطع]','[القطع المطلوبة]','[قائمة القطع]','[القطع المختارة]']);
+  R(sitesStr,['{SITES}','[SITES]','[sites]','[المواقع]','[المواقع الإلزامية]','[قائمة المواقع]']);
+  R(String(nSites),['{NSITES}','[NSITES]','[عدد المواقع]']);
+  R(String(nParts),['{N}','[N]','[عدد القطع]']);
+  // Regex fallback
+  t=t.replace(/\[[^\]]*(?:هيكل|شاسيه|VIN)[^\]]*\]/gi, vinActual||'—');
+  t=t.replace(/\[[^\]]*(?:سيارة|موديل|نوع)[^\]]*\]/gi, carInfo);
+  t=t.replace(/\[[^\]]*محرك[^\]]*\]/gi, eng);
+  t=t.replace(/\[[^\]]*قطع[^\]]*(?:مطلوب|مختار|قائمة)[^\]]*\]/gi, partsBlock);
+  t=t.replace(/\[[^\]]*موقع[^\]]*\]/gi, sitesStr);
+  return t;
+}
+function buildHeader(){
+  if(!cfg.header || !cfg.header.trim()) return '';
+  const vinActual=getVin()||'—';
+  const carInfo=getCarInfo();
+  const eng=getEngine();
+  let h=cfg.header;
+  h=replaceInTemplate(h,vinActual,carInfo,eng,'','',0,0);
+  return h.trim();
+}
 
-  // ══ 4. Parts list ══
+function aiPrompt(){
+  const vinActual=getVin();
+  const carInfo=getCarInfo();
+  const eng=getEngine();
+
   aiKeys=[...selected.keys()];
   aiLabels=aiKeys.map(k=>selected.get(k));
-  const partsBlock=aiLabels.length
-    ? aiLabels.map((l,i)=>(i+1)+'. '+l).join('\n')
-    : '(لا توجد قطع مختارة)';
-
-  // ══ 5. Sites ══
+  const partsBlock=aiLabels.length?aiLabels.map((l,i)=>(i+1)+'. '+l).join('\n'):'(لا توجد قطع مختارة)';
   const list=SITES.filter(x=>!cfg.off.includes(x[0]));
   const sitesStr=list.map(x=>x[2]).join(', ');
 
-  // ══ 6. Template substitution (every placeholder format) ══
-  let t=cfg.cmd||DEF_CMD;
-  const R=(s,keys,val)=>keys.reduce((acc,k)=>acc.split(k).join(val),s);
+  // ── Build main template ──
+  let main=cfg.cmd||DEF_CMD;
+  main=replaceInTemplate(main,vinActual||'—',carInfo,eng,partsBlock,sitesStr,aiLabels.length,list.length);
 
-  t=R(t,['{VIN}','[VIN]','[رقم الهيكل]','[الهيكل]','[رقم الشاسيه]'], vinActual||'—');
-  t=R(t,['{CAR}','[CAR]','[السيارة]','[السيارات]'], carInfo);
-  t=R(t,['{ENGINE}','[ENGINE]','[المحرك]','[محرك]'], eng);
-  t=R(t,['{PARTS}','[PARTS]','[القطع]','[القطع المطلوبة]'], partsBlock);
-  t=R(t,['{SITES}','[SITES]','[المواقع]'], sitesStr);
-  t=R(t,['{NSITES}','[NSITES]'], String(list.length));
-  t=R(t,['{N}','[N]'], String(aiLabels.length));
-
-  // ══ 7. Force-inject parts under section 2 if they didn't fit ══
-  if(aiLabels.length && !t.includes(partsBlock)){
-    const m=t.match(/(■\s*2\)[^\n]*\n)/);
-    if(m){ t=t.replace(m[1], m[1]+partsBlock+'\n'); }
-    else { t+='\n\n■ القطع المطلوبة:\n'+partsBlock; }
+  // ── Section 2 smart replacement (template placeholder lines) ──
+  const sec2Regex=/((?:■\s*)?2\)[^\n]*\n)([\s\S]*?)(?=\n(?:■\s*)?\d\)|\n━{3,}|$)/;
+  const sec2=main.match(sec2Regex);
+  if(sec2 && aiLabels.length){
+    const header=sec2[1], body=sec2[2];
+    if(/\[[^\]]*(?:قطعة|بالعربي|هندسي|كتالوج|وصف)[^\]]*\]/i.test(body)){
+      main=main.replace(sec2[0], header+partsBlock+'\n\n');
+    } else if(!body.includes(partsBlock)){
+      main=main.replace(sec2[0], header+partsBlock+'\n'+body+'\n');
+    }
+  }
+  if(aiLabels.length && !main.includes(partsBlock)){
+    main+='\n\n■ القطع المطلوبة:\n'+partsBlock;
   }
 
-  // ══ 8. SAFETY HEADER: if actual VIN is still missing, prepend it ══
-  if(vinActual && !t.includes(vinActual)){
-    t='VIN: '+vinActual+'\nالسيارة: '+carInfo+'\nالمحرك: '+eng+'\n\n━━━━━━━━━━━━━━━━━━━━\n\n'+t;
+  // ── Prepend header (VIN + CAR + ENGINE always up top) ──
+  let header=buildHeader();
+  let out='';
+  if(header) out+=header+'\n\n';
+  out+=main;
+
+  // ── Final safety check ──
+  if(vinActual && vinActual!=='—' && !out.includes(vinActual)){
+    out='📌 VIN: '+vinActual+'\n📌 السيارة: '+carInfo+'\n📌 المحرك: '+eng+'\n\n'+out;
   }
 
-  return t;
+  return out;
 }
 
 async function copyText(t){
@@ -721,7 +720,7 @@ $('ai1').onclick=()=>runSlot(0);
 $('ai2').onclick=()=>runSlot(1);
 $('ai3').onclick=()=>runSlot(2);
 
-/* ★★★ Copy-all button with diagnostic + preview ★★★ */
+/* ═══ Copy button with header status + diagnostic + preview ═══ */
 $('copyPrompt').onclick=async()=>{
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
@@ -730,22 +729,26 @@ $('copyPrompt').onclick=async()=>{
   const ok=await copyText(prompt);
   const note=$('copyNote'); note.hidden=false; note.innerHTML='';
 
-  // Diagnostic line: show what values were used
-  const vinD=(car&&car.VIN)||vin||'—';
-  const carD=[car&&car.Make,car&&car.Model,car&&car.ModelYear].filter(Boolean).join(' ')||'—';
-  const engD=[car&&car.EngineModel,car&&car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')||'—';
+  const vinD=getVin()||'—';
+  const carD=getCarInfo();
+  const engD=getEngine();
+  const headerIncluded=cfg.header && cfg.header.trim() && prompt.includes(vinD);
+
+  // Diagnostic block
   const diag=document.createElement('div');
   diag.style.cssText='font-size:11.5px;color:#667085;margin-bottom:6px;direction:ltr;text-align:left;word-break:break-all;padding:6px;background:#f2f3f5;border-radius:6px;';
-  diag.textContent='VIN='+vinD+' | CAR='+carD+' | ENG='+engD;
+  diag.textContent='VIN='+vinD+' | CAR='+carD+' | ENG='+engD+' | HEADER='+(headerIncluded?'✓':'✗');
   note.appendChild(diag);
 
+  // Status
   const status=document.createElement('div');
   status.style.cssText='font-weight:700;margin-bottom:6px;';
   status.textContent=ok
-    ?'✅ تم نسخ كل المعلومات ('+selected.size+' قطعة + '+SITES.length+' موقعًا + VIN + السيارة + المحرك). افتح أي AI والصقها.'
+    ?'✅ تم النسخ ('+selected.size+' قطعة + '+SITES.length+' موقعًا + رأس بيانات السيارة'+(headerIncluded?' ✓':'')+').'
     :'⚠️ تعذر النسخ تلقائيًا. افتح "المعاينة" وحدد النص يدويًا.';
   note.appendChild(status);
 
+  // Preview
   const det=document.createElement('details');
   det.style.marginTop='6px';
   const sum=document.createElement('summary');
@@ -808,7 +811,6 @@ function saveState(){
   try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums}))}catch(e){}
 }
 
-/* ★★★ Restore with car.VIN as preferred source ★★★ */
 (function restore(){
   try{
     const st=JSON.parse(localStorage.getItem('state')||'null');
