@@ -13,15 +13,15 @@ const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
 // fallback engine 4: DuckDuckGo (no key)
 
-// ---- the 30 sites, in priority order ----
+// ---- the 22 audited sites, in priority order ----
 // tier 1 = real catalogs with diagrams (3 points) · tier 2 = OEM shops (2 points) · tier 3 = everything else (1 point)
-const AUTH = ['partsouq.com', 'mbparts.mbusa.com', 'realoem.com', 'bimmercat.com', 'ilcats.ru', '7zap.com', 'catcar.info'];
-const TRADE = ['mbpartsgiant.com', 'mbpartscenter.com', 'lllparts.co.uk', 'bmwpartsdeal.com', 'getbmwparts.com', 'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'megazip.net', 'amayama.com'];
-const OTHER = ['jp-carparts.com', 'toyotapartsdeal.com', 'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'ebay.com'];
+const AUTH = ['partsouq.com', 'mbparts.mbusa.com', 'realoem.com', 'bimmercat.com', 'ilcats.ru', '7zap.com', 'catcar.info', 'bmwfans.info'];
+const TRADE = ['lllparts.co.uk', 'mbpartsgiant.com', 'mbpartscenter.com', 'kunzmann.de', 'adsitco.com', 'schmiedmann.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'eeuroparts.com', 'autohausaz.com', 'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com'];
+const OTHER = ['autodoc.co.uk'];
 const SITES = [...AUTH, ...TRADE, ...OTHER];
-const BMW_ONLY = ['realoem.com', 'bimmercat.com', 'bmwpartsdeal.com', 'getbmwparts.com'];
-const MB_ONLY = ['mbparts.mbusa.com', 'mbpartsgiant.com', 'mbpartscenter.com'];
-const NON_DE = ['amayama.com', 'jp-carparts.com', 'toyotapartsdeal.com', 'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com'];
+const BMW_ONLY = ['realoem.com', 'bimmercat.com', 'bmwfans.info', 'bmwpartsdeal.com', 'getbmwparts.com'];
+const MB_ONLY = ['mbparts.mbusa.com', 'mbpartsgiant.com', 'mbpartscenter.com', 'kunzmann.de', 'adsitco.com'];
+const NON_DE = [];
 const inList = (host, list) => list.some(d => host === d || host.endsWith('.' + d));
 const tierOf = host => inList(host, AUTH) ? 3 : inList(host, TRADE) ? 2 : 1;
 // only search the sites that can really have this brand (a Toyota shop never lists a Mercedes part)

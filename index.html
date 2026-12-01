@@ -117,7 +117,11 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
   </section>
 
   <section>
-    <input class="find" id="opts" style="margin:0" placeholder="حزمة / أوبشن / بلد المواصفات (اختياري): AMG Line, M Sport, خليجي..." aria-label="حزمة أو أوبشن">
+    <div id="optWrap" style="position:relative;display:flex;gap:8px;align-items:center">
+      <input class="find" id="opts" style="margin:0;flex:1" placeholder="حزمة / أوبشن / بلد المواصفات (اختياري): AMG Line, M Sport, خليجي..." aria-label="حزمة أو أوبشن">
+      <button type="button" class="btn alt" id="optBtn" aria-expanded="false" style="white-space:nowrap">قائمة الأوبشن ▾</button>
+      <div id="optPanel" hidden style="position:absolute;top:100%;inset-inline-end:0;z-index:30;margin-top:6px;width:min(420px,100%);max-height:60vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px"></div>
+    </div>
   </section>
 
   <section>
@@ -437,40 +441,32 @@ function buildCards(){
 }
 const SITES=[
 ["PartsSouq","https://partsouq.com/en/search/all?q={q}","partsouq.com"],
-["MB Parts Giant","site:mbpartsgiant.com","mbpartsgiant.com"],
-["LLLParts","site:lllparts.co.uk","lllparts.co.uk"],
+["MB Parts (MBUSA)","site:mbparts.mbusa.com","mbparts.mbusa.com"],
 ["RealOEM","site:realoem.com","realoem.com"],
-["CatCar","site:catcar.info","catcar.info"],
+["BimmerCat","site:bimmercat.com","bimmercat.com"],
 ["iLcats","site:ilcats.ru","ilcats.ru"],
 ["7zap","site:7zap.com","7zap.com"],
-["Amayama","site:amayama.com","amayama.com"],
-["Megazip","site:megazip.net","megazip.net"],
-["JP Carparts","site:jp-carparts.com","jp-carparts.com"],
+["CatCar","site:catcar.info","catcar.info"],
+["BMWfans ETK","site:bmwfans.info","bmwfans.info"],
+["LLLParts","site:lllparts.co.uk","lllparts.co.uk"],
+["MB Parts Giant","site:mbpartsgiant.com","mbpartsgiant.com"],
 ["MB Parts Center","site:mbpartscenter.com","mbpartscenter.com"],
-["MB Parts (MBUSA)","site:mbparts.mbusa.com","mbparts.mbusa.com"],
+["Kunzmann","site:kunzmann.de","kunzmann.de"],
+["Adsit (MB)","site:adsitco.com","adsitco.com"],
+["Schmiedmann","site:schmiedmann.com","schmiedmann.com"],
 ["BMW Parts Deal","site:bmwpartsdeal.com","bmwpartsdeal.com"],
 ["Get BMW Parts","site:getbmwparts.com","getbmwparts.com"],
-["Toyota Parts Deal","site:toyotapartsdeal.com","toyotapartsdeal.com"],
-["Honda Parts Now","site:hondapartsnow.com","hondapartsnow.com"],
-["Hyundai Parts Deal","site:hyundaipartsdeal.com","hyundaipartsdeal.com"],
-["Kia Parts Now","site:kiapartsnow.com","kiapartsnow.com"],
-["GM Parts Direct","site:gmpartsdirect.com","gmpartsdirect.com"],
-["Ford Parts Giant","site:fordpartsgiant.com","fordpartsgiant.com"],
-["Mopar Parts Giant","site:moparpartsgiant.com","moparpartsgiant.com"],
-["FCP Euro","https://www.fcpeuro.com/products?q={q}","fcpeuro.com"],
-["ECS Tuning","https://www.ecstuning.com/Search/SiteSearch/{q}/","ecstuning.com"],
+["eEuroparts","site:eeuroparts.com","eeuroparts.com"],
+["AutohausAZ","site:autohausaz.com","autohausaz.com"],
+["FCP Euro","site:fcpeuro.com","fcpeuro.com"],
+["ECS Tuning","site:ecstuning.com","ecstuning.com"],
 ["Pelican Parts","site:pelicanparts.com","pelicanparts.com"],
-["RockAuto","site:rockauto.com","rockauto.com"],
-["AutoZone","https://www.autozone.com/searchresult?searchText={q}","autozone.com"],
-["O'Reilly Auto","site:oreillyauto.com","oreillyauto.com"],
-["CarParts","site:carparts.com","carparts.com"],
-["BimmerCat","site:bimmercat.com","bimmercat.com"],
-["eBay Motors","https://www.ebay.com/sch/i.html?_nkw={q}","ebay.com"]
+["Autodoc (OE cross-ref)","site:autodoc.co.uk","autodoc.co.uk"]
 ];
-const AUTH=['partsouq.com','mbparts.mbusa.com','realoem.com','bimmercat.com','ilcats.ru','7zap.com','catcar.info'];
+const AUTH=['partsouq.com','mbparts.mbusa.com','realoem.com','bimmercat.com','ilcats.ru','7zap.com','catcar.info','bmwfans.info'];
 SITES.sort((a,b)=>{const x=AUTH.indexOf(a[2]),y=AUTH.indexOf(b[2]);return (x<0?99:x)-(y<0?99:y)});   // real catalogs first
-const BMW_ONLY=['realoem.com','bimmercat.com','bmwpartsdeal.com','getbmwparts.com'], MB_ONLY=['mbparts.mbusa.com','mbpartsgiant.com','mbpartscenter.com'],
-  NON_DE=['amayama.com','jp-carparts.com','toyotapartsdeal.com','hondapartsnow.com','hyundaipartsdeal.com','kiapartsnow.com','gmpartsdirect.com','fordpartsgiant.com','moparpartsgiant.com'];
+const BMW_ONLY=['realoem.com','bimmercat.com','bmwfans.info','bmwpartsdeal.com','getbmwparts.com'], MB_ONLY=['mbparts.mbusa.com','mbpartsgiant.com','mbpartscenter.com','kunzmann.de','adsitco.com'],
+  NON_DE=[];
 function brandOf(){
   const m=String(car&&car.Make||'').toUpperCase();
   return /MERCEDES/.test(m)?'mb':/BMW|MINI/.test(m)?'bmw':/VOLKSWAGEN|AUDI|PORSCHE|SKODA|SEAT/.test(m)?'vag':/TOYOTA|LEXUS|HYUNDAI|KIA|HONDA|NISSAN|MAZDA|MITSUBISHI|SUBARU/.test(m)?'asia':'any';
@@ -510,9 +506,9 @@ const DEF_CMD=`أنت فني كتالوجات قطع غيار أصلية OEM ل�
 
 ■ 3) المواقع ({NSITES} موقعًا) بترتيب الثقة (الأول أوثق):
 {SITES}
-• المستوى 1 (كتالوجات برسوم تفصيلية): partsouq, mbparts.mbusa.com, realoem, bimmercat, ilcats, 7zap, catcar.
-• المستوى 2 (متاجر OEM): mbpartsgiant, mbpartscenter, bmwpartsdeal, getbmwparts, fcpeuro, ecstuning, lllparts, pelicanparts.
-• المستوى 3 (ضعيف، لا يُعتمد وحده): ebay, rockauto, autozone, carparts وغيرها.
+• المستوى 1 (كتالوجات برسوم تفصيلية): partsouq, mbparts.mbusa.com, realoem, bimmercat, bmwfans, ilcats, 7zap, catcar.
+• المستوى 2 (متاجر OEM وقوائم برسوم): lllparts, mbpartsgiant, mbpartscenter, kunzmann, adsit, schmiedmann, bmwpartsdeal, getbmwparts, eeuroparts, autohausaz, fcpeuro, ecstuning, pelicanparts.
+• المستوى 3 (مرجع تقاطعي فقط، لا يُعتمد وحده): autodoc.
 • إذا لم تستطع فتح موقع أو لم تظهر منه نتيجة فعلية فقل «لم يُفتح» ولا تدّعِ أنك راجعته. الكتالوجات التفاعلية قد لا تظهر في البحث العادي.
 
 ■ 4) قاموس الاتجاهات (LHD):
@@ -565,7 +561,7 @@ const DEF_HEADER=`━━━━━━━━━━━━━━━━━━━━
 ━━━━━━━━━━━━━━━━━━━━`;
 
 const MATCH_CMD='راجع نتائجك السابقة: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. نفّذ التحقق العكسي من جديد على أي رقم لم تتحقق منه بصفحتين مستقلتين، وأعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم ليس لقطعة فرعية. سطر واحد لكل قطعة بدون جداول.';
-const CMD_VERSION=11;
+const CMD_VERSION=13;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[],header:DEF_HEADER};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.header=DEF_HEADER}
@@ -1015,6 +1011,26 @@ $('copy').onclick=async()=>{
 $('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(listText()),'_blank','noopener')};
 
 (function(){const o=$('opts');try{o.value=localStorage.getItem('opts')||''}catch(e){} o.oninput=()=>{try{localStorage.setItem('opts',o.value)}catch(e){}}})();
+(function(){
+  const G=[["المواصفات / البلد", ["خليجي GCC", "أمريكي USA", "أوروبي EU", "ياباني", "كندي", "LHD (مقود يسار)", "RHD (مقود يمين)"]], ["مرسيدس - الحزم", ["AMG Line", "AMG Line Plus", "Night Package", "Exclusive", "Avantgarde", "Progressive", "Premium", "Premium Plus", "Chrome Package", "AMG Body Styling"]], ["مرسيدس - التجهيزات", ["Panorama Roof", "Burmester", "Driving Assistance Package", "PARKTRONIC (حساسات)", "Parking Package 360° camera", "LED Intelligent Light System", "Multibeam LED", "Airmatic", "4MATIC", "Keyless-Go", "Head-Up Display", "Memory Seats", "MBUX / COMAND"]], ["BMW - الحزم", ["M Sport", "M Sport Pro", "Shadow Line", "Luxury Line", "Sport Line", "Modern Line", "M Competition", "M Performance Parts"]], ["BMW - التجهيزات", ["xDrive", "Adaptive LED", "BMW Laser Light", "Parking Assistant Plus", "Surround View", "Head-Up Display", "Harman Kardon", "Bowers & Wilkins", "Panorama Sunroof", "M Sport Brakes", "Adaptive M Suspension", "Comfort Access", "Driving Assistant Professional"]], ["مؤثرة على القطع", ["مع حساسات PDC", "بدون حساسات PDC", "مع غسالات الكشافات", "بدون غسالات الكشافات", "مع كاميرا أمامية", "مع رادار أمامي", "مصد AMG / M", "مصد عادي", "كشافات LED", "كشافات زينون", "كشافات هالوجين", "ألمنيوم (غطاء محرك)", "فولاذ (غطاء محرك)"]]], o=$('opts'), btn=$('optBtn'), pan=$('optPanel');
+  const get=()=>o.value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);
+  const set=a=>{o.value=a.join(', ');o.dispatchEvent(new Event('input'))};
+  G.forEach(([t,items])=>{
+    const h=document.createElement('div');h.textContent=t;h.style.cssText='font-weight:800;margin:8px 0 4px;font-size:13px';pan.appendChild(h);
+    const w=document.createElement('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:4px 12px';
+    items.forEach(it=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:5px;align-items:center;font-size:13px;cursor:pointer';
+      const c=document.createElement('input');c.type='checkbox';c.value=it;
+      c.onchange=()=>{const a=get().filter(x=>x!==it);if(c.checked)a.push(it);set(a)};
+      l.append(c,it);w.appendChild(l)});
+    pan.appendChild(w);
+  });
+  const sync=()=>{const a=get();pan.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=a.includes(c.value))};
+  o.addEventListener('input',sync); sync();
+  const clr=document.createElement('button');clr.type='button';clr.className='btn alt';clr.textContent='مسح الكل';clr.style.marginTop='10px';clr.onclick=()=>set([]);pan.appendChild(clr);
+  btn.onclick=e=>{e.stopPropagation();pan.hidden=!pan.hidden;btn.setAttribute('aria-expanded',String(!pan.hidden));sync()};
+  document.addEventListener('click',e=>{if(!pan.hidden&&!$('optWrap').contains(e.target)){pan.hidden=true;btn.setAttribute('aria-expanded','false')}});
+})();
+
 var stateReady=false;
 function saveState(){
   if(!stateReady)return;
