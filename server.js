@@ -13,12 +13,25 @@ const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
 // fallback engine 4: DuckDuckGo (no key)
 
-// ---- the 30 sites in priority order ----
-const SITES = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com',
-  'mbpartscenter.com', 'mbparts.mbusa.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'toyotapartsdeal.com',
-  'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com',
-  'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'summitracing.com', 'ebay.com'];
-const TOP10 = SITES.slice(0, 10); // strongest catalogs: 3 points, the rest 1 point
+// ---- the 30 sites, in priority order ----
+// tier 1 = real catalogs with diagrams (3 points) · tier 2 = OEM shops (2 points) · tier 3 = everything else (1 point)
+const AUTH = ['partsouq.com', 'mbparts.mbusa.com', 'realoem.com', 'bimmercat.com', 'ilcats.ru', '7zap.com', 'catcar.info'];
+const TRADE = ['mbpartsgiant.com', 'mbpartscenter.com', 'lllparts.co.uk', 'bmwpartsdeal.com', 'getbmwparts.com', 'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'megazip.net', 'amayama.com'];
+const OTHER = ['jp-carparts.com', 'toyotapartsdeal.com', 'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'ebay.com'];
+const SITES = [...AUTH, ...TRADE, ...OTHER];
+const BMW_ONLY = ['realoem.com', 'bimmercat.com', 'bmwpartsdeal.com', 'getbmwparts.com'];
+const MB_ONLY = ['mbparts.mbusa.com', 'mbpartsgiant.com', 'mbpartscenter.com'];
+const NON_DE = ['amayama.com', 'jp-carparts.com', 'toyotapartsdeal.com', 'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com'];
+const inList = (host, list) => list.some(d => host === d || host.endsWith('.' + d));
+const tierOf = host => inList(host, AUTH) ? 3 : inList(host, TRADE) ? 2 : 1;
+// only search the sites that can really have this brand (a Toyota shop never lists a Mercedes part)
+function sitesFor(kind) {
+  if (kind === 'mb') return SITES.filter(x => !BMW_ONLY.includes(x) && !NON_DE.includes(x));
+  if (kind === 'bmw') return SITES.filter(x => !MB_ONLY.includes(x) && !NON_DE.includes(x));
+  if (kind === 'vag') return SITES.filter(x => !BMW_ONLY.includes(x) && !MB_ONLY.includes(x) && !NON_DE.includes(x));
+  if (kind === 'asia') return SITES.filter(x => !BMW_ONLY.includes(x) && !MB_ONLY.includes(x));
+  return SITES.slice();
+}
 const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
 
 // ---- English part dictionary (used by layer 1 to understand what a result is about) ----
@@ -91,7 +104,7 @@ function makeKind(make) {
   return 'any';
 }
 const RX = {
-  mb: /\bA?[ -]?\d{3}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}\b/g,
+  mb: /\b(?:A[ -]?)?(?:\d{10}|\d{3}[ -]\d{3}[ -]\d{2}[ -]\d{2})\b/g,
   bmw: /\b\d{2}[ -]?\d{2}[ -]?\d[ -]?\d{3}[ -]?\d{3}\b/g,
   vag: /\b\d[A-Z0-9]\d[ -]?\d{3}[ -]?\d{3}[ -]?[A-Z]{1,3}\b/g,
   asia: /\b[0-9A-Z]{5}-[0-9A-Z]{5}\b/g
@@ -111,6 +124,8 @@ function extractNumbers(text, kind) {
   }
   return [...out];
 }
+// the notes in (parentheses) such as "(Main Panel Only - Not Hinges or Latch)" are instructions for humans, not part words
+const clean = x => String(x || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
 // words ignored when comparing part names; front/rear and left/right are handled separately
 const STOP = new Set(['front', 'rear', 'assembly', 'assy', 'set', 'kit', 'the', 'and', 'of', 'for', 'exterior', 'complete', 'genuine', 'oem', 'original', 'new', 'left', 'right', 'lh', 'rh', 'a', 'c']);
 const GENERIC = new Set(['panel', 'shell', 'module']); // extra words that do not make a different part
@@ -133,11 +148,11 @@ const ALIAS_OF = {}; ALIAS.forEach((g, i) => g.forEach(n => { ALIAS_OF[n.toLower
 const sameThing = (a, b) => { const x = ALIAS_OF[String(a).toLowerCase()]; return x !== undefined && x === ALIAS_OF[String(b).toLowerCase()]; };
 // a name with "/" lists alternatives ("Auxiliary Radiator / Intercooler"): matching any one of them is enough
 function relevant(part, title, snippet) {
-  const alts = String(part.en || '').split(/\s\/\s/).map(x => x.trim()).filter(Boolean);
+  const alts = clean(part.en).split(/\s\/\s/).map(x => x.trim()).filter(Boolean);
   return alts.length > 1 ? alts.some(a => relevantOne({ ...part, en: a }, title, snippet)) : relevantOne(part, title, snippet);
 }
 function relevantOne(part, title, snippet) {
-  const req = part.en || '', dir = String(part.dir || '');
+  const req = clean(part.en), dir = String(part.dir || '');
   const rt = tokens(req);
   if (!rt.length) return true;
   const all = tokens(title + ' ' + snippet), tl = tokens(title);
@@ -152,6 +167,14 @@ function relevantOne(part, title, snippet) {
     if (d.t.length > rt.length && !sameThing(d.name, req) && rt.every(t => d.t.includes(t)) && d.t.every(t => head.includes(t))) {
       const extra = d.t.filter(t => !rt.includes(t));
       if (!extra.every(t => GENERIC.has(t))) return false;
+    }
+  }
+  if (rt.length >= 2) {
+    for (const d of DICT_TOK) {
+      if (d.t.length >= 2 && d.t[0] === rt[0] && !sameThing(d.name, req) && d.t.every(t => head.includes(t))) {
+        const extra = d.t.filter(t => !rt.includes(t));
+        if (extra.length && !extra.every(t => GENERIC.has(t))) return false;
+      }
     }
   }
   return true;
@@ -169,7 +192,7 @@ function collect(results, part, kind, map, eng) {
   results.forEach(r => {
     const text = r.title + ' ' + r.snippet, host = hostOf(r.link);
     if (!host || rejectSmall(part.en || part.query, r.title) || rejectDir(part.query, text) || !relevant(part, r.title, r.snippet)) return;
-    const pts = TOP10.some(d => host === d || host.endsWith('.' + d)) ? 3 : 1;
+    const pts = tierOf(host);
     extractNumbers(text, kind).forEach(n => {
       const c = map.get(n) || { number: n, score: 0, hosts: {}, engines: {}, ev: [] };
       if (!c.hosts[host]) { c.hosts[host] = r.link; c.score += pts; }                 // a new site saw this number
@@ -204,16 +227,16 @@ async function geminiCall(prompt, search) {
   throw new Error(errs.join(' | '));
 }
 // Gemini searches Google for one part (the 30 sites first), then we keep only findings whose website really appears in Google's own sources
-async function geminiSearch(part, car, kind, map, stat) {
+async function geminiSearch(part, car, kind, map, stat, list) {
   const s = stat.gemini; s.a++;
   try {
     const { text, titles } = await geminiCall(`Find the genuine OEM part number for this car part by searching Google.
 Car: ${car.make} ${car.model} ${car.year}${car.engine ? ', engine ' + car.engine : ''}, VIN ${car.vin}
-Part: ${part.query}
-Search these websites first, then other reliable catalogs: ${SITES.join(', ')}.
+Part: ${part.query}${part.hint ? ' [' + part.hint + ']' : ''}
+Search these websites first (catalog sites before shops), then other reliable catalogs: ${list.join(', ')}.
 Return ONLY this JSON, no other text:
 {"findings":[{"site":"domain","number":"OEM part number","url":"exact page URL","title":"page title","text":"short exact text from the page that contains the number"}]}
-Rules: report only numbers you actually saw on a page; never guess or invent; it must fit this model, year and side/position; if nothing found return {"findings":[]}.`, true);
+Rules: report only numbers you actually saw on a page; never guess or invent; it must fit this model, year, body style and side/position (left and right parts normally have DIFFERENT numbers); give the genuine manufacturer OEM number only, never aftermarket brand numbers (Febi, Meyle, Gemo, Hella...) or Partslink numbers; if a page says "replaced by" report the newest number; if nothing found return {"findings":[]}.`, true);
     let data = {}; try { data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}
     const results = (Array.isArray(data.findings) ? data.findings : []).filter(f => {
       const h = hostOf(f.url || ''); return h && titles.some(t => t && (h.includes(t) || t.includes(h)));
@@ -222,17 +245,17 @@ Rules: report only numbers you actually saw on a page; never guess or invent; it
   } catch (e) { s.e++; s.msg = String(e.message || e).slice(0, 400); }
 }
 
-// ---------- fallback engines: used only for parts Gemini did not find; each takes its own share of the 30 sites, all at once ----------
-//   serper 10 sites, exa 10 sites, tavily 5 sites, duckduckgo 5 sites
+// ---------- fallback engines: used only for parts Gemini did not find; the brand's sites are shared out between the engines that are switched on ----------
 const ENGINES = [
-  { name: 'serper', sites: SITES.slice(0, 10), on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
-  { name: 'exa', sites: SITES.slice(10, 20), on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
-  { name: 'tavily', sites: SITES.slice(20, 25), on: () => true, run: (q, d) => tavilySearch(q, d) },
-  { name: 'duckduckgo', sites: SITES.slice(25), on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
+  { name: 'serper', on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
+  { name: 'exa', on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
+  { name: 'tavily', on: () => true, run: (q, d) => tavilySearch(q, d) },
+  { name: 'duckduckgo', on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
 ];
-const SCOPES = { gemini: 30, serper: 10, exa: 10, tavily: 5, duckduckgo: 5 };
+const shareOf = (list, k, n) => list.filter((_, i) => i % n === k).slice(0, 10);   // round-robin keeps catalogs spread over all engines
+const scopesFor = list => { const en = ENGINES.filter(e => e.on()), o = { gemini: list.length }; en.forEach((e, k) => { o[e.name] = shareOf(list, k, en.length).length; }); return o; };
 const topScore = map => Math.max(0, ...[...map.values()].map(c => c.score));
-async function searchPart(part, car, stat) {
+async function searchPart(part, car, stat, list) {
   const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
   const one = async (name, run, domains) => {
     const s = stat[name]; s.a++;
@@ -240,10 +263,11 @@ async function searchPart(part, car, stat) {
     if (collect(res, part, kind, map, name) > 0) s.ok++;
   };
   const g = stat.gemini;
-  if (GEMINI && !(g.ok === 0 && g.e >= 2)) await geminiSearch(part, car, kind, map, stat);   // first; stop trying after two failures in a row
-  if (topScore(map) < 3) {                                                                   // Gemini did not find it: the engines search together
-    await Promise.all(ENGINES.filter(e => e.on()).map(e => one(e.name, e.run, e.sites)));
-    if (!map.size) await one('tavily', tavilySearch, []);                                    // nothing anywhere: one open-web try
+  if (GEMINI && !(g.ok === 0 && g.e >= 2)) await geminiSearch(part, car, kind, map, stat, list);   // first; stop trying after two failures in a row
+  if (topScore(map) < 3) {                                                                          // Gemini did not find it: the engines search together
+    const en = ENGINES.filter(e => e.on());
+    await Promise.all(en.map((e, k) => one(e.name, e.run, shareOf(list, k, en.length))));
+    if (!map.size) await one('tavily', tavilySearch, []);                                           // nothing anywhere: one open-web try
   }
   const candidates = [...map.values()].sort((m, n) => n.score - m.score).slice(0, 4)
     .map(c => ({ number: c.number, score: c.score, engines: Object.keys(c.engines), hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }));
@@ -324,7 +348,7 @@ async function matchStage({ car, parts, evidence }) {
       else note = top ? 'نتيجة ضعيفة: مصدر واحد فقط' : 'لا توجد نتائج';
     } else {
       const A = ai[p.id].number;
-      if (A && L && A === L) { number = A; const h = (c.find(x => x.number === A) || { hosts: [] }).hosts.length; level = h >= 2 ? 'green' : 'yellow'; note = h >= 2 ? 'الطبقتان متفقتان' : 'الطبقتان متفقتان لكن من موقع واحد'; }
+      if (A && L && A === L) { number = A; const cc = c.find(x => x.number === A) || { hosts: [], score: 0 }, strong = cc.hosts.length >= 2 && cc.score >= 4; level = strong ? 'green' : 'yellow'; note = strong ? 'الطبقتان متفقتان' : 'الطبقتان متفقتان لكن المصدر ضعيف أو موقع واحد'; }
       else if (A && L) { number = A; level = 'yellow'; note = `اختلاف: الفلتر المحلي ${L} والذكاء الاصطناعي ${A}. ${ai[p.id].note}`; }
       else if (A) { number = A; level = 'yellow'; note = 'الذكاء الاصطناعي فقط (الفلتر المحلي لم يكتفِ). ' + ai[p.id].note; }
       else if (L) { note = `الفلتر المحلي اقترح ${L} ولم يؤكده الذكاء الاصطناعي. ${ai[p.id].note}`; }
@@ -332,8 +356,19 @@ async function matchStage({ car, parts, evidence }) {
     }
     return { id: p.id, number, level, note: note.trim() };
   });
-  const cnt = {}; picks.forEach(p => { if (p.number) cnt[p.number] = (cnt[p.number] || 0) + 1; });
-  picks.forEach(p => { if (p.number && cnt[p.number] > 1) { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; p.level = 'red'; } });
+  // the same number on two different parts is wrong. Exception: left/right twins of parts that really share one number (brake discs, pads...)
+  const partOf = Object.fromEntries(parts.map(p => [p.id, p]));
+  const baseKey = p => clean(partOf[p.id] && (partOf[p.id].en || partOf[p.id].query)).toLowerCase().replace(/\b(left|right|lh|rh|driver|passenger|side|lhd)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const SAME_OK = /brake disc|rotor|brake pad|tie rod|bearing|gas strut|lift support|horn|wiper|parking|sensor|washer/i;
+  const byNum = {}; picks.forEach(p => { if (p.number) (byNum[p.number] = byNum[p.number] || []).push(p); });
+  Object.values(byNum).forEach(arr => {
+    if (arr.length < 2) return;
+    const sameBase = new Set(arr.map(baseKey)).size === 1, okTwin = sameBase && SAME_OK.test(clean(partOf[arr[0].id].en || partOf[arr[0].id].query));
+    arr.forEach(p => {
+      if (okTwin) { if (p.level === 'green') p.level = 'yellow'; p.note = (p.note + ' · نفس الرقم لليمين واليسار: تأكد أن القطعة تخدم الجهتين').trim(); }
+      else { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; p.level = 'red'; }
+    });
+  });
   const results = picks.map(p => {
     const c = cand(p.id).find(x => x.number === p.number);
     return { ...p, hosts: c ? c.hosts.length : 0, engines: c && c.engines ? c.engines.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
@@ -355,7 +390,9 @@ http.createServer(async (req, res) => {
     try {
       const r = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`);
       const j = await r.json();
-      return sendJson(res, 200, j.Results[0] || {});
+      const o = j.Results[0] || {};
+      if (!o.Make) { const w = vin.slice(0, 3); if (/^(WDD|WDC|WDB|WDF|W1K|W1N|W1V|W1W|W1Y|WMX|4JG|55S)/.test(w)) o.Make = 'MERCEDES-BENZ'; else if (/^(WBA|WBS|WBY|WBX|WB1|4US|5UX|5YM|5UM)/.test(w)) o.Make = 'BMW'; }
+      return sendJson(res, 200, o);
     } catch (e) { return sendJson(res, 502, { error: 'تعذر الاتصال بخدمة فك الشفرة' }); }
   }
 
@@ -366,9 +403,10 @@ http.createServer(async (req, res) => {
       if (url.pathname === '/api/auto/search') {
         if (!checkBody(body, false)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
         const stat = { gemini: { a: 0, e: 0, ok: 0 }, serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
-        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
+        const list = sitesFor(makeKind(body.car.make));
+        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat, list));
         const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
-        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: SCOPES, reasons: Object.fromEntries(Object.entries(stat).filter(([k, x]) => x.msg && !x.ok).map(([k, x]) => [k, x.msg])) });
+        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: scopesFor(list), reasons: Object.fromEntries(Object.entries(stat).filter(([k, x]) => x.msg && !x.ok).map(([k, x]) => [k, x.msg])) });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));

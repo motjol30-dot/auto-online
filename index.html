@@ -117,6 +117,10 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
   </section>
 
   <section>
+    <input class="find" id="opts" style="margin:0" placeholder="حزمة / أوبشن / بلد المواصفات (اختياري): AMG Line, M Sport, خليجي..." aria-label="حزمة أو أوبشن">
+  </section>
+
+  <section>
     <button class="btn alt" id="toggle" aria-expanded="false">قائمة قطع الغيار</button>
   </section>
 
@@ -197,8 +201,10 @@ const GROUPS=[
 d("غطاء محرك أمامي (كبوت)","Hood Panel / Bonnet (Main Panel Only - Not Hinges or Latch)",""),
 d("مفصلات الكبوت يسار (شارنيرة كبوت يسار)","Front Left Hood Hinge Assembly (Driver Side LHD)",""),
 d("مفصلات الكبوت يمين (شارنيرة كبوت يمين)","Front Right Hood Hinge Assembly (Passenger Side LHD)",""),
-d("خيط / كابل فتح الكبوت","Front Hood Release Cable Assembly",""),
-d("قفل غطاء المحرك الأمامي (قفل الكبوت)","Front Hood Latch Lock Assembly (Main Center Latch)",""),
+d("خيط / كابل فتح الكبوت (الأمامي - من القفل)","Front Hood Release Cable (Front Section - From Latch)",""),
+d("خيط / كابل فتح الكبوت الخلفي (من المقبض)","Rear Hood Release Cable (Rear Section - To Interior Handle)",""),
+d("مقبض فتح الكبوت داخل السيارة","Interior Hood Release Handle Lever",""),
+d("قفل غطاء المحرك الأمامي (قفل الكبوت)","Front Hood Latch Lock Assembly (Hood Lock - State Quantity per Car)",""),
 d("رفرف أمامي يسار (جهة السائق)","Front Left Fender / Wing / Side Panel (Driver Side LHD - Main Panel Only)",""),
 d("رفرف أمامي يمين (جهة الراكب)","Front Right Fender / Wing / Side Panel (Passenger Side LHD - Main Panel Only)",""),
 d("صدام أمامي كامل (براونتي أمامي)","Front Bumper Cover / Fascia / Trim (Main Upper Body Only - Not Lower Lip or Grille)",""),
@@ -381,7 +387,7 @@ async function decode(){
 }
 function showCar(j){
   const rows=[["الشركة",j.Make],["الموديل",j.Model],["سنة الصنع",j.ModelYear],["المحرك",j.EngineModel],
-    ["السعة (لتر)",j.DisplacementL?(+j.DisplacementL).toFixed(1):''],["الأسطوانات",j.EngineCylinders],["الوقود",j.FuelTypePrimary],["الهيكل",j.BodyClass]]
+    ["السعة (لتر)",j.DisplacementL?(+j.DisplacementL).toFixed(1):''],["الأسطوانات",j.EngineCylinders],["الوقود",j.FuelTypePrimary],["الهيكل",j.BodyClass],["آخر 7 خانات (BMW)",/BMW|MINI/i.test(j.Make||"")?String(j.VIN||"").slice(-7):""]]
     .filter(r=>r[1]);
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
@@ -403,9 +409,11 @@ function loadCSE(){
   });
   return cseReady;
 }
+function cleanEn(en){return String(en).replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim()}
+function hintOf(en){const m=String(en).match(/\(([^)]*)\)/g);return m?m.map(x=>x.slice(1,-1)).join('; '):''}
 function queryFor(key){
   const m=META[key], side=/RH/.test(m.dir)?'Right':/LH/.test(m.dir)?'Left':'';
-  return [car&&car.Make,car&&car.Model,car&&car.ModelYear,side,m.en,'OEM part number'].filter(Boolean).join(' ');
+  return [car&&car.Make,car&&car.Model,car&&car.ModelYear,side,cleanEn(m.en),'OEM part number'].filter(Boolean).join(' ');
 }
 async function runQuery(key){
   const q=queryFor(key);
@@ -456,9 +464,29 @@ const SITES=[
 ["AutoZone","https://www.autozone.com/searchresult?searchText={q}","autozone.com"],
 ["O'Reilly Auto","site:oreillyauto.com","oreillyauto.com"],
 ["CarParts","site:carparts.com","carparts.com"],
-["Summit Racing","https://www.summitracing.com/search?keyword={q}","summitracing.com"],
+["BimmerCat","site:bimmercat.com","bimmercat.com"],
 ["eBay Motors","https://www.ebay.com/sch/i.html?_nkw={q}","ebay.com"]
 ];
+const AUTH=['partsouq.com','mbparts.mbusa.com','realoem.com','bimmercat.com','ilcats.ru','7zap.com','catcar.info'];
+SITES.sort((a,b)=>{const x=AUTH.indexOf(a[2]),y=AUTH.indexOf(b[2]);return (x<0?99:x)-(y<0?99:y)});   // real catalogs first
+const BMW_ONLY=['realoem.com','bimmercat.com','bmwpartsdeal.com','getbmwparts.com'], MB_ONLY=['mbparts.mbusa.com','mbpartsgiant.com','mbpartscenter.com'],
+  NON_DE=['amayama.com','jp-carparts.com','toyotapartsdeal.com','hondapartsnow.com','hyundaipartsdeal.com','kiapartsnow.com','gmpartsdirect.com','fordpartsgiant.com','moparpartsgiant.com'];
+function brandOf(){
+  const m=String(car&&car.Make||'').toUpperCase();
+  return /MERCEDES/.test(m)?'mb':/BMW|MINI/.test(m)?'bmw':/VOLKSWAGEN|AUDI|PORSCHE|SKODA|SEAT/.test(m)?'vag':/TOYOTA|LEXUS|HYUNDAI|KIA|HONDA|NISSAN|MAZDA|MITSUBISHI|SUBARU/.test(m)?'asia':'any';
+}
+// the sites worth searching for this brand (a Toyota shop never lists a Mercedes part), minus the ones switched off in settings
+function activeSites(){
+  const b=brandOf();
+  return SITES.filter(x=>!cfg.off.includes(x[0])).filter(x=>{
+    const d=x[2];
+    if(b==='mb')return !BMW_ONLY.includes(d)&&!NON_DE.includes(d);
+    if(b==='bmw')return !MB_ONLY.includes(d)&&!NON_DE.includes(d);
+    if(b==='vag')return !BMW_ONLY.includes(d)&&!MB_ONLY.includes(d)&&!NON_DE.includes(d);
+    if(b==='asia')return !BMW_ONLY.includes(d)&&!MB_ONLY.includes(d);
+    return true;
+  });
+}
 function buildSites(key){
   const q=queryFor(key), q0=q.replace(/ OEM part number$/,'');
   $('sitesHead').textContent='افتح الموقع للقطعة: '+selected.get(key);
@@ -473,43 +501,74 @@ function buildSites(key){
 }
 let aiKeys=[], aiLabels=[];
 
-const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصلية OEM. مهمتك: البحث في {NSITES} موقعًا متخصصًا، استخراج أرقام القطع، مقارنتها بين المواقع، ثم إعطاء ملخص نهائي فقط.
+const DEF_CMD=`أنت فني كتالوجات قطع غيار أصلية OEM للسيارات الألمانية. الدقة أهم من السرعة: رقم خاطئ أسوأ بكثير من «لم أجد». لا تكتب رقمًا من ذاكرتك أبدًا: كل رقم يجب أن يأتي من صفحة وجدتها الآن في البحث.
+
+■ 1) المهمة: استخرج رقم OEM الأصلي لكل قطعة أدناه لهذه السيارة بالضبط (بياناتها والأوبشن في الأعلى).
 
 ■ 2) القطع المطلوبة ({N} قطعة):
 {PARTS}
 
-■ 3) المواقع الإلزامية ({NSITES} موقعًا):
+■ 3) المواقع ({NSITES} موقعًا) بترتيب الثقة (الأول أوثق):
 {SITES}
+• المستوى 1 (كتالوجات برسوم تفصيلية): partsouq, mbparts.mbusa.com, realoem, bimmercat, ilcats, 7zap, catcar.
+• المستوى 2 (متاجر OEM): mbpartsgiant, mbpartscenter, bmwpartsdeal, getbmwparts, fcpeuro, ecstuning, lllparts, pelicanparts.
+• المستوى 3 (ضعيف، لا يُعتمد وحده): ebay, rockauto, autozone, carparts وغيرها.
+• إذا لم تستطع فتح موقع أو لم تظهر منه نتيجة فعلية فقل «لم يُفتح» ولا تدّعِ أنك راجعته. الكتالوجات التفاعلية قد لا تظهر في البحث العادي.
 
-■ 4) قاموس الاتجاهات القياسي (LHD Standard):
-• يسار (Left / LH) = جهة السائق (Driver Side).
-• يمين (Right / RH) = جهة الراكب (Passenger Side).
-• LHD = جهة المقود، لا تخلط بينها وبين "Left" التي تعني جهة القطعة.
+■ 4) قاموس الاتجاهات (LHD):
+• يسار (Left / LH) = جهة السائق (Driver Side). يمين (Right / RH) = جهة الراكب (Passenger Side).
+• اعتمد على كلمتي Driver / Passenger في وصف القطعة، ولا تخلط بين LHD (جهة المقود) و Left (جهة القطعة).
+• القطع المتناظرة (مفصلات، أبواب، رفارف، فنارات، مرايا، مقابض، أذرع التعليق...) يختلف رقم اليسار عن رقم اليمين. إذا ظهر الرقم نفسه للجهتين فاعتبره خطأً حتى يؤكده كتالوج المستوى 1. استثناء: الديسكات والفحمات والحساسات.
 
-■ 5) خطوات العمل:
-1. ابحث في كل موقع من الـ {NSITES}.
-2. استخرج أرقام OEM الأصلية فقط من نتائج البحث الفعلية.
-3. تحقق: الموديل + السنة + المحرك + VIN + الجهة.
-4. لا تخمّن. إن لم تجد رقمًا، تخطَّه.
-5. اعتمد الرقم الأكثر تكرارًا بين المواقع الموثوقة (partsouq, realoem, 7zap, mbpartsgiant, amayama).
+{BRAND_RULES}
 
-■ 6) المخرجات (بدون جداول، بدون شرح):
-المرحلة 1 — النتائج الخام لكل قطعة.
-المرحلة 2 — الملخص النهائي: 1. [اسم القطعة] — [الرقم النهائي].
+■ 5) مرادفات الكتالوجات (كلها تعني القطعة نفسها):
+• Hood = Bonnet = Engine Hood. Hinge = مفصلة. Latch = Lock = Catch = قفل. Release Cable = Bowden Cable = كابل الفتح.
+• Striker / Safety Catch ليست القفل الرئيسي إلا إذا طُلبت بالاسم.
+• Fender = Wing = Side Panel. Bumper Cover = Trim = Fascia = Panel. Headlight = Headlamp. Tail Light = Rear Lamp.
+• استبعد القطع الفرعية (مسمار، براغي، حامل، فريجو، شبك، ديفيوزر...) إلا إذا طُلبت بالاسم.
 
-⚠️ ممنوع: الجداول، الشروحات، الأسعار، الروابط، المقدمات.`;
+■ 6) قواعد الأرقام:
+• رقم OEM الأصلي فقط. استبعد أرقام المصنّعين البديلين (Febi, Meyle, Gemo, Hella, Bosch...) وأرقام Partslink (مثل MB1234107).
+• إذا ظهر «Replaced by» أو «Superseded» فاعتمد الرقم الأحدث واذكر القديم بين قوسين.
+• لا تأخذ رقمًا من صفحة تعدّد سيارات كثيرة دون التأكد من: الموديل والسنة والمحرك وشكل الهيكل (سيدان / كوبيه / ستيشن / كابريو) والجهة والأوبشن.
+• إذا طابق الـ VIN كتالوجًا من المستوى 1 فهو المرجع. وإذا تعارض رقمان فاذكر الاثنين ولا تختر بالتخمين.
+
+■ 7) الخطوات:
+1. حدّد الشاسيه والموديل من بيانات السيارة (مثل W205 أو F30) وانتبه للأوبشن المذكورة.
+2. ابحث بترتيب المواقع، وابدأ بالمستوى 1. استعمل بحثًا موجّهًا مثل: site:partsouq.com + اسم القطعة بالإنجليزية + الموديل والسنة.
+3. استخرج الأرقام المرشحة من نتائج فعلية فقط. لا تخمّن ولا تخترع رقمًا.
+4. التحقق العكسي إلزامي: لكل رقم مرشح ابحث عنه وحده (بالمسافات وبدونها) وتأكد أن صفحتين مستقلتين تصفانه بالقطعة نفسها والجهة نفسها وبسيارة من الشاسيه والسنة نفسها. إذا وصفته صفحة بقطعة أخرى أو جهة أخرى فاستبعده.
+5. اربط كل رقم بمصدره (اسم الموقع، ورقم الصفحة أو الرسمة إن وُجدت).
+6. لا تعتبر التكرار تأكيدًا إذا كانت المواقع تنسخ من بعضها (مثل متاجر eBay).
+7. لا تعطِ الرقم نفسه لقطعتين مختلفتين.
+
+■ 8) المخرجات (بدون جداول، بدون أسعار، بدون روابط، بدون مقدمات):
+المرحلة 1 — النتائج الخام لكل قطعة: الأرقام المرشحة مع المصدر.
+المرحلة 2 — الملخص النهائي، سطر لكل قطعة:
+1. [اسم القطعة بالعربي] — [الرقم] — مؤكد / محتمل / غير مؤكد
+• إذا كان للقطعة أكثر من رقم بحسب شرط (أوبشن / تاريخ / مادة) فاكتب كل رقم وشرطه في سطر مستقل.
+• مؤكد = ظهر في كتالوج من المستوى 1 مفلتر بالـ VIN أو بالشاسيه، أو نجح في التحقق العكسي في موقعين مستقلين من المستويين 1 و 2.
+• محتمل = موقعان من المستوى 2، أو كتالوج من المستوى 1 دون فلترة بالـ VIN.
+• غير مؤكد = مصدر واحد فقط أو المستوى 3 فقط. اكتب تحته سطرًا واحدًا: «تحقق في: [اسم الكتالوج]».
+• إذا لم تجد رقمًا فاكتب «لم أجد» ولا تخمّن.
+⚠️ سطر تحذير واحد فقط مسموح عند وجود تعارض بين رقمين.`;
 
 const DEF_HEADER=`━━━━━━━━━━━━━━━━━━━━
-■ 0) بيانات السيارة الأساسية:
+■ 0) بيانات السيارة (المرجع الوحيد للمطابقة):
 • VIN: {VIN}
 • السيارة: {CAR}
 • المحرك: {ENGINE}
+• الهيكل / الفئة: {EXTRA}
+• الحزمة / الأوبشن / المواصفات: {OPTIONS}
+• آخر 7 خانات (لـ BMW): {VIN7}
 ━━━━━━━━━━━━━━━━━━━━`;
 
-const MATCH_CMD='طابق أرقام القطع في الـ 30 موقعًا، وأعطني الأرقام الصحيحة والأكثر تكرارًا فقط مع أسماء القطع بدون جداول.';
-const CMD_VERSION=9;
+const MATCH_CMD='راجع نتائجك السابقة: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. نفّذ التحقق العكسي من جديد على أي رقم لم تتحقق منه بصفحتين مستقلتين، وأعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم ليس لقطعة فرعية. سطر واحد لكل قطعة بدون جداول.';
+const CMD_VERSION=11;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[],header:DEF_HEADER};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
+if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.header=DEF_HEADER}
 if(!Array.isArray(cfg.off))cfg.off=[];
 if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
 if(typeof cfg.header!=='string'||!cfg.header.trim())cfg.header=DEF_HEADER;
@@ -612,7 +671,62 @@ function getEngine(){
   }catch(e){}
   return e||'—';
 }
-function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nSites){
+// how the catalogs themselves call the part (search hints). Order matters: the first match wins
+const CAT=[
+ [/Rear Hood Release Cable/i,'HOOD CABLE REAR (من المقبض)','Bowden cable, engine hood (rear section)'],
+ [/Hood Release Cable/i,'HOOD CABLE FRONT (من القفل)','Bowden cable, engine hood (front section)'],
+ [/Release Handle/i,'RELEASE HANDLE (engine hood release cable)','Handle, engine hood release'],
+ [/Hood Hinge/i,'HINGE (hood) LEFT / RIGHT','Hinge, engine hood left / right'],
+ [/Hood Latch/i,'LOCK / LATCH (hood)','Lock, engine hood (front)'],
+ [/^Hood Panel/i,'HOOD','Engine hood'],
+ [/Fender.*Liner|Wheel Arch Liner/i,'Wheel arch lining / splash shield','Wheel arch cover, front/rear'],
+ [/Fender|Quarter Panel/i,'FENDER front LEFT / RIGHT (Quarter panel for rear)','Side panel, front left / right (rear: side panel)'],
+ [/Front Bumper Cover/i,'Bumper cover / Panel, front','Trim panel, bumper, primed, front'],
+ [/Upper Radiator Grille/i,'Radiator grille','Grille, front / kidney grille'],
+ [/Headlight Washer/i,'Cover / Nozzle, headlamp washer','Cover, headlight washer nozzle'],
+ [/Headlight|Headlamp/i,'Headlamp LEFT / RIGHT','Headlight left / right'],
+ [/Fog Light|Fog Lamp/i,'Fog lamp LEFT / RIGHT','Fog light left / right'],
+ [/Door Mirror|Wing Mirror/i,'Outside mirror LEFT / RIGHT','Outside mirror left / right'],
+ [/Exterior Door Handle/i,'Door handle, outer','Door handle, outside'],
+ [/Door Shell/i,'Door shell front / rear LEFT / RIGHT','Door front / rear left / right'],
+ [/Tail Light/i,'Tail lamp (body side / trunk lid)','Rear light in the side panel / in the trunk lid'],
+ [/Trunk Lid|Tailgate|Boot Lid/i,'Trunk lid','Trunk lid'],
+ [/Coolant Radiator/i,'Radiator','Radiator'],
+ [/Condenser/i,'Condenser, A/C','Condenser, A/C'],
+ [/Intercooler|Charge Air/i,'Charge air cooler','Charge air cooler'],
+ [/Control Arm/i,'Control arm / Wishbone','Wishbone / Control arm'],
+ [/Airbag/i,'Airbag (SRS)','Airbag module']
+];
+function catHint(key){
+  const en=META[key]&&META[key].en||'', row=CAT.find(r=>r[0].test(en)); if(!row)return '';
+  const b=brandOf(), t=b==='mb'?row[1]:b==='bmw'?row[2]:row[1]+' | '+row[2];
+  return '  ◄ اسم الكتالوج المتوقع: '+t;
+}
+const RULES_MB=`■ قواعد مرسيدس:
+• الرقم 10 خانات يبدأ بالحرف A (مثل A 205 880 00 59). الخانات الثلاث الأولى غالبًا سلسلة الموديل، لكن القطع المشتركة تحمل سلسلة أخرى (مثل قفل الكبوت 204 880 02 60 الذي يظهر في W205)، فلا ترفض رقمًا بسبب بادئته وحدها.
+• الجهة في كتالوج مرسيدس تُكتب في عمود الوصف: LEFT / RIGHT (مثل HINGE LEFT و HINGE RIGHT). في أمثلة W205 رأينا أن رقم اليمين أعلى من رقم اليسار بمئة في الخانات الأربع الوسطى (205 880 55 01 يسار و 205 880 56 01 يمين). هذه قرينة تساعد في كشف الخطأ وليست قاعدة ثابتة.
+• القطعة الواحدة قد يكون لها أكثر من رقم بحسب مادة الغطاء أو كود التجهيز SA أو تاريخ الإنتاج (From / Up to chassis). اكتب كل رقم مع شرطه، ولا تدمجها ولا تختر بينها بالتخمين.
+• كابل الكبوت قطعتان: HOOD CABLE FRONT (من القفل) و HOOD CABLE REAR (من المقبض)، ولكل واحدة رقمها.
+• إذا ظهر عدد القطعة في السيارة (Qty) فاذكره، لأن قفل الكبوت قد يكون قفلين يمين ويسار بنفس الرقم.
+• الحزم الرياضية (AMG Line / Sport) تغيّر أرقام الصدامات والشبك والعتبات والمرايا أحيانًا: اعتمد رقم الحزمة فقط واذكر الرقم القياسي بين قوسين للمقارنة.`;
+const RULES_BMW=`■ قواعد بي إم:
+• الرقم 11 خانة (مثل 51 23 7 xxx xxx)، ويظهر في بعض المواقع بـ 7 خانات. اكتب الصيغة ذات الـ 11 خانة.
+• التحقق الحقيقي يكون بآخر 7 خانات من الـ VIN في RealOEM أو BimmerCat: الكتالوج يعرض عندها القطع المطابقة فقط بحسب تاريخ الإنتاج.
+• الجهة تُكتب في الوصف بكلمتي left / right، ولكل جهة رقم مختلف في القطع المتناظرة.
+• ملاحظات النطاق مثل from 09/2014 و up to 03/2018 وأكواد Supplement (Sxxx) والأوبشن تغيّر الرقم: اكتب كل رقم مع شرطه، واختر ما يطابق تاريخ إنتاج السيارة وأوبشنها.
+• حزمة M Sport / M Package تغيّر أرقام الصدامات والشبك والعتبات والمرايا: اعتمد رقم الحزمة فقط واذكر الرقم القياسي بين قوسين.`;
+const RULES_ANY=`■ قواعد عامة للماركة الألمانية:
+• أكواد الأوبشن وتاريخ الإنتاج والحزم الرياضية (AMG / M Sport / S-Line) تغيّر الرقم: اكتب كل رقم مع شرطه، واعتمد رقم الحزمة للصدامات والشبك والعتبات والمرايا.`;
+function getExtraObj(){
+  let extra='',vin7='';
+  try{
+    if(car)extra=[car.Series,car.Trim,car.BodyClass,car.DriveType,car.PlantCountry&&('Made in '+car.PlantCountry)].filter(Boolean).join(' · ');
+    const v=getVin(); if(v.length===17&&brandOf()==='bmw')vin7=v.slice(-7);
+  }catch(e){}
+  const o=($('opts')&&$('opts').value||'').trim(), b=brandOf();
+  return {extra:extra||'—',vin7:vin7||'—',opts:o||'لا يوجد',rules:b==='mb'?RULES_MB:b==='bmw'?RULES_BMW:RULES_ANY};
+}
+function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nSites,extra){
   // strip invisible Unicode first
   t=t.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'');
   const R=(v,keys)=>keys.forEach(k=>{t=t.split(k).join(v);});
@@ -623,6 +737,7 @@ function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nS
   R(sitesStr,['{SITES}','[SITES]','[sites]','[المواقع]','[المواقع الإلزامية]','[قائمة المواقع]']);
   R(String(nSites),['{NSITES}','[NSITES]','[عدد المواقع]']);
   R(String(nParts),['{N}','[N]','[عدد القطع]']);
+  const ex=extra||{}; R(ex.vin7||'—',['{VIN7}']); R(ex.extra||'—',['{EXTRA}']); R(ex.opts||'لا يوجد',['{OPTIONS}']); R(ex.rules||'',['{BRAND_RULES}']);
   // Regex fallback
   t=t.replace(/\[[^\]]*(?:هيكل|شاسيه|VIN)[^\]]*\]/gi, vinActual||'—');
   t=t.replace(/\[[^\]]*(?:سيارة|موديل|نوع)[^\]]*\]/gi, carInfo);
@@ -637,7 +752,7 @@ function buildHeader(){
   const carInfo=getCarInfo();
   const eng=getEngine();
   let h=cfg.header;
-  h=replaceInTemplate(h,vinActual,carInfo,eng,'','',0,0);
+  h=replaceInTemplate(h,vinActual,carInfo,eng,'','',0,0,getExtraObj());
   return h.trim();
 }
 
@@ -648,13 +763,13 @@ function aiPrompt(){
 
   aiKeys=[...selected.keys()];
   aiLabels=aiKeys.map(k=>selected.get(k));
-  const partsBlock=aiLabels.length?aiLabels.map((l,i)=>(i+1)+'. '+l).join('\n'):'(لا توجد قطع مختارة)';
-  const list=SITES.filter(x=>!cfg.off.includes(x[0]));
+  const partsBlock=aiLabels.length?aiLabels.map((l,i)=>(i+1)+'. '+l+catHint(aiKeys[i])).join('\n'):'(لا توجد قطع مختارة)';
+  const list=activeSites();
   const sitesStr=list.map(x=>x[2]).join(', ');
 
   // ── Build main template ──
   let main=cfg.cmd||DEF_CMD;
-  main=replaceInTemplate(main,vinActual||'—',carInfo,eng,partsBlock,sitesStr,aiLabels.length,list.length);
+  main=replaceInTemplate(main,vinActual||'—',carInfo,eng,partsBlock,sitesStr,aiLabels.length,list.length,getExtraObj());
 
   // ── Section 2 smart replacement (template placeholder lines) ──
   const sec2Regex=/((?:■\s*)?2\)[^\n]*\n)([\s\S]*?)(?=\n(?:■\s*)?\d\)|\n━{3,}|$)/;
@@ -769,27 +884,121 @@ $('search').onclick=()=>{
   msg(''); $('findBox').hidden=false; buildCards(); runQuery(selected.keys().next().value);
   $('findBox').scrollIntoView({behavior:'smooth'});
 };
+const SAME_OK=/brake disc|rotor|brake pad|tie rod|bearing|gas strut|lift support|horn|wiper|parking|sensor|washer/i;
+const baseKey=en=>cleanEn(en).toLowerCase().replace(/\b(left|right|lh|rh|driver|passenger|side|lhd)\b/g,' ').replace(/\s+/g,' ').trim();
+const normNum=x=>String(x||'').toUpperCase().replace(/[\s\-.]/g,'');
+function fmtNum(x){
+  const n=normNum(x);
+  if(/^A?\d{10}$/.test(n)){const d=n.replace(/^A/,'');return 'A '+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6,8)+' '+d.slice(8)}
+  if(/^\d{11}$/.test(n))return n.slice(0,2)+' '+n.slice(2,4)+' '+n.slice(4,5)+' '+n.slice(5,8)+' '+n.slice(8);
+  return n;
+}
 $('match').onclick=()=>{
-  const rows=[]; let missing=0;
+  const b=brandOf(), rows=[]; let missing=0, groups={};
+  selected.forEach((label,key)=>{const raw=normNum(nums[key]); if(raw)(groups[raw]=groups[raw]||[]).push(key)});
   selected.forEach((label,key)=>{
-    const raw=(nums[key]||'').toUpperCase().replace(/[\s\-.]/g,'');
-    if(!raw){missing++;rows.push([label,'',0]);return}
-    const fine=/^\d{7}$|^\d{11}$|^[A-Z]\d{10}[A-Z0-9]{0,6}$/.test(raw);
-    rows.push([label,raw,fine?1:2]);
+    const raw=normNum(nums[key]);
+    if(!raw){missing++;rows.push([label,'',0,'ناقص']);return}
+    const ok=b==='mb'?/^A?\d{10}$/.test(raw):b==='bmw'?/^\d{11}$|^\d{7}$/.test(raw):/^\d{7}$|^\d{11}$|^[A-Z]?\d{10}[A-Z0-9]{0,6}$/.test(raw);
+    let st=ok?1:2, note=ok?'✓':'تحقق من الصيغة';
+    const g=groups[raw];
+    if(g.length>1){
+      const ks=new Set(g.map(k=>baseKey(META[k].en)));
+      if(ks.size>1||!SAME_OK.test(cleanEn(META[g[0]].en))){st=2;note='رقم مكرر لقطعتين'}   // same number on two different parts is almost always wrong
+    }
+    rows.push([label,raw,st,note]);
   });
-  finalRows=rows.filter(r=>r[1]).map(r=>[r[0],r[1]]);
+  finalRows=rows.filter(r=>r[1]).map(r=>[r[0],fmtNum(r[1])]);
   const tb=$('tbl'); tb.innerHTML='';
-  rows.forEach(([label,num,st])=>{
+  rows.forEach(([label,num,st,note])=>{
     const tr=document.createElement('tr');
     const a=document.createElement('td'); a.textContent=label;
-    const b=document.createElement('td'); b.className='n'; b.textContent=num||'—';
-    const c=document.createElement('td');
-    c.className=st===1?'ok':st===2?'warn2':'bad';
-    c.textContent=st===1?'✓':st===2?'تحقق من الصيغة':'ناقص';
-    tr.append(a,b,c); tb.appendChild(tr);
+    const c1=document.createElement('td'); c1.className='n'; c1.textContent=num?fmtNum(num):'—';
+    const c=document.createElement('td'); c.className=st===1?'ok':st===2?'warn2':'bad'; c.textContent=note;
+    tr.append(a,c1,c); tb.appendChild(tr);
   });
   $('final').hidden=false;
   msg(missing?'بعض القطع بلا رقم.':'',true);
+};
+
+/* ═══ 🤖 AI auto search (Gemini + fallback engines on the server, then a second judge) ═══ */
+const PIN_KEY='pin';
+async function api(path,body){
+  let pin=''; try{pin=localStorage.getItem(PIN_KEY)||''}catch(e){}
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(body)});
+  if(r.status===401){
+    const p=prompt('رمز الدخول (PIN)');
+    if(!p)throw new Error('رمز الدخول مطلوب');
+    try{localStorage.setItem(PIN_KEY,p)}catch(e){}
+    return api(path,body);
+  }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('خطأ '+r.status));
+  return j;
+}
+const LV={green:'مؤكد',yellow:'محتمل — راجع الكتالوج',red:'لا رقم موثوق'};
+const RANK={ok:5,empty:4,fail:3,unused:2,off:1};
+const VERIFY={
+  mb:[['MBUSA','https://mbparts.mbusa.com/'],['iLcats','https://www.ilcats.ru/'],['7zap','https://7zap.com/'],['PartsSouq','https://partsouq.com/']],
+  bmw:[['RealOEM','https://www.realoem.com/'],['BimmerCat','https://www.bimmercat.com/'],['PartsSouq','https://partsouq.com/'],['7zap','https://7zap.com/']]
+};
+function renderAuto(keys,engines,reasons,m){
+  const box=$('autoStat'); box.hidden=false; box.innerHTML='';
+  const chips=document.createElement('div'); chips.className='chips';
+  const names={gemini:'Gemini',serper:'Serper',exa:'Exa',tavily:'Tavily',duckduckgo:'DDG'};
+  Object.keys(names).forEach(k=>{
+    const st=engines[k]||'off', c=document.createElement('span');
+    c.className='chip2 '+(st==='ok'?'e-ok':st==='fail'?'e-fail':st==='empty'?'e-empty':'');
+    c.textContent=names[k]; chips.appendChild(c);
+  });
+  box.appendChild(chips);
+  const warnLine=t=>{const w=document.createElement('div');w.className='hint';w.style.color='var(--red)';w.textContent=t;box.appendChild(w)};
+  if(m.warn)warnLine(m.warn);
+  Object.entries(reasons||{}).forEach(([k,v])=>warnLine(k+': '+v));
+  (m.results||[]).forEach(r=>{
+    const key=keys[r.id-1]; if(!key)return;
+    if(r.number)nums[key]=r.number;
+    const row=document.createElement('div'); row.className='nr '+r.level;
+    const l=document.createElement('span'); l.textContent=selected.get(key);
+    const n=document.createElement('span'); n.className='nn'; n.textContent=r.number?fmtNum(r.number):'—';
+    row.append(l,n); box.appendChild(row);
+    const nt=document.createElement('div'); nt.className='hint'; nt.textContent=LV[r.level]+(r.note?' · '+r.note:''); box.appendChild(nt);
+    const links=(r.links||[]).filter(x=>/^https?:\/\//i.test(x.u));
+    if(links.length){const lk=document.createElement('div');lk.className='lk';links.forEach(x=>{const a=document.createElement('a');a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=x.h;lk.appendChild(a)});box.appendChild(lk)}
+  });
+  const note=document.createElement('div'); note.className='hint'; note.style.marginTop='10px';
+  note.textContent='⚠️ هذه أرقام مرشحة من البحث على الويب. افتح الكتالوج الرسمي وطابقها بالـ VIN قبل الطلب، خصوصًا الأصفر والأحمر:';
+  box.appendChild(note);
+  const b=brandOf(), lk=document.createElement('div'); lk.className='lk';
+  (VERIFY[b]||[...VERIFY.mb,...VERIFY.bmw]).forEach(([t,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=t;lk.appendChild(a)});
+  box.appendChild(lk);
+  finalRows=null; saveState();
+  if(!$('findBox').hidden){buildCards();$('final').hidden=true}
+}
+$('aiAuto').onclick=async()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
+  if(selected.size>30){msg('الحد الأقصى 30 قطعة في المرة الواحدة.');return}
+  msg('');
+  const btn=$('aiAuto'); btn.disabled=true;
+  const keys=[...selected.keys()];
+  const parts=keys.map((k,i)=>({id:i+1,query:queryFor(k),en:META[k].en,dir:META[k].dir||'',hint:hintOf(META[k].en)}));
+  const eng0=getEngine();
+  const carObj={make:car.Make||'',model:car.Model||'',year:car.ModelYear||'',engine:eng0==='—'?'':eng0,vin:getVin()};
+  try{
+    const evidence=[], engines={}, reasons={};
+    for(let i=0;i<parts.length;i+=3){          // 3 parts per request: short requests, and the screen shows progress
+      btn.textContent='جاري البحث '+Math.min(i+3,parts.length)+'/'+parts.length+' ...';
+      const s=await api('/api/auto/search',{car:carObj,parts:parts.slice(i,i+3)});
+      evidence.push(...s.evidence);
+      Object.keys(s.engines||{}).forEach(k=>{if(k!=='ai')engines[k]=(RANK[engines[k]]||0)>=(RANK[s.engines[k]]||0)?engines[k]:s.engines[k]});
+      Object.assign(reasons,s.reasons||{});
+    }
+    btn.textContent='جاري التدقيق ...';
+    const m=await api('/api/auto/match',{car:carObj,parts,evidence});
+    renderAuto(keys,engines,reasons,m);
+  }catch(e){msg(e.message||'فشل البحث',true)}
+  btn.disabled=false; btn.textContent='🤖 بحث AI';
 };
 $('decode').onclick=decode;
 $('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
@@ -805,6 +1014,7 @@ $('copy').onclick=async()=>{
 };
 $('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(listText()),'_blank','noopener')};
 
+(function(){const o=$('opts');try{o.value=localStorage.getItem('opts')||''}catch(e){} o.oninput=()=>{try{localStorage.setItem('opts',o.value)}catch(e){}}})();
 var stateReady=false;
 function saveState(){
   if(!stateReady)return;
