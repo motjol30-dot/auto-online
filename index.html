@@ -548,7 +548,20 @@ const DEF_CMD=`أنت فني كتالوجات قطع غيار أصلية OEM ل�
 • محتمل = موقعان من المستوى 2، أو كتالوج من المستوى 1 دون فلترة بالـ VIN.
 • غير مؤكد = مصدر واحد فقط أو المستوى 3 فقط. اكتب تحته سطرًا واحدًا: «تحقق في: [اسم الكتالوج]».
 • إذا لم تجد رقمًا فاكتب «لم أجد» ولا تخمّن.
-⚠️ سطر تحذير واحد فقط مسموح عند وجود تعارض بين رقمين.`;
+⚠️ سطر تحذير واحد فقط مسموح عند وجود تعارض بين رقمين.
+المرحلة 3 — القائمة النهائية (في آخر الرد، بالإنجليزية فقط، دون أي كلمة عربية، نص عادي مرتب بدون جداول):
+FINAL LIST
+VIN: {VIN}
+Year: {YEAR}
+Vehicle: {CAR}
+Engine: {ENGINE}
+Body / Series: {EXTRA}
+Options / Specs: {OPTIONS}
+Parts:
+1. <English part name> — <OEM number> — Confirmed / Probable / Unconfirmed
+• انسخ بيانات السيارة أعلاه كما هي، وترجم أي خيار عربي في الأوبشن إلى الإنجليزية (وإذا كان «لا يوجد» فاكتب None).
+• لكل قطعة اكتب اسمها الإنجليزي فقط (من الاسم الإنجليزي في قائمة القطع، مع الجهة Left / Right إن وُجدت) دون أي ملاحظات بحث داخلية، ثم الرقم النهائي ومستوى الثقة. وإذا كان للقطعة أكثر من رقم بحسب شرط فاكتب كل رقم مع شرطه بالإنجليزية في سطر مستقل. وإذا لم تجد رقمًا فاكتب Not found.
+• اكتب القطع بنفس ترتيب القائمة المطلوبة، ولا تضف قطعًا غير مطلوبة.`;
 
 const DEF_HEADER=`━━━━━━━━━━━━━━━━━━━━
 ■ 0) بيانات السيارة (المرجع الوحيد للمطابقة):
@@ -560,8 +573,8 @@ const DEF_HEADER=`━━━━━━━━━━━━━━━━━━━━
 • آخر 7 خانات (لـ BMW): {VIN7}
 ━━━━━━━━━━━━━━━━━━━━`;
 
-const MATCH_CMD='راجع نتائجك السابقة: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. نفّذ التحقق العكسي من جديد على أي رقم لم تتحقق منه بصفحتين مستقلتين، وأعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم ليس لقطعة فرعية. سطر واحد لكل قطعة بدون جداول.';
-const CMD_VERSION=13;
+const MATCH_CMD='راجع نتائجك السابقة: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. نفّذ التحقق العكسي من جديد على أي رقم لم تتحقق منه بصفحتين مستقلتين، وأعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم ليس لقطعة فرعية. سطر واحد لكل قطعة بدون جداول. وفي آخر الرد أعد كتابة القائمة النهائية FINAL LIST بعد التصحيح بنفس الشكل وبالإنجليزية فقط (VIN, Year, Vehicle, Engine, Options, Parts).';
+const CMD_VERSION=14;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[],header:DEF_HEADER};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.header=DEF_HEADER}
@@ -720,7 +733,7 @@ function getExtraObj(){
     const v=getVin(); if(v.length===17&&brandOf()==='bmw')vin7=v.slice(-7);
   }catch(e){}
   const o=($('opts')&&$('opts').value||'').trim(), b=brandOf();
-  return {extra:extra||'—',vin7:vin7||'—',opts:o||'لا يوجد',rules:b==='mb'?RULES_MB:b==='bmw'?RULES_BMW:RULES_ANY};
+  return {year:(car&&car.ModelYear)||'—',extra:extra||'—',vin7:vin7||'—',opts:o||'لا يوجد',rules:b==='mb'?RULES_MB:b==='bmw'?RULES_BMW:RULES_ANY};
 }
 function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nSites,extra){
   // strip invisible Unicode first
@@ -733,7 +746,7 @@ function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nS
   R(sitesStr,['{SITES}','[SITES]','[sites]','[المواقع]','[المواقع الإلزامية]','[قائمة المواقع]']);
   R(String(nSites),['{NSITES}','[NSITES]','[عدد المواقع]']);
   R(String(nParts),['{N}','[N]','[عدد القطع]']);
-  const ex=extra||{}; R(ex.vin7||'—',['{VIN7}']); R(ex.extra||'—',['{EXTRA}']); R(ex.opts||'لا يوجد',['{OPTIONS}']); R(ex.rules||'',['{BRAND_RULES}']);
+  const ex=extra||{}; R(ex.vin7||'—',['{VIN7}']); R(ex.year||'—',['{YEAR}']); R(ex.extra||'—',['{EXTRA}']); R(ex.opts||'لا يوجد',['{OPTIONS}']); R(ex.rules||'',['{BRAND_RULES}']);
   // Regex fallback
   t=t.replace(/\[[^\]]*(?:هيكل|شاسيه|VIN)[^\]]*\]/gi, vinActual||'—');
   t=t.replace(/\[[^\]]*(?:سيارة|موديل|نوع)[^\]]*\]/gi, carInfo);
