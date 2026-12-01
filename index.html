@@ -188,7 +188,7 @@ select.find{background:#fff}
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
     <h3>1) روابط البحث / الذكاء الاصطناعي</h3>
-    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. عند الضغط على زر "بحث 1/2/3" يُفتح الرابط ويُنسخ الطلب الكامل. زر "📋 نسخ كل المعلومات" ينسخ الطلب فقط بدون فتح أي رابط (للاستخدام اليدوي في أي AI). وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
+    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. وإن أردت أن يبحث الرابط تلقائيًا فاكتب {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل).</p>
     <div class="presets" id="aiPresets">
       <button type="button" class="btn s" data-url="https://chat.deepseek.com">DeepSeek</button>
       <button type="button" class="btn s" data-url="https://chatgpt.com/">ChatGPT</button>
@@ -200,7 +200,7 @@ select.find{background:#fff}
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
 
     <h3>2) الأمر الأول: البحث</h3>
-    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة، {SITES} المواقع المحددة تحت، {N} عدد المواقع.</p>
+    <p class="hint">استخدم: {VIN} · {CAR} · {ENGINE} · {PARTS} · {SITES} · {N}=عدد القطع · {NSITES}=عدد المواقع.</p>
     <textarea id="cfgCmd" rows="20"></textarea>
     <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
 
@@ -209,7 +209,6 @@ select.find{background:#fff}
     <div class="two"><button class="btn" id="cfgMatchOk">OK</button><button class="btn alt" id="cfgMatchReset">استرجاع الأصلي</button></div>
 
     <h3>4) المواقع الـ30 (ثابتة)</h3>
-    <p class="hint">المحدَّد فقط يُرسل للذكاء الاصطناعي. حدّد الكل أو موقعًا واحدًا فقط.</p>
     <div class="two"><button class="btn s" id="allOn">تحديد الكل</button><button class="btn s" id="allOff">إلغاء الكل</button></div>
     <div id="siteChecks"></div>
   </div>
@@ -401,6 +400,7 @@ async function decode(){
   try{
     const r=await fetch('/api/vin/'+vin); const j=await r.json();
     if(!r.ok||j.error)throw new Error(j.error||'فشل فك الشفرة');
+    if(!j.VIN) j.VIN=vin;   // ★ ensure VIN always exists in car object
     car=j; showCar(j); saveState();
   }catch(e){msg(e.message||'فشل فك الشفرة');$('carBox').hidden=true;car=null}
   $('decode').disabled=false; $('decode').textContent='فك الشفرة';
@@ -499,8 +499,7 @@ function buildSites(key){
 }
 let aiKeys=[], aiLabels=[];
 
-// ★★★ DEF_CMD with LHD direction dictionary section ★★★
-const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصلية OEM. مهمتك: البحث في 30 موقعًا متخصصًا، استخراج أرقام القطع، مقارنتها بين المواقع، ثم إعطاء ملخص نهائي فقط.
+const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصلية OEM. مهمتك: البحث في {NSITES} موقعًا متخصصًا، استخراج أرقام القطع، مقارنتها بين المواقع، ثم إعطاء ملخص نهائي فقط.
 
 ━━━━━━━━━━━━━━━━━━━━
 ■ 1) معلومات السيارة:
@@ -511,7 +510,7 @@ const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصل�
 ■ 2) القطع المطلوبة ({N} قطعة):
 {PARTS}
 
-■ 3) المواقع الإلزامية (30 موقعًا — ابحث فيها جميعًا واحدًا واحدًا):
+■ 3) المواقع الإلزامية ({NSITES} موقعًا — ابحث فيها جميعًا واحدًا واحدًا):
 {SITES}
 
 ━━━━━━━━━━━━━━━━━━━━
@@ -519,29 +518,26 @@ const DEF_CMD=`أنت خبير في قطع غيار السيارات الأصل�
 كل الاتجاهات تُقاس دائماً وأنت جالس على مقعد السائق وتنظر للأمام (فرض LHD — مقود يسار قياسي):
 • يسار (Left / LH) = جهة السائق (Driver Side).
 • يمين (Right / RH) = جهة الراكب (Passenger Side).
-• LHD = جهة المقود (مقود يسار) — لا تخلط بينها وبين "Left" التي تعني جهة القطعة. في سيارة LHD كلاهما يشير لنفس الجهة، لكن في RHD ينعكسان — لذلك اعتمد على كلمة "Driver Side" و"Passenger Side" في وصف القطعة وليس على Left/Right وحدها.
+• LHD = جهة المقود (مقود يسار) — لا تخلط بينها وبين "Left" التي تعني جهة القطعة.
 
 ■ 5) خطوات العمل بالترتيب:
-1. ابحث في كل موقع من الـ30 واحدًا واحدًا. لا تتجاوز أي موقع.
-2. استخرج أرقام القطع OEM الأصلية فقط من نتائج البحث الفعلية في كل موقع.
-3. تحقق أن الرقم يطابق: الموديل + السنة + المحرك + VIN + الجهة (يمين/يسار، أمام/خلف، سائق/راكب).
-4. لا تخمّن ولا تخترع رقمًا. إن لم تجد رقمًا في موقع، تخطَّه.
-5. بعد إتمام البحث في جميع المواقع، قارن الأرقام لكل قطعة:
+1. ابحث في كل موقع من الـ {NSITES} موقعًا. لا تتجاوز أي موقع.
+2. استخرج أرقام القطع OEM الأصلية فقط من نتائج البحث الفعلية.
+3. تحقق أن الرقم يطابق: الموديل + السنة + المحرك + VIN + الجهة.
+4. لا تخمّن ولا تخترع رقمًا.
+5. بعد إتمام البحث، قارن الأرقام لكل قطعة:
    • اعتمد الرقم الأكثر تكرارًا بين المواقع الموثوقة.
-   • استبعد أي رقم مكرر بين قطعتين مختلفتين (لو تكرر، احتفظ به للقطعة الأصح فقط).
-   • أعطِ أولوية أعلى للمواقع المتخصصة: partsouq, realoem, 7zap, mbpartsgiant, amayama.
+   • استبعد أي رقم مكرر بين قطعتين مختلفتين.
+   • أعطِ أولوية أعلى للمواقع: partsouq, realoem, 7zap, mbpartsgiant, amayama.
    • إن لم تحصل على رقم مؤكد لقطعة، اتركها فارغة.
 
 ━━━━━━━━━━━━━━━━━━━━
-■ 6) المخرجات المطلوبة (بالترتيب — بدون جداول، بدون شرح، بدون مقدمات):
+■ 6) المخرجات المطلوبة (بدون جداول، بدون شرح، بدون مقدمات):
 
 المرحلة 1 — النتائج الخام (قطعة قطعة):
 [اسم القطعة]
 - رقم: XXX (المصدر: اسم الموقع)
 - رقم: YYY (المصدر: اسم الموقع)
-
-[اسم القطعة التالية]
-- رقم: ...
 
 المرحلة 2 — الملخص النهائي (بعد المقارنة):
 VIN: {VIN}
@@ -552,10 +548,10 @@ VIN: {VIN}
 2. [اسم القطعة] — [الرقم النهائي المعتمد]
 ...
 
-⚠️ ممنوع نهائيًا: الجداول، الشروحات الطويلة، المعلومات الإضافية، الأسعار، الروابط، المقدمات. فقط اسم القطعة + رقمها النهائي في الملخص.`;
+⚠️ ممنوع نهائيًا: الجداول، الشروحات الطويلة، المعلومات الإضافية، الأسعار، الروابط، المقدمات.`;
 
 const MATCH_CMD='طابق أرقام القطع في الـ 30 موقعًا، وأعطني الأرقام الصحيحة والأكثر تكرارًا فقط مع أسماء القطع بدون جداول.';
-const CMD_VERSION=6;
+const CMD_VERSION=8;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
@@ -612,18 +608,84 @@ $('aiPresets').addEventListener('click',e=>{
   if(inp){ inp.value=u; cfg.urls[target]=u; saveCfg(); flash(b); }
 });
 
+/* ★★★ TRIPLE-LAYER DEFENSIVE aiPrompt ★★★ */
 function aiPrompt(){
-  const info=[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ');
-  const eng=[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',car.EngineCylinders?car.EngineCylinders+' cyl':''].filter(Boolean).join(' ');
-  aiKeys=[...selected.keys()]; aiLabels=aiKeys.map(k=>selected.get(k));
-  const parts=aiLabels.map((l,i)=>(i+1)+'. '+l).join('\n');
+  // ══ 1. VIN from all sources (car.VIN → vin variable → input field) ══
+  let vinActual='';
+  try{
+    if(car && car.VIN) vinActual=String(car.VIN);
+    else if(vin) vinActual=String(vin);
+    else if($('vin') && $('vin').value) vinActual=String($('vin').value);
+    vinActual=vinActual.trim().toUpperCase();
+  }catch(e){ vinActual=''; }
+
+  // ══ 2. Car info (Make + Model + ModelYear) from car object or DOM fallback ══
+  let carInfo='';
+  try{
+    if(car){
+      const cparts=[car.Make,car.Model,car.ModelYear].filter(Boolean);
+      const uniq=cparts.filter((v,i,a)=>a.indexOf(v)===i);
+      carInfo=uniq.join(' ').trim();
+    }
+    if(!carInfo && $('carTitle')){
+      const t=($('carTitle').textContent||'').trim();
+      if(t && t!=='لم تُعرف السيارة' && t!=='—') carInfo=t;
+    }
+  }catch(e){}
+  if(!carInfo) carInfo='—';
+
+  // ══ 3. Engine info ══
+  let eng='';
+  try{
+    if(car){
+      const eparts=[
+        car.EngineModel,
+        car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',
+        car.EngineCylinders?car.EngineCylinders+' cyl':''
+      ].filter(Boolean);
+      eng=eparts.join(' ').trim();
+    }
+  }catch(e){}
+  if(!eng) eng='—';
+
+  // ══ 4. Parts list ══
+  aiKeys=[...selected.keys()];
+  aiLabels=aiKeys.map(k=>selected.get(k));
+  const partsBlock=aiLabels.length
+    ? aiLabels.map((l,i)=>(i+1)+'. '+l).join('\n')
+    : '(لا توجد قطع مختارة)';
+
+  // ══ 5. Sites ══
   const list=SITES.filter(x=>!cfg.off.includes(x[0]));
-  let t=cfg.cmd||DEF_CMD; const hasParts=t.includes('{PARTS}');
-  t=t.split('{CAR}').join(info).split('{VIN}').join(vin).split('{ENGINE}').join(eng||'-').split('{PARTS}').join(parts)
-    .split('{SITES}').join(list.map(x=>x[2]).join(', ')).split('{N}').join(String(list.length));
-  if(!hasParts)t+='\n\nالقطع المطلوبة:\n'+parts;
+  const sitesStr=list.map(x=>x[2]).join(', ');
+
+  // ══ 6. Template substitution (every placeholder format) ══
+  let t=cfg.cmd||DEF_CMD;
+  const R=(s,keys,val)=>keys.reduce((acc,k)=>acc.split(k).join(val),s);
+
+  t=R(t,['{VIN}','[VIN]','[رقم الهيكل]','[الهيكل]','[رقم الشاسيه]'], vinActual||'—');
+  t=R(t,['{CAR}','[CAR]','[السيارة]','[السيارات]'], carInfo);
+  t=R(t,['{ENGINE}','[ENGINE]','[المحرك]','[محرك]'], eng);
+  t=R(t,['{PARTS}','[PARTS]','[القطع]','[القطع المطلوبة]'], partsBlock);
+  t=R(t,['{SITES}','[SITES]','[المواقع]'], sitesStr);
+  t=R(t,['{NSITES}','[NSITES]'], String(list.length));
+  t=R(t,['{N}','[N]'], String(aiLabels.length));
+
+  // ══ 7. Force-inject parts under section 2 if they didn't fit ══
+  if(aiLabels.length && !t.includes(partsBlock)){
+    const m=t.match(/(■\s*2\)[^\n]*\n)/);
+    if(m){ t=t.replace(m[1], m[1]+partsBlock+'\n'); }
+    else { t+='\n\n■ القطع المطلوبة:\n'+partsBlock; }
+  }
+
+  // ══ 8. SAFETY HEADER: if actual VIN is still missing, prepend it ══
+  if(vinActual && !t.includes(vinActual)){
+    t='VIN: '+vinActual+'\nالسيارة: '+carInfo+'\nالمحرك: '+eng+'\n\n━━━━━━━━━━━━━━━━━━━━\n\n'+t;
+  }
+
   return t;
 }
+
 async function copyText(t){
   if(navigator.clipboard && window.isSecureContext){
     try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
@@ -653,21 +715,49 @@ async function runSlot(n){
   if(url)window.open(url,'_blank','noopener');
   await copyText(aiPrompt());
   const note=$('copyNote'); note.hidden=false;
-  note.textContent=url?'✅ تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها وانسخ الملخص منها.':'تم نسخ الطلب. ضع رابط بحث '+(n+1)+' في القائمة ☰ ليُفتح تلقائيًا.';
+  note.textContent=url?'✅ تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها.':'تم نسخ الطلب. ضع رابط بحث '+(n+1)+' في القائمة ☰.';
 }
 $('ai1').onclick=()=>runSlot(0);
 $('ai2').onclick=()=>runSlot(1);
 $('ai3').onclick=()=>runSlot(2);
 
+/* ★★★ Copy-all button with diagnostic + preview ★★★ */
 $('copyPrompt').onclick=async()=>{
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
   msg('');
-  const ok=await copyText(aiPrompt());
-  const note=$('copyNote'); note.hidden=false;
-  note.textContent=ok
-    ?'✅ تم نسخ كل المعلومات (VIN + السيارة + '+selected.size+' قطعة + 30 موقعًا + قاموس LHD + طريقة البحث). افتح أي ذكاء اصطناعي والصقها.'
-    :'⚠️ لم يتم النسخ تلقائيًا. حدد النص يدويًا من الإعدادات ← الأمر الأول، أو استخدم HTTPS.';
+  const prompt=aiPrompt();
+  const ok=await copyText(prompt);
+  const note=$('copyNote'); note.hidden=false; note.innerHTML='';
+
+  // Diagnostic line: show what values were used
+  const vinD=(car&&car.VIN)||vin||'—';
+  const carD=[car&&car.Make,car&&car.Model,car&&car.ModelYear].filter(Boolean).join(' ')||'—';
+  const engD=[car&&car.EngineModel,car&&car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')||'—';
+  const diag=document.createElement('div');
+  diag.style.cssText='font-size:11.5px;color:#667085;margin-bottom:6px;direction:ltr;text-align:left;word-break:break-all;padding:6px;background:#f2f3f5;border-radius:6px;';
+  diag.textContent='VIN='+vinD+' | CAR='+carD+' | ENG='+engD;
+  note.appendChild(diag);
+
+  const status=document.createElement('div');
+  status.style.cssText='font-weight:700;margin-bottom:6px;';
+  status.textContent=ok
+    ?'✅ تم نسخ كل المعلومات ('+selected.size+' قطعة + '+SITES.length+' موقعًا + VIN + السيارة + المحرك). افتح أي AI والصقها.'
+    :'⚠️ تعذر النسخ تلقائيًا. افتح "المعاينة" وحدد النص يدويًا.';
+  note.appendChild(status);
+
+  const det=document.createElement('details');
+  det.style.marginTop='6px';
+  const sum=document.createElement('summary');
+  sum.textContent='👁️ معاينة النص المنسوخ ('+prompt.length+' حرف)';
+  sum.style.cssText='cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;border-top:1px dashed var(--line);';
+  const pre=document.createElement('textarea');
+  pre.readOnly=true;
+  pre.value=prompt;
+  pre.style.cssText='width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px Tajawal,monospace;min-height:180px;max-height:420px;line-height:1.6;background:#fafbfc;';
+  pre.onfocus=()=>pre.select();
+  det.appendChild(sum); det.appendChild(pre);
+  note.appendChild(det);
 };
 
 $('search').onclick=()=>{
@@ -696,7 +786,7 @@ $('match').onclick=()=>{
     tr.append(a,b,c); tb.appendChild(tr);
   });
   $('final').hidden=false;
-  msg(missing?'بعض القطع بلا رقم، ولن تدخل في القائمة المنسوخة.':'',true);
+  msg(missing?'بعض القطع بلا رقم.':'',true);
 };
 $('decode').onclick=decode;
 $('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
@@ -717,80 +807,19 @@ function saveState(){
   if(!stateReady)return;
   try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums}))}catch(e){}
 }
-async function postJson(url,body){
-  for(let t=0;t<2;t++){
-    let pin=''; try{pin=localStorage.getItem('pin')||''}catch(e){}
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(body)});
-    if(r.status===401){
-      const p=prompt('أدخل رمز الدخول'); if(!p)throw new Error('رمز الدخول مطلوب');
-      try{localStorage.setItem('pin',p)}catch(e){} continue;
-    }
-    const j=await r.json().catch(()=>({})); if(!r.ok)throw new Error(j.error||('خطأ '+r.status)); return j;
-  }
-  throw new Error('رمز الدخول غير صحيح');
-}
-function engineChips(en,s2,sc,why){
-  const wrap=document.createElement('div'); const box=document.createElement('div'); box.className='chips'; wrap.appendChild(box);
-  const word={ok:'يبحث ✓',fail:'لا يعمل ✗',empty:'لا نتائج',off:'غير مفعّل',unused:'لم يُستخدم'};
-  [['gemini','جيميناي'],['serper','سبارك'],['exa','إكسل'],['tavily','تافيلي'],['duckduckgo','المجاني']].forEach(([k,n])=>{
-    const state=(en&&en[k])||'unused', c=document.createElement('span');
-    c.className='chip2 e-'+state; c.textContent=n+(sc&&sc[k]?' ('+sc[k]+' موقعًا) ':' ')+word[state]; box.appendChild(c);
-  });
-  const ai=s2&&s2.source==='ai'?'ok':(en&&en.ai?'fail':'off'), c=document.createElement('span');
-  const who=s2&&s2.who==='gemini'?'جيميناي':s2&&s2.who==='deepseek'?'ديب سيك':'';
-  c.className='chip2 e-'+ai; c.textContent='التدقيق'+(who?' ('+who+') ':' ')+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
-  const names={gemini:'جيميناي',serper:'سبارك',exa:'إكسل',tavily:'تافيلي',duckduckgo:'المجاني'};
-  Object.entries(why||{}).forEach(([k,m])=>{
-    const d=document.createElement('div'); d.className='sh2'; d.dir='ltr'; d.style.textAlign='left'; d.style.wordBreak='break-word';
-    d.textContent=(names[k]||k)+': '+m; wrap.appendChild(d);
-  });
-  return wrap;
-}
-$('aiAuto').onclick=async()=>{
-  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
-  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
-  msg('');
-  const keys=[...selected.keys()];
-  const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),en:META[k].en,dir:META[k].dir,query:queryFor(k).replace(/ OEM part number$/,'')}));
-  const carInfo={make:car.Make,model:car.Model,year:car.ModelYear,vin,
-    engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
-  const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
-  st.hidden=false; st.className='res'; st.style.color='';
-  st.textContent='المرحلة 1 من 2: جيميناي يبحث في جوجل، وما لم يجده تبحث عنه المحركات... قد يستغرق دقيقة.';
-  try{
-    const s1=await postJson('/api/auto/search',{car:carInfo,parts});
-    st.textContent='المرحلة 2 من 2: الفلتر المحلي ثم تدقيق جيميناي (وديب سيك إن فشل) ثم المقارنة...';
-    const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
-    st.innerHTML='';
-    const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};
-    st.appendChild(engineChips(s1.engines,s2,s1.scopes,s1.reasons));
-    s2.results.forEach(r=>{
-      const k=keys[r.id-1]; if(!k)return;
-      if(r.number)nums[k]=r.number;
-      const lv=r.level||(r.number?(r.hosts>=2?'green':'yellow'):'red');
-      const row=document.createElement('div'); row.className='nr '+lv;
-      const l=document.createElement('span'); l.textContent=selected.get(k); l.style.fontSize='12.5px';
-      const n=document.createElement('span'); n.className='nn'; n.textContent=r.number||'فارغ — راجع يدويًا';
-      row.append(l,n); st.appendChild(row);
-      if(r.number){
-        const lk=document.createElement('div'); lk.className='lk';
-        const c=document.createElement('span'); c.className='sh2'; c.style.margin='0'; c.textContent=r.hosts+(r.hosts===1?' موقع':' مواقع')+(r.engines>1?' · '+r.engines+' محركات':'')+':'; lk.appendChild(c);
-        (r.links||[]).filter(x=>/^https?:\/\//.test(x.u)).forEach(x=>{const a=document.createElement('a'); a.href=x.u; a.target='_blank'; a.rel='noopener'; a.textContent=x.h; lk.appendChild(a)});
-        st.appendChild(lk);
-      }
-      if(r.note)info(r.note);
-    });
-    saveState();
-    $('findBox').hidden=false; buildCards(); finalRows=null; $('match').onclick();
-  }catch(e){st.className='res'; st.style.color=''; st.textContent='تعذر إتمام البحث الآن، حاول مرة أخرى بعد قليل.'; b.disabled=false; return}
-  b.disabled=false;
-};
+
+/* ★★★ Restore with car.VIN as preferred source ★★★ */
 (function restore(){
   try{
     const st=JSON.parse(localStorage.getItem('state')||'null');
     if(st){
-      if(st.vin){vin=st.vin; $('vin').value=vin}
-      if(st.car){car=st.car; showCar(car); msg('')}
+      if(st.car && st.car.VIN){ vin=st.car.VIN; $('vin').value=vin; }
+      else if(st.vin){ vin=st.vin; $('vin').value=vin; }
+      if(st.car){
+        car=st.car;
+        if(!car.VIN && vin) car.VIN=vin;
+        showCar(car); msg('');
+      }
       (st.sel||[]).forEach(([k,l])=>{const cb=document.getElementById(k); if(cb){cb.checked=true; selected.set(k,l)}});
       Object.assign(nums,st.nums||{});
       renderTray();
