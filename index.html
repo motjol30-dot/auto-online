@@ -99,12 +99,22 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
 .bar .btn:disabled{background:#b8c0cc}
+
+.scan{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.scan .btn{flex:1;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.scan .btn:disabled{opacity:.6}
+.scan input{display:none}
+.car .sub{margin:10px 0 6px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:800;color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="top"><h1>أوتو أونلاين <small>Auto Online</small></h1><button id="menuBtn" class="menu" aria-label="الإعدادات" aria-expanded="false">☰</button></div>
+    <div class="scan">
+      <button type="button" class="btn" id="scanBtn">📷 صورة بطاقة السيارة</button>
+      <input type="file" id="scanFile" accept="image/*">
+    </div>
     <div class="vin">
       <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
       <button class="btn" id="decode">فك الشفرة</button>
@@ -377,6 +387,43 @@ $('find').oninput=e=>{
 
 function msg(text,warn){const m=$('msg');m.hidden=!text;m.textContent=text||'';m.className='msg'+(warn?' warn':'')}
 
+let cardInfo=null;
+function cardRows(){
+  if(!cardInfo)return [];
+  const c=cardInfo;
+  return [["الشركة",c.make],["الموديل",c.model],["سنة الصنع",c.year],["اللون",c.color],["رقم اللوحة",c.plate],["رقم المحرك",c.engine_no],["سعة المحرك",c.engine_cc],["الأسطوانات",c.cylinders],["الوقود",c.fuel],["الهيكل",c.body],["المقاعد",c.seats],["بلد الصنع",c.country],["انتهاء التسجيل",c.reg_expiry]].filter(r=>r[1]);
+}
+function shrinkImage(file,maxSide=1600){
+  return new Promise((ok,no)=>{
+    const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,maxSide/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
+      ok(c.toDataURL('image/jpeg',0.85));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('تعذر فتح الصورة'))};
+    img.src=u;
+  });
+}
+$('scanBtn').onclick=()=>$('scanFile').click();
+$('scanFile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f)return;
+  const btn=$('scanBtn'); btn.disabled=true; btn.textContent='⏳ جاري قراءة الصورة...'; msg('');
+  try{
+    const dataUrl=await shrinkImage(f);
+    const j=await api('/api/vin/scan',{image:dataUrl,mime:'image/jpeg'});
+    cardInfo=Object.values(j.card||{}).some(Boolean)?j.card:null;
+    if(!j.vin){ car=null; $('carBox').hidden=true; msg('لم أجد رقم الهيكل في الصورة. جرّب صورة أوضح أو اكتبه يدويًا.',true); }
+    else{
+      $('vin').value=j.vin;
+      if(!j.vinValid){ car=null; $('carBox').hidden=true; msg('قرأت الرقم: '+j.vin+' لكنه ليس 17 خانة صحيحة. صحّحه يدويًا ثم اضغط فك الشفرة.',true); }
+      else await decode();
+    }
+  }catch(err){msg(err.message||'فشلت قراءة الصورة')}
+  btn.disabled=false; btn.textContent='📷 صورة بطاقة السيارة';
+};
+
 async function decode(){
   vin=$('vin').value.trim().toUpperCase(); msg('');
   if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){msg('رقم الهيكل يجب أن يكون 17 خانة (بدون الحروف I و O و Q).');return}
@@ -396,6 +443,11 @@ function showCar(j){
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
+  const cr=cardRows();
+  if(cr.length){
+    const h3=document.createElement('div');h3.className='sub';h3.textContent='من بطاقة السيارة';h3.style.gridColumn='1/-1';dl.append(h3);
+    cr.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
+  }
   $('carBox').hidden=false;
 }
 const CX='8385bc3f429294b9a';
@@ -1010,6 +1062,7 @@ $('aiAuto').onclick=async()=>{
   btn.disabled=false; btn.textContent='🤖 بحث AI';
 };
 $('decode').onclick=decode;
+$('vin').addEventListener('input',()=>{if(cardInfo&&$('vin').value.trim().toUpperCase()!==String((car&&car.VIN)||''))cardInfo=null});
 $('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
 
 function listText(){

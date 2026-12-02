@@ -39,9 +39,9 @@ const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber"
 
 const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': type }); res.end(body); };
 const sendJson = (res, code, obj) => send(res, code, 'application/json; charset=utf-8', JSON.stringify(obj));
-const readBody = req => new Promise((ok, no) => {
+const readBody = (req, max = 250000) => new Promise((ok, no) => {
   let b = '';
-  req.on('data', c => { b += c; if (b.length > 250000) { req.destroy(); no(new Error('too big')); } });
+  req.on('data', c => { b += c; if (b.length > max) { req.destroy(); no(new Error('too big')); } });
   req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { no(e); } });
 });
 
@@ -376,6 +376,49 @@ async function matchStage({ car, parts, evidence }) {
   return { results, source: ai ? 'ai' : 'local', who: ai ? who : '', warn };
 }
 
+// ---------- Read the car registration card photo (Gemini vision, DeepSeek/OpenRouter vision as fallback) ----------
+const CARD_PROMPT = `You are reading a photo of a vehicle registration card (car license / بطاقة السيارة), usually Arabic and/or English. It may be tilted, blurry or a phone photo.
+Extract the data and answer with ONE JSON object only, no other text, with these keys (use "" if a value is not visible):
+{"vin":"17-character chassis/VIN number (رقم الهيكل / رقم الشاسيه)","make":"","model":"","year":"","color":"","plate":"plate number","engine_no":"","engine_cc":"","cylinders":"","fuel":"","body":"body type","seats":"","country":"","reg_expiry":""}
+Rules: the VIN is exactly 17 characters of A-Z and 0-9 and never contains I, O or Q (read O as 0, I as 1, Q as 0). If you can read fewer or more than 17 characters, return exactly what you can read. Write Latin letters/numbers in English and keep the other values short. Do not invent anything.`;
+function parseJsonLoose(t) {
+  t = String(t || '').replace(/```json|```/g, '').trim();
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < 0) throw new Error('no json');
+  return JSON.parse(t.slice(a, b + 1));
+}
+async function cardGemini(mime, data) {
+  const body = { contents: [{ parts: [{ inline_data: { mime_type: mime, data } }, { text: CARD_PROMPT }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI }, body: JSON.stringify(body), signal: T(60000)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Gemini [' + r.status + ']: ' + String((j.error && j.error.message) || '').slice(0, 160));
+  const c = (j.candidates || [])[0] || {};
+  return parseJsonLoose(((c.content || {}).parts || []).map(p => p.text || '').join(''));
+}
+async function cardOpenRouter(mime, data) {
+  const model = process.env.OPENROUTER_VISION_MODEL || 'google/gemini-2.0-flash-001';   // a vision model is needed; set OPENROUTER_VISION_MODEL to change it
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + OR_KEY },
+    body: JSON.stringify({ model, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: CARD_PROMPT }, { type: 'image_url', image_url: { url: `data:${mime};base64,${data}` } }] }] }), signal: T(60000)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('OpenRouter [' + r.status + ']: ' + String((j.error && j.error.message) || '').slice(0, 160));
+  return parseJsonLoose(((j.choices || [])[0] || {}).message.content);
+}
+async function readCard(mime, data) {
+  let out = null; const errs = [];
+  if (GEMINI) { try { out = await cardGemini(mime, data); } catch (e) { errs.push(e.message); } }
+  if (!out && OR_KEY) { try { out = await cardOpenRouter(mime, data); } catch (e) { errs.push(e.message); } }
+  if (!out) throw new Error(errs.length ? 'تعذرت قراءة الصورة: ' + errs.join(' | ') : 'لا يوجد مفتاح ذكاء اصطناعي (GEMINI_API_KEY) في السيرفر');
+  const clean = v => String(v == null ? '' : v).trim().slice(0, 60);
+  const card = {};
+  ['make', 'model', 'year', 'color', 'plate', 'engine_no', 'engine_cc', 'cylinders', 'fuel', 'body', 'seats', 'country', 'reg_expiry'].forEach(k => { card[k] = clean(out[k]); });
+  const vin = String(out.vin || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[OQ]/g, '0').replace(/I/g, '1');
+  return { vin, vinValid: /^[A-HJ-NPR-Z0-9]{17}$/.test(vin), card };
+}
+
 // ================= http =================
 function checkBody(b, needEvidence) {
   return b && b.car && b.car.vin && Array.isArray(b.parts) && b.parts.length && b.parts.length <= 30 &&
@@ -383,6 +426,17 @@ function checkBody(b, needEvidence) {
 }
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+
+  if (url.pathname === '/api/vin/scan' && req.method === 'POST') {
+    if (PIN && req.headers['x-pin'] !== PIN) return sendJson(res, 401, { error: 'رمز الدخول مطلوب' });
+    try {
+      const body = await readBody(req, 6000000);
+      const mime = /^image\/(jpeg|png|webp)$/.test(body.mime || '') ? body.mime : 'image/jpeg';
+      const data = String(body.image || '').replace(/^data:[^,]*,/, '');
+      if (data.length < 500) return sendJson(res, 400, { error: 'الصورة غير صالحة' });
+      return sendJson(res, 200, await readCard(mime, data));
+    } catch (e) { return sendJson(res, 502, { error: e.message || 'فشلت قراءة الصورة' }); }
+  }
 
   if (url.pathname.startsWith('/api/vin/')) {
     const vin = url.pathname.split('/').pop().toUpperCase();
