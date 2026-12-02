@@ -213,7 +213,7 @@ select.find{background:#fff}
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
 
     <h3>2) الأمر الأول: البحث</h3>
-    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة، {SITES} المواقع المحددة في القائمة تحت.</p>
+    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة (مع الاتجاه واسمها في الكتالوج)، {SITES} المواقع المحددة، {RULES} قواعد الماركة (مرسيدس / BMW).</p>
     <textarea id="cfgCmd" rows="12"></textarea>
     <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
 
@@ -233,133 +233,266 @@ select.find{background:#fff}
 <script>
 // [Libyan name shown on screen, official catalog name (English) sent in the request]
 const GROUPS=[
-["الواجهة الأمامية والهيكل",[
-["غطاء محرك أمامي (كبوت)", "Hood Panel / Bonnet (Main Panel Only - Not Hinges or Latch)"],
-["مفصلات الكبوت يسار (شارنيرة كبوت يسار)", "Front Left Hood Hinge Assembly (Driver Side LHD)"],
-["مفصلات الكبوت يمين (شارنيرة كبوت يمين)", "Front Right Hood Hinge Assembly (Passenger Side LHD)"],
-["خيط / كابل فتح الكبوت", "Front Hood Release Cable Assembly"],
-["قفل غطاء المحرك الأمامي (قفل الكبوت)", "Front Hood Latch Lock Assembly (Main Center Latch)"],
-["رفرف أمامي يسار (جهة السائق)", "Front Left Fender / Wing / Side Panel (Driver Side LHD - Main Panel Only)"],
-["رفرف أمامي يمين (جهة الراكب)", "Front Right Fender / Wing / Side Panel (Passenger Side LHD - Main Panel Only)"],
-["صدام أمامي كامل (براونتي أمامي)", "Front Bumper Cover / Fascia / Trim (Main Upper Body Only - Not Lower Lip or Grille)"],
-["الشفة السفلية للصدام الأمامي (سبويلر أمامي)", "Front Bumper Lower Lip / Spoiler / Valance (Lower Section Only)"],
-["مسكارينا أمامية (شبك أمامي علوي)", "Front Upper Radiator Grille / Kidney Grille (Main Center Grille Only)"],
-["فلاتوري أمامي (شبك صدام سفلي)", "Front Bumper Lower Grille / Center Mesh Insert"],
-["صدام الألمنيوم الداخلي (جسر صدام أمامي)", "Front Bumper Reinforcement Bar / Impact Beam / Absorber Carrier (Aluminum/Steel Core)"],
-["ممتص صدمات البراونتي (الفلين خلف الصدام)", "Front Bumper Energy Absorber Foam / Styrofoam Impact Pad"],
-["قاعدة اللوحة الأمامية (حامل البلاكة)", "Front License Plate Bracket / Holder"],
-["الصدر الأمامي (حامل الواجهة والردياتيرات)", "Front Radiator Support / Core Support / Front End Carrier"],
-["قاعدة حاملة الردياتيرات (جسر سفلي للردياتير)", "Lower Radiator Support Bracket / Crossmember Carrier"],
-["أرجل / عوارض الشاسيه الأمامية (لونجيرون يسار)", "Front Left Frame Rail / Side Member Longitudinal Extension (Driver Side LHD)"],
-["أرجل / عوارض الشاسيه الأمامية (لونجيرون يمين)", "Front Right Frame Rail / Side Member Longitudinal Extension (Passenger Side LHD)"]
-]],
-["الإنارة والحساسات وقواعد التثبيت الأمامية",[
-["نور أمامي يسار (فنار يسار)", "Front Left Headlight / Headlamp Assembly (Driver Side LHD)"],
-["نور أمامي يمين (فنار يمين)", "Front Right Headlight / Headlamp Assembly (Passenger Side LHD)"],
-["قاعدة تثبيت الفنار يسار", "Front Left Headlight Mounting Bracket / Support (Driver Side LHD)"],
-["قاعدة تثبيت الفنار يمين", "Front Right Headlight Mounting Bracket / Support (Passenger Side LHD)"],
-["قاعدة تثبيت البراونتي (الصدام) يسار", "Front Left Bumper Retainer Bracket / Guide / Slide (Driver Side LHD)"],
-["قاعدة تثبيت البراونتي (الصدام) يمين", "Front Right Bumper Retainer Bracket / Guide / Slide (Passenger Side LHD)"],
-["بروجيكتور / كشاف ضباب أمامي يسار", "Front Left Fog Light / Fog Lamp Assembly (Driver Side LHD)"],
-["بروجيكتور / كشاف ضباب أمامي يمين", "Front Right Fog Light / Fog Lamp Assembly (Passenger Side LHD)"],
-["فريجو / غطاء كشاف الضباب يسار", "Front Left Fog Light Bezel / Cover Trim (Driver Side LHD)"],
-["فريجو / غطاء كشاف الضباب يمين", "Front Right Fog Light Bezel / Cover Trim (Passenger Side LHD)"],
-["رشاش مياه الفنارات يسار (مضخة غسيل الأنوار)", "Front Left Headlight Washer Nozzle Jet Actuator (Driver Side LHD)"],
-["رشاش مياه الفنارات يمين (مضخة غسيل الأنوار)", "Front Right Headlight Washer Nozzle Jet Actuator (Passenger Side LHD)"],
-["حساسات الصدام الأمامي (حساس الباركينج)", "Front Parking Aid Sensor / PDC Ultrasonic Sensor"],
-["رادار المسافة الأمامي (حساس الديسترونيك)", "Front Adaptive Cruise Control / Distance Radar Sensor"],
-["كاميرا أمامية (كاميرا الشبك / 360)", "Front Surround View / Grille Camera Assembly"]
+["الهيكل الخارجي (كل قطع الجسم والصدامات والأبواب)",[
+	["غطاء محرك أمامي (كبوت)", "Hood Panel / Bonnet (Main Panel Only - Not Hinges or Latch)"],
+	["مفصلات الكبوت يسار (جهة السائق) (شارنيرة كبوت)", "Front Left Hood Hinge Assembly (Driver Side LHD)"],
+	["مفصلات الكبوت يمين (جهة الراكب) (شارنيرة كبوت)", "Front Right Hood Hinge Assembly (Passenger Side LHD)"],
+	["خيط / كابل فتح الكبوت", "Front Hood Release Cable Assembly"],
+	["قفل غطاء المحرك الأمامي (قفل الكبوت)", "Front Hood Latch Lock Assembly (Main Center Latch)"],
+	["مستوري الكبوت يسار (جهة السائق) (ماص / ذراع رفع الكبوت)", "Front Left Hood Lift Support Gas Strut (Driver Side LHD)"],
+	["مستوري الكبوت يمين (جهة الراكب) (ماص / ذراع رفع الكبوت)", "Front Right Hood Lift Support Gas Strut (Passenger Side LHD)"],
+	["عازل حرارة وصوت الكبوت (فرش الكبوت)", "Hood Insulation Pad / Heat Sound Deadener Liner"],
+	["جلدة / مطاط الكبوت الأمامية (مطاط الردياتير العلوي)", "Front Radiator Upper Seal / Hood Rubber Weatherstrip"],
+	["شبك حوض المساحات (غطاء بلاستيك تحت الزجاج الأمامي)", "Windshield Cowl Panel / Water Deflector Cover (Plastic Trim Under Windshield)"],
+	["رفرف أمامي يسار (جهة السائق)", "Front Left Fender / Wing / Side Panel (Driver Side LHD - Main Panel Only)"],
+	["رفرف أمامي يمين (جهة الراكب)", "Front Right Fender / Wing / Side Panel (Passenger Side LHD - Main Panel Only)"],
+	["فيبر الرفرف الأمامي يسار (جهة السائق) (هلال قوس العجلة البلاستيك)", "Front Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)"],
+	["فيبر الرفرف الأمامي يمين (جهة الراكب) (هلال قوس العجلة البلاستيك)", "Front Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)"],
+	["كرنيش الرفرف العلوي يسار (جهة السائق) (شريط تجميل أعلى الرفرف)", "Front Left Fender Upper Molding Trim Strip (Driver Side LHD)"],
+	["كرنيش الرفرف العلوي يمين (جهة الراكب) (شريط تجميل أعلى الرفرف)", "Front Right Fender Upper Molding Trim Strip (Passenger Side LHD)"],
+	["فتحة هواء الرفرف الجانبية يسار (جهة السائق) (خياشيم الرفرف)", "Front Left Fender Side Vent / Gill Trim (Driver Side LHD)"],
+	["فتحة هواء الرفرف الجانبية يمين (جهة الراكب) (خياشيم الرفرف)", "Front Right Fender Side Vent / Gill Trim (Passenger Side LHD)"],
+	["رفرف خلفي يسار (جهة السائق) (كوارتر بانل)", "Rear Left Quarter Panel / Rear Fender (Driver Side LHD)"],
+	["رفرف خلفي يمين (جهة الراكب) (كوارتر بانل)", "Rear Right Quarter Panel / Rear Fender (Passenger Side LHD)"],
+	["فيبر الرفرف الخلفي يسار (جهة السائق) (هلال قوس العجلة البلاستيك)", "Rear Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)"],
+	["فيبر الرفرف الخلفي يمين (جهة الراكب) (هلال قوس العجلة البلاستيك)", "Rear Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)"],
+	["صدام أمامي علوي كامل (براونتي أمامي - الجزء العلوي)", "Upper Front Bumper Cover / Fascia (Main Upper Body Only - Not Lower Lip or Grille)"],
+	["الشفة السفلية للصدام الأمامي (سبويلر أمامي)", "Front Bumper Lower Lip / Spoiler / Valance (Lower Section Only)"],
+	["مسكارينا أمامية (شبك أمامي علوي)", "Front Upper Radiator Grille / Kidney Grille (Main Center Grille Only)"],
+	["إطار المسكارينا الكروم", "Front Grille Chrome Frame Trim Molding"],
+	["فلاتوري أمامي (شبك الصدام السفلي - الوسط)", "Front Bumper Lower Center Grille / Mesh Insert"],
+	["شبك الصدام السفلي الجانبي يسار (جهة السائق) (فتحة هواء الزاوية)", "Front Left Bumper Lower Side Grille / Air Intake Corner Grille (Driver Side LHD)"],
+	["شبك الصدام السفلي الجانبي يمين (جهة الراكب) (فتحة هواء الزاوية)", "Front Right Bumper Lower Side Grille / Air Intake Corner Grille (Passenger Side LHD)"],
+	["مجرى هواء الفرامل في الصدام يسار (جهة السائق)", "Front Left Bumper Brake Air Duct / Cooling Duct (Driver Side LHD)"],
+	["مجرى هواء الفرامل في الصدام يمين (جهة الراكب)", "Front Right Bumper Brake Air Duct / Cooling Duct (Passenger Side LHD)"],
+	["غطاء خطاف السحب الأمامي (غطاء الجر)", "Front Bumper Tow Hook Eye Cover Cap"],
+	["قاعدة تثبيت الصدام الأمامي الجانبية يسار (جهة السائق)", "Front Left Bumper Retainer Bracket / Guide / Slide (Driver Side LHD)"],
+	["قاعدة تثبيت الصدام الأمامي الجانبية يمين (جهة الراكب)", "Front Right Bumper Retainer Bracket / Guide / Slide (Passenger Side LHD)"],
+	["حامل الصدام الأمامي العلوي (وسط)", "Front Bumper Upper Center Support Bracket"],
+	["جسر الصدام الأمامي الداخلي (ألمنيوم / حديد)", "Front Bumper Reinforcement Bar / Impact Beam / Absorber Carrier (Aluminum/Steel Core)"],
+	["فلين الصدام الأمامي (ممتص الصدمات خلف البراونتي)", "Front Bumper Energy Absorber Foam / Styrofoam Impact Pad"],
+	["قاعدة اللوحة الأمامية (حامل البلاكة)", "Front License Plate Bracket / Holder"],
+	["شعار أمامي (النجمة / اللوغو)", "Front Emblem / Badge / Logo"],
+	["الصدر الأمامي (حامل الواجهة والردياتيرات)", "Front Radiator Support / Core Support / Front End Carrier"],
+	["قاعدة حاملة الردياتيرات (جسر سفلي)", "Lower Radiator Support Bracket / Crossmember Carrier"],
+	["لونجيرون أمامي يسار (جهة السائق) (عارضة الشاسيه)", "Front Left Frame Rail / Side Member Longitudinal Extension (Driver Side LHD)"],
+	["لونجيرون أمامي يمين (جهة الراكب) (عارضة الشاسيه)", "Front Right Frame Rail / Side Member Longitudinal Extension (Passenger Side LHD)"],
+	["صدام خلفي علوي كامل (براونتي خلفي - الجزء العلوي)", "Upper Rear Bumper Cover / Fascia (Main Upper Body Only - Not Lower Diffuser)"],
+	["الشفة السفلية للصدام الخلفي (دفيوزر)", "Rear Bumper Lower Diffuser / Valance / Lower Cover"],
+	["جسر الصدام الخلفي الداخلي", "Rear Bumper Reinforcement Bar / Impact Beam"],
+	["فلين الصدام الخلفي (ممتص الصدمات)", "Rear Bumper Energy Absorber Foam / Styrofoam Impact Pad"],
+	["قاعدة تثبيت الصدام الخلفي الجانبية يسار (جهة السائق)", "Rear Left Bumper Side Bracket / Guide / Slide (Driver Side LHD)"],
+	["قاعدة تثبيت الصدام الخلفي الجانبية يمين (جهة الراكب)", "Rear Right Bumper Side Bracket / Guide / Slide (Passenger Side LHD)"],
+	["عاكس الصدام الخلفي يسار (جهة السائق) (ريفلكتور)", "Rear Left Bumper Reflector Lens (Driver Side LHD)"],
+	["عاكس الصدام الخلفي يمين (جهة الراكب) (ريفلكتور)", "Rear Right Bumper Reflector Lens (Passenger Side LHD)"],
+	["غطاء خطاف السحب الخلفي (غطاء الجر)", "Rear Bumper Tow Hook Eye Cover Cap"],
+	["قاعدة اللوحة الخلفية (حامل البلاكة)", "Rear License Plate Bracket / Holder"],
+	["شعار خلفي (اللوغو / كتابة الموديل)", "Rear Emblem / Badge / Logo"],
+	["باب أمامي يسار (جهة السائق)", "Front Left Door Shell / Panel (Driver Side LHD - Bare Door)"],
+	["باب أمامي يمين (جهة الراكب)", "Front Right Door Shell / Panel (Passenger Side LHD - Bare Door)"],
+	["باب خلفي يسار (جهة السائق)", "Rear Left Door Shell / Panel (Driver Side LHD - Bare Door)"],
+	["باب خلفي يمين (جهة الراكب)", "Rear Right Door Shell / Panel (Passenger Side LHD - Bare Door)"],
+	["مقبض باب خارجي أمامي يسار (جهة السائق)", "Front Left Exterior Door Handle Assembly (Driver Side LHD)"],
+	["مقبض باب خارجي أمامي يمين (جهة الراكب)", "Front Right Exterior Door Handle Assembly (Passenger Side LHD)"],
+	["مقبض باب خارجي خلفي يسار (جهة السائق)", "Rear Left Exterior Door Handle Assembly (Driver Side LHD)"],
+	["مقبض باب خارجي خلفي يمين (جهة الراكب)", "Rear Right Exterior Door Handle Assembly (Passenger Side LHD)"],
+	["غطاء مقبض الباب الخارجي أمامي يسار (جهة السائق)", "Front Left Exterior Door Handle Cover Cap (Driver Side LHD)"],
+	["غطاء مقبض الباب الخارجي أمامي يمين (جهة الراكب)", "Front Right Exterior Door Handle Cover Cap (Passenger Side LHD)"],
+	["قفل الباب الأمامي يسار (جهة السائق) (كالون)", "Front Left Door Lock Latch Actuator (Driver Side LHD)"],
+	["قفل الباب الأمامي يمين (جهة الراكب) (كالون)", "Front Right Door Lock Latch Actuator (Passenger Side LHD)"],
+	["مفصلات الباب الأمامي يسار (جهة السائق) (شارنيرة الباب)", "Front Left Door Hinge Upper Lower Set (Driver Side LHD)"],
+	["مفصلات الباب الأمامي يمين (جهة الراكب) (شارنيرة الباب)", "Front Right Door Hinge Upper Lower Set (Passenger Side LHD)"],
+	["ماسك الباب الأمامي يسار (جهة السائق) (مثبت فتح الباب)", "Front Left Door Check Strap / Door Stop (Driver Side LHD)"],
+	["ماسك الباب الأمامي يمين (جهة الراكب) (مثبت فتح الباب)", "Front Right Door Check Strap / Door Stop (Passenger Side LHD)"],
+	["جلدة مطاط الباب الأمامي يسار (جهة السائق)", "Front Left Door Seal Rubber Weatherstrip (Driver Side LHD)"],
+	["جلدة مطاط الباب الأمامي يمين (جهة الراكب)", "Front Right Door Seal Rubber Weatherstrip (Passenger Side LHD)"],
+	["جلدة مطاط الباب الخلفي يسار (جهة السائق)", "Rear Left Door Seal Rubber Weatherstrip (Driver Side LHD)"],
+	["جلدة مطاط الباب الخلفي يمين (جهة الراكب)", "Rear Right Door Seal Rubber Weatherstrip (Passenger Side LHD)"],
+	["كرنيش الباب الأمامي يسار (جهة السائق) (شريط الكروم تحت الزجاج)", "Front Left Door Window Belt Molding Trim (Driver Side LHD)"],
+	["كرنيش الباب الأمامي يمين (جهة الراكب) (شريط الكروم تحت الزجاج)", "Front Right Door Window Belt Molding Trim (Passenger Side LHD)"],
+	["كرنيش الباب الخلفي يسار (جهة السائق) (شريط الكروم تحت الزجاج)", "Rear Left Door Window Belt Molding Trim (Driver Side LHD)"],
+	["كرنيش الباب الخلفي يمين (جهة الراكب) (شريط الكروم تحت الزجاج)", "Rear Right Door Window Belt Molding Trim (Passenger Side LHD)"],
+	["شريط حماية الباب الأمامي يسار (جهة السائق) (مطاط جانبي)", "Front Left Door Lower Side Protective Molding (Driver Side LHD)"],
+	["شريط حماية الباب الأمامي يمين (جهة الراكب) (مطاط جانبي)", "Front Right Door Lower Side Protective Molding (Passenger Side LHD)"],
+	["مرآة جانبية يسار (جهة السائق)", "Left Side Door Mirror / Wing Mirror Assembly (Driver Side LHD)"],
+	["مرآة جانبية يمين (جهة الراكب)", "Right Side Door Mirror / Wing Mirror Assembly (Passenger Side LHD)"],
+	["زجاج المرآة الجانبية يسار (جهة السائق)", "Left Side Door Mirror Glass (Driver Side LHD)"],
+	["زجاج المرآة الجانبية يمين (جهة الراكب)", "Right Side Door Mirror Glass (Passenger Side LHD)"],
+	["غطاء المرآة الجانبية يسار (جهة السائق) (قشرة المرآة)", "Left Side Door Mirror Cap Cover (Driver Side LHD)"],
+	["غطاء المرآة الجانبية يمين (جهة الراكب) (قشرة المرآة)", "Right Side Door Mirror Cap Cover (Passenger Side LHD)"],
+	["مثلث قاعدة المرآة يسار (جهة السائق)", "Left Side Door Mirror Base Triangle Trim Cover (Driver Side LHD)"],
+	["مثلث قاعدة المرآة يمين (جهة الراكب)", "Right Side Door Mirror Base Triangle Trim Cover (Passenger Side LHD)"],
+	["عتبة الأبواب الجانبية يسار (جهة السائق) (مارشابيي)", "Left Side Rocker Panel Molding / Side Skirt Cover (Driver Side LHD)"],
+	["عتبة الأبواب الجانبية يمين (جهة الراكب) (مارشابيي)", "Right Side Rocker Panel Molding / Side Skirt Cover (Passenger Side LHD)"],
+	["واقي طين أمامي يسار (جهة السائق) (مادجارد)", "Front Left Mud Flap / Splash Guard (Driver Side LHD)"],
+	["واقي طين أمامي يمين (جهة الراكب) (مادجارد)", "Front Right Mud Flap / Splash Guard (Passenger Side LHD)"],
+	["واقي طين خلفي يسار (جهة السائق) (مادجارد)", "Rear Left Mud Flap / Splash Guard (Driver Side LHD)"],
+	["واقي طين خلفي يمين (جهة الراكب) (مادجارد)", "Rear Right Mud Flap / Splash Guard (Passenger Side LHD)"],
+	["باب خزان الوقود (غطاء البنزين الخارجي)", "Fuel Filler Door Flap Cover"],
+	["كرنيش السقف يسار (جهة السائق) (شريط جانب السقف)", "Left Roof Rail Molding / Roof Drip Trim (Driver Side LHD)"],
+	["كرنيش السقف يمين (جهة الراكب) (شريط جانب السقف)", "Right Roof Rail Molding / Roof Drip Trim (Passenger Side LHD)"],
+	["هوائي السقف (شارك فن)", "Roof Antenna / Shark Fin Antenna"],
+	["كوفني خلفي (باب الشنطة)", "Trunk Lid / Tailgate / Boot Lid (Main Panel Only)"],
+	["قفل باب الشنطة الخلفي (قفل الكوفني)", "Rear Trunk Lid / Tailgate Lock Latch Actuator Assembly"],
+	["مفصلات الكوفني يسار (جهة السائق) (شارنيرة الشنطة)", "Rear Left Trunk Lid Hinge (Driver Side LHD)"],
+	["مفصلات الكوفني يمين (جهة الراكب) (شارنيرة الشنطة)", "Rear Right Trunk Lid Hinge (Passenger Side LHD)"],
+	["مستوري / سيرورة الكوفني يسار (جهة السائق) (مساعد الشنطة)", "Rear Left Trunk Lid / Tailgate Lift Support Gas Strut (Driver Side LHD)"],
+	["مستوري / سيرورة الكوفني يمين (جهة الراكب) (مساعد الشنطة)", "Rear Right Trunk Lid / Tailgate Lift Support Gas Strut (Passenger Side LHD)"],
+	["جلدة مطاط الكوفني (مطاط الشنطة)", "Trunk Lid Seal Rubber Weatherstrip"],
+	["سبويلر الكوفني (جناح الشنطة)", "Rear Trunk Lid Spoiler / Lip Spoiler"],
+	["ذراع مساحة الزجاج الأمامي يسار (جهة السائق)", "Front Left Windshield Wiper Arm (Driver Side LHD)"],
+	["ذراع مساحة الزجاج الأمامي يمين (جهة الراكب)", "Front Right Windshield Wiper Arm (Passenger Side LHD)"],
+	["موتور المساحات الأمامي", "Front Windshield Wiper Motor"],
+	["ناقل حركة المساحات (ميكانيزم المساحات)", "Front Windshield Wiper Linkage Transmission"],
+	["موتور وذراع مساحة الزجاج الخلفي", "Rear Window Wiper Motor and Arm"]
 ]],
 ["منظومة التبريد والهواء والتكييف",[
-["ردياتير المياه (تبريد المحرك)", "Engine Coolant Radiator Assembly (Main Water Radiator)"],
-["ردياتير المكيف (كندنسر)", "A/C Condenser Assembly (Air Conditioning Radiator)"],
-["ردياتير التيربو (إنتركولر)", "Intercooler / Charge Air Cooler (Turbo Radiator)"],
-["ردياتير إضافي (تبريد زيت القير / تبريد إضافي)", "Auxiliary Radiator / Transmission Oil Cooler / Secondary Cooler"],
-["فنتيلاتوري / مروحة التبريد (مروحة الردياتير كاملة)", "Radiator Cooling Fan Assembly with Shroud and Motor"],
-["مجرى الهواء / بوق الهواء للردياتير", "Front Radiator Air Duct / Air Guide Deflector Shroud"],
-["قربة ماء الردياتير (قربة التبريد الاحتياطية)", "Engine Coolant Expansion Tank / Overflow Reservoir"],
-["قربة ماء المساحات (قربة الزجاج الأمامي)", "Windshield Washer Fluid Reservoir Tank"],
-["جعبة فلتر الهواء (صندوق مصفاة الهواء)", "Engine Air Cleaner Filter Box Housing Assembly"],
-["كمبروسر المكيف (مضخة الفريون)", "A/C Compressor Assembly with Clutch"],
-["مواسير / أنابيب المكيف (ليات الفريون)", "A/C Refrigerant Discharge / Suction Hose Pipe Line"],
-["دينامو الشحن (مولد الكهرباء)", "Alternator / Generator Assembly"],
-["مضخة المياه (بومبة الماء)", "Engine Water Pump Assembly"],
-["كلاكس / زامور السيارة", "Front Horn Assembly (High / Low Tone)"]
+	["ردياتير المياه (تبريد المحرك)", "Engine Coolant Radiator Assembly (Main Water Radiator)"],
+	["ردياتير المكيف (كندنسر)", "A/C Condenser Assembly (Air Conditioning Radiator)"],
+	["ردياتير التيربو (إنتركولر)", "Intercooler / Charge Air Cooler (Turbo Radiator)"],
+	["ردياتير إضافي (تبريد زيت القير / تبريد إضافي)", "Auxiliary Radiator / Transmission Oil Cooler / Secondary Cooler"],
+	["برّاد زيت المحرك", "Engine Oil Cooler Assembly"],
+	["فنتيلاتوري / مروحة التبريد (مروحة الردياتير كاملة)", "Radiator Cooling Fan Assembly with Shroud and Motor"],
+	["مجرى الهواء / بوق الهواء للردياتير", "Front Radiator Air Duct / Air Guide Deflector Shroud"],
+	["قربة ماء الردياتير (قربة التبريد الاحتياطية)", "Engine Coolant Expansion Tank / Overflow Reservoir"],
+	["خرطوم الردياتير العلوي", "Upper Radiator Coolant Hose"],
+	["خرطوم الردياتير السفلي", "Lower Radiator Coolant Hose"],
+	["مضخة المياه (بومبة الماء)", "Engine Water Pump Assembly"],
+	["ترموستات المحرك (بيت الترموستات)", "Engine Coolant Thermostat Housing Assembly"],
+	["كمبروسر المكيف (مضخة الفريون)", "A/C Compressor Assembly with Clutch"],
+	["مجفف المكيف (فلتر الفريون)", "A/C Receiver Drier / Accumulator"],
+	["مواسير / أنابيب المكيف (ليات الفريون)", "A/C Refrigerant Discharge / Suction Hose Pipe Line"],
+	["جعبة فلتر الهواء (صندوق مصفاة الهواء)", "Engine Air Cleaner Filter Box Housing Assembly"],
+	["خرطوم / ماسورة مدخل الهواء", "Engine Air Intake Duct Hose Pipe"],
+	["قربة ماء المساحات (قربة الزجاج الأمامي)", "Windshield Washer Fluid Reservoir Tank"]
 ]],
-["الأبواب والمرايا والهيكل الجانبي والخلفي",[
-["مرآة جانبية يسار (جهة السائق)", "Left Side Door Mirror / Wing Mirror Assembly (Driver Side LHD)"],
-["مرآة جانبية يمين (جهة الراكب)", "Right Side Door Mirror / Wing Mirror Assembly (Passenger Side LHD)"],
-["باب أمامي يسار (جهة السائق)", "Front Left Door Shell / Panel (Driver Side LHD - Bare Door)"],
-["باب أمامي يمين (جهة الراكب)", "Front Right Door Shell / Panel (Passenger Side LHD - Bare Door)"],
-["باب خلفي يسار", "Rear Left Door Shell / Panel (Driver Side LHD - Bare Door)"],
-["باب خلفي يمين", "Rear Right Door Shell / Panel (Passenger Side LHD - Bare Door)"],
-["مقبض باب خارجي أمامي يسار", "Front Left Exterior Door Handle Assembly (Driver Side LHD)"],
-["مقبض باب خارجي أمامي يمين", "Front Right Exterior Door Handle Assembly (Passenger Side LHD)"],
-["مقبض باب خارجي خلفي يسار", "Rear Left Exterior Door Handle Assembly (Driver Side LHD)"],
-["مقبض باب خارجي خلفي يمين", "Rear Right Exterior Door Handle Assembly (Passenger Side LHD)"],
-["عتبة الأبواب الجانبية يسار (مارشابيي يسار)", "Left Side Rocker Panel Molding / Side Skirt Cover (Driver Side LHD)"],
-["عتبة الأبواب الجانبية يمين (مارشابيي يمين)", "Right Side Rocker Panel Molding / Side Skirt Cover (Passenger Side LHD)"],
-["كوفني خلفي (باب الشنطة)", "Trunk Lid / Tailgate / Boot Lid (Main Panel Only)"],
-["قفل باب الشنطة الخلفي (قفل الكوفني)", "Rear Trunk Lid / Tailgate Lock Latch Actuator Assembly"],
-["مستوري / سيرورة الكوفني يسار (مساعد الشنطة)", "Rear Left Trunk Lid / Tailgate Lift Support Gas Strut (Driver Side LHD)"],
-["مستوري / سيرورة الكوفني يمين (مساعد الشنطة)", "Rear Right Trunk Lid / Tailgate Lift Support Gas Strut (Passenger Side LHD)"],
-["صدام خلفي علوي كامل (براونتي خلفي)", "Upper Rear Bumper Cover / Fascia / Trim (Main Upper Body Only - Not Lower Diffuser)"],
-["الشفة السفلية للصدام الخلفي (دفيوزر)", "Rear Bumper Lower Diffuser / Valance / Lower Cover"],
-["رفرف خلفي يسار (كوارتر بانل)", "Rear Left Quarter Panel / Rear Fender (Driver Side LHD)"],
-["رفرف خلفي يمين (كوارتر بانل)", "Rear Right Quarter Panel / Rear Fender (Passenger Side LHD)"],
-["هلال الرفرف أمامي يسار (فيبر قوس العجلة)", "Front Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)"],
-["هلال الرفرف أمامي يمين (فيبر قوس العجلة)", "Front Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)"],
-["هلال الرفرف خلفي يسار (فيبر قوس العجلة)", "Rear Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)"],
-["هلال الرفرف خلفي يمين (فيبر قوس العجلة)", "Rear Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)"]
+["الإنارة (الأنوار الأمامية والخلفية)",[
+	["نور أمامي يسار (جهة السائق) (فنار)", "Front Left Headlight / Headlamp Assembly (Driver Side LHD)"],
+	["نور أمامي يمين (جهة الراكب) (فنار)", "Front Right Headlight / Headlamp Assembly (Passenger Side LHD)"],
+	["قاعدة تثبيت الفنار يسار (جهة السائق)", "Front Left Headlight Mounting Bracket / Support (Driver Side LHD)"],
+	["قاعدة تثبيت الفنار يمين (جهة الراكب)", "Front Right Headlight Mounting Bracket / Support (Passenger Side LHD)"],
+	["كمبيوتر / بلاست الفنار يسار (جهة السائق) (وحدة تحكم الإضاءة)", "Front Left Headlight Control Module / Ballast (Driver Side LHD)"],
+	["كمبيوتر / بلاست الفنار يمين (جهة الراكب) (وحدة تحكم الإضاءة)", "Front Right Headlight Control Module / Ballast (Passenger Side LHD)"],
+	["موتور ضبط ارتفاع الفنار يسار (جهة السائق)", "Front Left Headlight Leveling Adjusting Motor (Driver Side LHD)"],
+	["موتور ضبط ارتفاع الفنار يمين (جهة الراكب)", "Front Right Headlight Leveling Adjusting Motor (Passenger Side LHD)"],
+	["رشاش مياه الفنارات يسار (جهة السائق) (مضخة غسيل الأنوار)", "Front Left Headlight Washer Nozzle Jet Actuator (Driver Side LHD)"],
+	["رشاش مياه الفنارات يمين (جهة الراكب) (مضخة غسيل الأنوار)", "Front Right Headlight Washer Nozzle Jet Actuator (Passenger Side LHD)"],
+	["بروجيكتور / كشاف ضباب أمامي يسار (جهة السائق)", "Front Left Fog Light / Fog Lamp Assembly (Driver Side LHD)"],
+	["بروجيكتور / كشاف ضباب أمامي يمين (جهة الراكب)", "Front Right Fog Light / Fog Lamp Assembly (Passenger Side LHD)"],
+	["فريجو / غطاء كشاف الضباب يسار (جهة السائق)", "Front Left Fog Light Bezel / Cover Trim (Driver Side LHD)"],
+	["فريجو / غطاء كشاف الضباب يمين (جهة الراكب)", "Front Right Fog Light Bezel / Cover Trim (Passenger Side LHD)"],
+	["ضو إشارة المرآة يسار (جهة السائق) (سيجنال المرآة)", "Left Side Mirror Turn Signal Lamp (Driver Side LHD)"],
+	["ضو إشارة المرآة يمين (جهة الراكب) (سيجنال المرآة)", "Right Side Mirror Turn Signal Lamp (Passenger Side LHD)"],
+	["ضو جانبي في الرفرف يسار (جهة السائق) (سيجنال الرفرف)", "Front Left Fender Side Marker Lamp (Driver Side LHD)"],
+	["ضو جانبي في الرفرف يمين (جهة الراكب) (سيجنال الرفرف)", "Front Right Fender Side Marker Lamp (Passenger Side LHD)"],
+	["استوب خلفي ثابت (الركن الخارجي) يسار (جهة السائق)", "Rear Left Outer Tail Light / Quarter Panel Lamp Assembly (Driver Side LHD - Fixed Body)"],
+	["استوب خلفي ثابت (الركن الخارجي) يمين (جهة الراكب)", "Rear Right Outer Tail Light / Quarter Panel Lamp Assembly (Passenger Side LHD - Fixed Body)"],
+	["استوب خلفي متحرك (الداخلي في الكوفني) يسار (جهة السائق)", "Rear Left Inner Tail Light / Trunk Lid Lamp Assembly (Driver Side LHD)"],
+	["استوب خلفي متحرك (الداخلي في الكوفني) يمين (جهة الراكب)", "Rear Right Inner Tail Light / Trunk Lid Lamp Assembly (Passenger Side LHD)"],
+	["استوب علوي ثالث (ضو الفرامل العلوي)", "Third Brake Light / High Mount Stop Lamp"],
+	["ضو ضباب / رجوع الصدام الخلفي يسار (جهة السائق)", "Rear Left Bumper Fog Reverse Light Lamp (Driver Side LHD)"],
+	["ضو ضباب / رجوع الصدام الخلفي يمين (جهة الراكب)", "Rear Right Bumper Fog Reverse Light Lamp (Passenger Side LHD)"],
+	["ضو اللوحة الخلفية (ضو البلاكة)", "Rear License Plate Light Lamp"]
 ]],
-["الإنارة الخلفية (الاستوبات) والزجاج",[
-["استوب خلفي ثابت (الركن الخارجي) يسار", "Rear Left Outer Tail Light / Quarter Panel Lamp Assembly (Driver Side LHD - Fixed Body)"],
-["استوب خلفي ثابت (الركن الخارجي) يمين", "Rear Right Outer Tail Light / Quarter Panel Lamp Assembly (Passenger Side LHD - Fixed Body)"],
-["استوب خلفي متحرك (الداخلي في الكوفني) يسار", "Rear Left Inner Tail Light / Trunk Lid Lamp Assembly (Driver Side LHD)"],
-["استوب خلفي متحرك (الداخلي في الكوفني) يمين", "Rear Right Inner Tail Light / Trunk Lid Lamp Assembly (Passenger Side LHD)"],
-["الزجاج الأمامي (البرابريز)", "Front Windshield Glass / Windscreen Assembly"],
-["زجاج الشنطة الخلفي (زجاج الكوفني)", "Rear Window Glass / Backglass / Heated Tailgate Glass"],
-["زجاج باب أمامي يسار", "Front Left Door Window Glass (Driver Side LHD)"],
-["زجاج باب أمامي يمين", "Front Right Door Window Glass (Passenger Side LHD)"],
-["زجاج باب خلفي يسار", "Rear Left Door Window Glass (Driver Side LHD)"],
-["زجاج باب خلفي يمين", "Rear Right Door Window Glass (Passenger Side LHD)"]
-]],
-["الواقيات السفلية وبطانات الرفارف (واقي القومة)",[
-["واقي القومة أمامي يسار (بطانة رفرف)", "Front Left Wheel Arch Liner / Fender Splash Shield (Driver Side LHD)"],
-["واقي القومة أمامي يمين (بطانة رفرف)", "Front Right Wheel Arch Liner / Fender Splash Shield (Passenger Side LHD)"],
-["واقي القومة خلفي يسار (بطانة رفرف)", "Rear Left Wheel Arch Liner / Fender Splash Shield (Driver Side LHD)"],
-["واقي القومة خلفي يمين (بطانة رفرف)", "Rear Right Wheel Arch Liner / Fender Splash Shield (Passenger Side LHD)"],
-["واقي المحرك السفلي (صفيحة حماية أسفل المحرك)", "Lower Engine Splash Shield / Underbody Undercover Skid Plate"],
-["واقي المحرك العلوي (غطاء تجميل المحرك)", "Upper Engine Cosmetic Cover / Acoustic Engine Hood Cover"]
-]],
-["منظومة التعليق والعفشة والفرامل (جهة العجلة)",[
-["الشجرة / الفوزي أمامي يسار (حامل الهوب والرمان)", "Front Left Steering Knuckle / Wheel Hub Carrier / Upright (Driver Side LHD)"],
-["الشجرة / الفوزي أمامي يمين (حامل الهوب والرمان)", "Front Right Steering Knuckle / Wheel Hub Carrier / Upright (Passenger Side LHD)"],
-["الفرشيلة / المقص السفلي أمامي يسار", "Front Left Lower Control Arm / Wishbone / Track Control Arm (Driver Side LHD)"],
-["الفرشيلة / المقص السفلي أمامي يمين", "Front Right Lower Control Arm / Wishbone / Track Control Arm (Passenger Side LHD)"],
-["الكروشيرة / الكوبلن (عكس الدوران) أمامي يسار", "Front Left CV Axle Shaft / Drive Shaft Assembly (Driver Side LHD)"],
-["الكروشيرة / الكوبلن (عكس الدوران) أمامي يمين", "Front Right CV Axle Shaft / Drive Shaft Assembly (Passenger Side LHD)"],
-["مستوري / مساعد أمامي يسار (سسبنشن)", "Front Left Shock Absorber / Suspension Strut Assembly (Driver Side LHD)"],
-["مستوري / مساعد أمامي يمين (سسبنشن)", "Front Right Shock Absorber / Suspension Strut Assembly (Passenger Side LHD)"],
-["مسامير الميزان أمامي يسار (تيرانتو)", "Front Left Stabilizer Sway Bar End Link (Driver Side LHD)"],
-["مسامير الميزان أمامي يمين (تيرانتو)", "Front Right Stabilizer Sway Bar End Link (Passenger Side LHD)"],
-["ذراع التوجيه / روتيل الدركسيون يسار", "Front Left Steering Tie Rod End Assembly (Driver Side LHD)"],
-["ذراع التوجيه / روتيل الدركسيون يمين", "Front Right Steering Tie Rod End Assembly (Passenger Side LHD)"],
-["علبة الدركسيون (كريماييرا / دودة التوجيه)", "Steering Gear Rack and Pinion Assembly (LHD)"],
-["ديسك الفرامل الأمامي يسار (طنبور)", "Front Left Brake Disc Rotor (Driver Side LHD)"],
-["ديسك الفرامل الأمامي يمين (طنبور)", "Front Right Brake Disc Rotor (Passenger Side LHD)"],
-["كاليبر الفرامل الأمامي يسار (بينسا)", "Front Left Brake Caliper Assembly (Driver Side LHD)"],
-["كاليبر الفرامل الأمامي يمين (بينسا)", "Front Right Brake Caliper Assembly (Passenger Side LHD)"]
+["الحساسات والأسلاك والبوكسات والكهرباء",[
+	["حساسات الصدام الأمامي (حساس الباركينج)", "Front Parking Aid Sensor / PDC Ultrasonic Sensor"],
+	["حساسات الصدام الخلفي (حساس الباركينج)", "Rear Parking Aid Sensor / PDC Ultrasonic Sensor"],
+	["رادار المسافة الأمامي (حساس الديسترونيك)", "Front Adaptive Cruise Control / Distance Radar Sensor"],
+	["رادار النقطة العمياء الخلفي يسار (جهة السائق)", "Rear Left Blind Spot Radar Sensor (Driver Side LHD)"],
+	["رادار النقطة العمياء الخلفي يمين (جهة الراكب)", "Rear Right Blind Spot Radar Sensor (Passenger Side LHD)"],
+	["كاميرا أمامية (كاميرا الشبك / 360)", "Front Surround View / Grille Camera Assembly"],
+	["كاميرا خلفية (كاميرا الرجوع)", "Rear View Backup Camera Assembly"],
+	["حساس سرعة العجلة الأمامي يسار (جهة السائق) (حساس ABS)", "Front Left ABS Wheel Speed Sensor (Driver Side LHD)"],
+	["حساس سرعة العجلة الأمامي يمين (جهة الراكب) (حساس ABS)", "Front Right ABS Wheel Speed Sensor (Passenger Side LHD)"],
+	["حساس حرارة الجو الخارجية", "Outside Ambient Air Temperature Sensor"],
+	["حساس المطر والضوء (خلف المرآة الداخلية)", "Windshield Rain Light Sensor"],
+	["سلك / ضفيرة الصدام الأمامي", "Front Bumper Wiring Harness"],
+	["سلك / ضفيرة المحرك الرئيسية", "Engine Compartment Main Wiring Harness"],
+	["سلك / ضفيرة الفنار يسار (جهة السائق)", "Front Left Headlight Wiring Harness (Driver Side LHD)"],
+	["سلك / ضفيرة الفنار يمين (جهة الراكب)", "Front Right Headlight Wiring Harness (Passenger Side LHD)"],
+	["سلك / ضفيرة الباب الأمامي يسار (جهة السائق)", "Front Left Door Wiring Harness (Driver Side LHD)"],
+	["سلك / ضفيرة الباب الأمامي يمين (جهة الراكب)", "Front Right Door Wiring Harness (Passenger Side LHD)"],
+	["سلك / ضفيرة الصدام الخلفي", "Rear Bumper Wiring Harness"],
+	["سلك / ضفيرة الكوفني (الشنطة)", "Trunk Lid Tailgate Wiring Harness"],
+	["بوكس الفيوزات والريليهات (علبة المحرك)", "Engine Compartment Fuse Relay Box"],
+	["بوكس الفيوزات الخلفي (الشنطة)", "Rear Trunk Fuse Relay Box / Rear SAM Module"],
+	["بوكس الفيوزات الداخلي (التابلوه)", "Interior Dashboard Fuse Box / Front SAM Module"],
+	["كمبيوتر المحرك (ECU)", "Engine Control Module ECU / DME / DDE"],
+	["كمبيوتر القير (TCU)", "Transmission Control Module TCU"],
+	["كمبيوتر الجسم (BCM)", "Body Control Module BCM"],
+	["كمبيوتر الباركينج (PDC)", "Parking Aid Control Module PDC"],
+	["بطارية (12 فولت)", "Battery 12V (Starter Battery)"],
+	["دينامو الشحن (مولد الكهرباء)", "Alternator / Generator Assembly"],
+	["سلف التشغيل (موتور التشغيل)", "Starter Motor Assembly"],
+	["كلاكس / زامور السيارة", "Front Horn Assembly (High / Low Tone)"]
 ]],
 ["منظومة السلامة (الإيرباك والأحزمة)",[
-["إيرباك الستيرسو (وسادة عجلة القيادة)", "Driver Steering Wheel Airbag Module (LHD)"],
-["إيرباك التابلوه (وسادة الراكب الأمامي)", "Front Passenger Dashboard Airbag Module (LHD)"],
-["إيرباك الركبة (وسادة أسفل المقود)", "Driver Knee Airbag Module (LHD)"],
-["إيرباك الفودرة يسار (ستارة السقف الجانبية)", "Left Side Roof Curtain Airbag Module (Driver Side LHD)"],
-["إيرباك الفودرة يمين (ستارة السقف الجانبية)", "Right Side Roof Curtain Airbag Module (Passenger Side LHD)"],
-["حزام الأمان الأمامي يسار (سير الأمان بالشداد)", "Front Left Seat Belt Retractor Pretensioner Assembly (Driver Side LHD)"],
-["حزام الأمان الأمامي يمين (سير الأمان بالشداد)", "Front Right Seat Belt Retractor Pretensioner Assembly (Passenger Side LHD)"],
-["حساس الصدمات الأمامي (حساس الإيرباك)", "Front Impact Crash Sensor (Airbag SRS Sensor)"]
+	["إيرباك الستيرسو (وسادة عجلة القيادة)", "Driver Steering Wheel Airbag Module (LHD)"],
+	["إيرباك التابلوه (وسادة الراكب الأمامي)", "Front Passenger Dashboard Airbag Module (LHD)"],
+	["إيرباك الركبة (وسادة أسفل المقود)", "Driver Knee Airbag Module (LHD)"],
+	["إيرباك الفودرة يسار (جهة السائق) (ستارة السقف الجانبية)", "Left Side Roof Curtain Airbag Module (Driver Side LHD)"],
+	["إيرباك الفودرة يمين (جهة الراكب) (ستارة السقف الجانبية)", "Right Side Roof Curtain Airbag Module (Passenger Side LHD)"],
+	["إيرباك المقعد الجانبي الأمامي يسار (جهة السائق)", "Front Left Seat Side Airbag Module (Driver Side LHD)"],
+	["إيرباك المقعد الجانبي الأمامي يمين (جهة الراكب)", "Front Right Seat Side Airbag Module (Passenger Side LHD)"],
+	["كمبيوتر الإيرباك (وحدة SRS)", "Airbag Control Module SRS Unit"],
+	["ساعة الستيرسو (كلوك سبرينج)", "Steering Wheel Airbag Clock Spring Contact Reel"],
+	["حزام الأمان الأمامي يسار (جهة السائق) (سير الأمان بالشداد)", "Front Left Seat Belt Retractor Pretensioner Assembly (Driver Side LHD)"],
+	["حزام الأمان الأمامي يمين (جهة الراكب) (سير الأمان بالشداد)", "Front Right Seat Belt Retractor Pretensioner Assembly (Passenger Side LHD)"],
+	["قفل / مشبك حزام الأمان الأمامي يسار (جهة السائق)", "Front Left Seat Belt Buckle Receptacle (Driver Side LHD)"],
+	["قفل / مشبك حزام الأمان الأمامي يمين (جهة الراكب)", "Front Right Seat Belt Buckle Receptacle (Passenger Side LHD)"],
+	["حزام الأمان الخلفي يسار (جهة السائق)", "Rear Left Seat Belt Retractor Assembly (Driver Side LHD)"],
+	["حزام الأمان الخلفي يمين (جهة الراكب)", "Rear Right Seat Belt Retractor Assembly (Passenger Side LHD)"],
+	["حساس الصدمات الأمامي يسار (جهة السائق) (حساس الإيرباك)", "Front Left Impact Crash Sensor Airbag SRS Sensor (Driver Side LHD)"],
+	["حساس الصدمات الأمامي يمين (جهة الراكب) (حساس الإيرباك)", "Front Right Impact Crash Sensor Airbag SRS Sensor (Passenger Side LHD)"]
+]],
+["الواقيات (القومة والمحرك والأرضية)",[
+	["واقي القومة أمامي يسار (جهة السائق) (بطانة رفرف)", "Front Left Wheel Arch Liner / Fender Splash Shield (Driver Side LHD)"],
+	["واقي القومة أمامي يمين (جهة الراكب) (بطانة رفرف)", "Front Right Wheel Arch Liner / Fender Splash Shield (Passenger Side LHD)"],
+	["واقي القومة خلفي يسار (جهة السائق) (بطانة رفرف)", "Rear Left Wheel Arch Liner / Fender Splash Shield (Driver Side LHD)"],
+	["واقي القومة خلفي يمين (جهة الراكب) (بطانة رفرف)", "Rear Right Wheel Arch Liner / Fender Splash Shield (Passenger Side LHD)"],
+	["واقي القومة الأمامي الجزء الأمامي يسار (جهة السائق) (امتداد بطانة الرفرف)", "Front Left Wheel Arch Liner Front Extension Section (Driver Side LHD)"],
+	["واقي القومة الأمامي الجزء الأمامي يمين (جهة الراكب) (امتداد بطانة الرفرف)", "Front Right Wheel Arch Liner Front Extension Section (Passenger Side LHD)"],
+	["واقي المحرك السفلي (صفيحة حماية أسفل المحرك)", "Lower Engine Splash Shield / Underbody Undercover Skid Plate"],
+	["واقي المحرك العلوي (غطاء تجميل المحرك)", "Upper Engine Cosmetic Cover / Acoustic Engine Hood Cover"],
+	["واقي القير السفلي (حماية أسفل ناقل الحركة)", "Transmission Splash Shield / Gearbox Undercover"],
+	["واقي الصدام الأمامي السفلي (تحت الصدام)", "Front Bumper Under Shield / Front Skid Plate"],
+	["واقي الأرضية الأمامي (أندرتري وسط)", "Front Underbody Aero Panel / Undertray Center Cover"],
+	["واقي الأرضية الخلفي", "Rear Underbody Aero Panel / Undertray Cover"],
+	["واقي جانبي سفلي يسار (جهة السائق) (غطاء الأرضية الجانبي)", "Left Underbody Side Cover Panel (Driver Side LHD)"],
+	["واقي جانبي سفلي يمين (جهة الراكب) (غطاء الأرضية الجانبي)", "Right Underbody Side Cover Panel (Passenger Side LHD)"],
+	["واقي حرارة العادم", "Exhaust Heat Shield"],
+	["واقي خزان الوقود", "Fuel Tank Protective Heat Shield"],
+	["واقي الردياتير السفلي (حماية أسفل الردياتير)", "Radiator Lower Splash Shield Cover"]
+]],
+["الزجاج",[
+	["الزجاج الأمامي (البرابريز)", "Front Windshield Glass / Windscreen Assembly"],
+	["زجاج الشنطة الخلفي (زجاج الكوفني)", "Rear Window Glass / Backglass / Heated Tailgate Glass"],
+	["زجاج باب أمامي يسار (جهة السائق)", "Front Left Door Window Glass (Driver Side LHD)"],
+	["زجاج باب أمامي يمين (جهة الراكب)", "Front Right Door Window Glass (Passenger Side LHD)"],
+	["زجاج باب خلفي يسار (جهة السائق)", "Rear Left Door Window Glass (Driver Side LHD)"],
+	["زجاج باب خلفي يمين (جهة الراكب)", "Rear Right Door Window Glass (Passenger Side LHD)"],
+	["زجاج الربع الخلفي يسار (جهة السائق) (زجاج جانبي ثابت)", "Rear Left Quarter Window Glass (Driver Side LHD)"],
+	["زجاج الربع الخلفي يمين (جهة الراكب) (زجاج جانبي ثابت)", "Rear Right Quarter Window Glass (Passenger Side LHD)"],
+	["زجاج فتحة السقف (سن روف)", "Sunroof Glass Panel"]
+]],
+["التعليق والفرامل (جهة العجلة)",[
+	["الشجرة / الفوزي أمامي يسار (جهة السائق) (حامل الهوب والرمان)", "Front Left Steering Knuckle / Wheel Hub Carrier / Upright (Driver Side LHD)"],
+	["الشجرة / الفوزي أمامي يمين (جهة الراكب) (حامل الهوب والرمان)", "Front Right Steering Knuckle / Wheel Hub Carrier / Upright (Passenger Side LHD)"],
+	["الفرشيلة / المقص السفلي أمامي يسار (جهة السائق)", "Front Left Lower Control Arm / Wishbone / Track Control Arm (Driver Side LHD)"],
+	["الفرشيلة / المقص السفلي أمامي يمين (جهة الراكب)", "Front Right Lower Control Arm / Wishbone / Track Control Arm (Passenger Side LHD)"],
+	["الكروشيرة / الكوبلن (عكس الدوران) أمامي يسار (جهة السائق)", "Front Left CV Axle Shaft / Drive Shaft Assembly (Driver Side LHD)"],
+	["الكروشيرة / الكوبلن (عكس الدوران) أمامي يمين (جهة الراكب)", "Front Right CV Axle Shaft / Drive Shaft Assembly (Passenger Side LHD)"],
+	["مستوري / مساعد أمامي يسار (جهة السائق) (سسبنشن)", "Front Left Shock Absorber / Suspension Strut Assembly (Driver Side LHD)"],
+	["مستوري / مساعد أمامي يمين (جهة الراكب) (سسبنشن)", "Front Right Shock Absorber / Suspension Strut Assembly (Passenger Side LHD)"],
+	["مسامير الميزان أمامي يسار (جهة السائق) (تيرانتو)", "Front Left Stabilizer Sway Bar End Link (Driver Side LHD)"],
+	["مسامير الميزان أمامي يمين (جهة الراكب) (تيرانتو)", "Front Right Stabilizer Sway Bar End Link (Passenger Side LHD)"],
+	["ذراع التوجيه / روتيل الدركسيون يسار (جهة السائق)", "Front Left Steering Tie Rod End Assembly (Driver Side LHD)"],
+	["ذراع التوجيه / روتيل الدركسيون يمين (جهة الراكب)", "Front Right Steering Tie Rod End Assembly (Passenger Side LHD)"],
+	["علبة الدركسيون (كريماييرا / دودة التوجيه)", "Steering Gear Rack and Pinion Assembly (LHD)"],
+	["ديسك الفرامل الأمامي يسار (جهة السائق) (طنبور)", "Front Left Brake Disc Rotor (Driver Side LHD)"],
+	["ديسك الفرامل الأمامي يمين (جهة الراكب) (طنبور)", "Front Right Brake Disc Rotor (Passenger Side LHD)"],
+	["كاليبر الفرامل الأمامي يسار (جهة السائق) (بينسا)", "Front Left Brake Caliper Assembly (Driver Side LHD)"],
+	["كاليبر الفرامل الأمامي يمين (جهة الراكب) (بينسا)", "Front Right Brake Caliper Assembly (Passenger Side LHD)"]
 ]]
 ];
 const $=id=>document.getElementById(id);
@@ -465,7 +598,9 @@ function queryFor(key){
   const m=META[key];
   return [car&&car.Make,car&&car.Model,car&&car.ModelYear,m.en,'OEM part number'].filter(Boolean).join(' ');
 }
+var curKey='';
 async function runQuery(key){
+  curKey=key; saveState();
   const q=queryFor(key);
   $('qline').textContent=q; buildSites(key);
   $('gLink').href='https://cse.google.com/cse?cx='+CX+'&q='+encodeURIComponent(q);
@@ -531,31 +666,204 @@ function buildSites(key){
   });
 }
 let aiKeys=[], aiLabels=[];
-const DEF_CMD=`ابحث لي في الـ {N} موقعًا التالية بدقة عالية، واستخرج جميع أرقام القطع المطلوبة للسيارة التالية:
+
+// how the CATALOGS call each part (Mercedes EPC / BMW ETK / German name), first match wins. Sent with every selected part so the AI searches the catalog with the right words
+const CAT=[
+[/Hood Hinge/i,'Hinge, engine hood / Hood hinge (Motorhaubenscharnier)'],
+[/Hood Release Cable/i,'Bowden cable, engine hood / Hood release cable (Zug Motorhaube). Mercedes splits it into FRONT section (to the latch) and REAR section (to the handle): take only the section asked'],
+[/Hood Latch/i,'Hood lock / Engine hood lock / Hood latch (Motorhaubenschloss). Mercedes may list "Left And Right" with quantity 2 on one number'],
+[/Hood Lift Support/i,'Gas spring, engine hood (Gasfeder Motorhaube) - many Mercedes/BMW use hinges with springs instead, then say so'],
+[/Hood Insulation/i,'Insulation, engine hood / Hood sound insulation (Dämmmatte Motorhaube)'],
+[/Hood Panel/i,'Engine hood / Hood / Bonnet (Motorhaube). The bare panel only, not hinges, latch or insulation'],
+[/Cowl Panel/i,'Water deflector / Cowl panel / Scuttle cover under the windshield (Wasserkastenabdeckung)'],
+[/Radiator Upper Seal/i,'Seal, radiator support top / Hood seal (Dichtung Frontabschlussblech)'],
+[/Fender Upper Molding/i,'Fender trim strip / Fender molding (Zierleiste Kotflügel)'],
+[/Fender Side Vent/i,'Fender air vent trim / Side gill grille (Luftleitgitter Kotflügel)'],
+[/Wheel Arch Molding/i,'Wheel arch trim / Wheel housing molding / Fender flare (Radlaufblende / Radlaufverkleidung)'],
+[/Quarter Panel/i,'Side panel, rear / Quarter panel / Rear fender (Seitenwand hinten)'],
+[/Front (?:Left|Right) Fender \/ Wing/i,'Front fender / Wing (Kotflügel vorn)'],
+[/Bumper Lower Lip/i,'Front bumper spoiler / Lower valance / Air dam / Lower trim panel (Frontspoiler / Spoilerlippe unten)'],
+[/Upper Rear Bumper Cover/i,'Bumper cover / Trim panel, rear bumper (Verkleidung Stoßfänger hinten). Upper body of the bumper only'],
+[/Upper Front Bumper Cover/i,'Bumper cover / Trim panel, front bumper / Bumper trim (Verkleidung Stoßfänger vorn). Upper body of the bumper only'],
+[/Radiator Grille|Kidney/i,'Radiator grille / Grille, front (Kühlergrill; BMW: kidney grille / Niere)'],
+[/Grille Chrome Frame/i,'Grille frame / Grille surround trim (Rahmen Kühlergrill)'],
+[/Lower Center Grille/i,'Center grille / Lower grille in bumper (Gitter Stoßfänger Mitte)'],
+[/Lower Side Grille/i,'Air intake grille, bumper side (Lufteinlassgitter Stoßfänger seitlich)'],
+[/Brake Air Duct/i,'Air duct, brake cooling / Air guide (Luftführung Bremse)'],
+[/Tow Hook/i,'Cover, towing eye / Tow hook cap (Abdeckung Abschleppöse)'],
+[/Bumper (?:Retainer|Side) Bracket/i,'Bracket, bumper / Bumper guide / Support, bumper side (Halter / Führung Stoßfänger seitlich)'],
+[/Upper Center Support Bracket/i,'Bracket, bumper upper / Support, bumper top (Halter Stoßfänger oben)'],
+[/Reinforcement Bar/i,'Bumper reinforcement / Impact bar / Bumper cross member (Stoßfängerträger / Querträger)'],
+[/Energy Absorber/i,'Impact absorber / Foam absorber, bumper (Aufpralldämpfer / Schaumstoff Stoßfänger)'],
+[/License Plate Bracket/i,'License plate bracket / Number plate holder (Kennzeichenhalter / Kennzeichenträger)'],
+[/Emblem|Badge/i,'Emblem / Badge / Star (Emblem / Stern / Plakette)'],
+[/Lower Radiator Support/i,'Cross member lower / Radiator lower support (Querträger unten / Kühlerträger)'],
+[/Radiator Support|Front End Carrier/i,'Front panel / Radiator support / Front end carrier (Frontend / Schlossträger)'],
+[/Frame Rail/i,'Side member / Longitudinal member (Längsträger vorn)'],
+[/Lower Diffuser/i,'Rear bumper diffuser / Lower trim / Valance (Diffusor / Heckschürze unten)'],
+[/Bumper Reflector/i,'Reflector, rear bumper (Rückstrahler)'],
+[/Door Shell/i,'Door shell / Door panel / Door skin (Tür Rohbau / Türblech). Bare door only'],
+[/Handle Cover Cap/i,'Cover / Cap, door handle (Abdeckung Türgriff)'],
+[/Exterior Door Handle/i,'Door handle, outer (Türgriff außen)'],
+[/Door Lock/i,'Door lock / Latch (Türschloss)'],
+[/Door Hinge/i,'Hinge, door (Türscharnier)'],
+[/Door Check/i,'Door brake / Door stop / Check strap (Türfeststeller)'],
+[/Door Seal/i,'Door seal / Weatherstrip (Türdichtung)'],
+[/Belt Molding/i,'Belt molding / Window sill trim, door (Fensterschachtleiste / Zierleiste Tür)'],
+[/Protective Molding/i,'Door molding / Protective strip, door (Türleiste / Schutzleiste)'],
+[/Mirror Glass/i,'Mirror glass (Spiegelglas)'],
+[/Mirror Cap/i,'Mirror cover / Mirror cap (Spiegelkappe / Abdeckung Außenspiegel)'],
+[/Mirror Base Triangle/i,'Cover, mirror triangle (Spiegeldreieck)'],
+[/Mirror Turn Signal/i,'Turn signal, mirror (Blinker Außenspiegel)'],
+[/Door Mirror/i,'Outside mirror / Exterior mirror (Außenspiegel). Pay attention to heated / folding / camera versions'],
+[/Rocker Panel/i,'Side skirt / Sill trim / Rocker panel molding (Schwellerverkleidung)'],
+[/Mud Flap/i,'Mud flap / Splash guard (Schmutzfänger)'],
+[/Fuel Filler Door/i,'Fuel filler flap / Fuel door (Tankklappe)'],
+[/Roof Rail Molding/i,'Roof trim / Roof molding (Dachleiste)'],
+[/Antenna/i,'Roof antenna / Shark fin (Dachantenne)'],
+[/Trunk Lid Seal/i,'Seal, trunk lid (Dichtung Kofferraumdeckel)'],
+[/Trunk Lid Hinge/i,'Hinge, trunk lid (Scharnier Kofferraumdeckel / Heckklappe)'],
+[/Trunk Lid.*Lift Support|Tailgate.*Lift Support/i,'Gas spring, trunk lid / tailgate (Gasfeder Kofferraumdeckel / Heckklappe)'],
+[/Trunk Lid.*Lock|Tailgate Lock/i,'Lock, trunk lid / Tailgate latch (Heckklappenschloss / Kofferraumschloss)'],
+[/Spoiler/i,'Spoiler, trunk lid / Rear spoiler (Heckspoiler)'],
+[/Trunk Lid|Tailgate|Boot Lid/i,'Trunk lid / Tailgate / Boot lid (Kofferraumdeckel / Heckklappe)'],
+[/Wiper Arm/i,'Wiper arm (Wischerarm)'],
+[/Rear Window Wiper/i,'Rear wiper motor and arm (Heckwischer)'],
+[/Wiper Motor/i,'Wiper motor (Wischermotor)'],
+[/Wiper Linkage/i,'Wiper linkage / Wiper transmission (Wischergestänge)'],
+[/Coolant Radiator/i,'Radiator / Coolant radiator (Wasserkühler / Kühler)'],
+[/Condenser/i,'Condenser, A/C (Kondensator Klimaanlage)'],
+[/Intercooler/i,'Charge air cooler / Intercooler (Ladeluftkühler)'],
+[/Auxiliary Radiator/i,'Additional radiator / Auxiliary cooler / Transmission oil cooler (Zusatzkühler / Getriebeölkühler)'],
+[/Oil Cooler/i,'Engine oil cooler (Ölkühler)'],
+[/Cooling Fan/i,'Electric fan with shroud / Fan assembly (Lüfter mit Zarge)'],
+[/Radiator Air Duct/i,'Air duct / Air guide, radiator (Luftleitblech Kühler)'],
+[/Expansion Tank/i,'Coolant expansion tank / Reservoir (Ausgleichsbehälter)'],
+[/Radiator Coolant Hose/i,'Hose, radiator upper / lower (Kühlerschlauch oben / unten)'],
+[/Water Pump/i,'Water pump / Coolant pump (Wasserpumpe / Kühlmittelpumpe)'],
+[/Thermostat/i,'Thermostat housing (Thermostatgehäuse)'],
+[/A\/C Compressor/i,'A/C compressor (Klimakompressor)'],
+[/Receiver Drier/i,'Receiver drier / Dryer, A/C (Trockner Klimaanlage)'],
+[/Refrigerant/i,'A/C refrigerant line / pipe / hose (Kältemittelleitung)'],
+[/Air Cleaner Filter Box/i,'Air filter housing (Luftfiltergehäuse)'],
+[/Air Intake Duct Hose/i,'Intake hose / Air duct (Ansaugschlauch / Luftführung)'],
+[/Washer Fluid Reservoir/i,'Washer fluid tank / reservoir (Scheibenwaschbehälter)'],
+[/Headlight Mounting Bracket/i,'Bracket, headlamp / Headlamp support (Halter Scheinwerfer)'],
+[/Headlight Control Module/i,'Headlamp control unit / Ballast (Steuergerät Scheinwerfer / Vorschaltgerät)'],
+[/Headlight Leveling/i,'Headlamp leveling motor / actuator (Stellmotor Leuchtweitenregulierung)'],
+[/Headlight Washer/i,'Headlamp washer nozzle / jet / cover (Scheinwerferreinigungsdüse / Abdeckung)'],
+[/Headlight|Headlamp/i,'Headlamp / Headlight (Scheinwerfer). Versions differ: Halogen / Xenon / LED / Intelligent Light System / Multibeam: choose by the car options'],
+[/Fog Light Bezel/i,'Cover / Trim / Grille for fog lamp (Blende Nebelscheinwerfer)'],
+[/Fog Light|Fog Lamp/i,'Fog lamp (Nebelscheinwerfer)'],
+[/Side Marker/i,'Side marker lamp / Turn signal, fender (Seitenblinker)'],
+[/Outer Tail Light/i,'Tail lamp in quarter panel / outer (Rückleuchte im Seitenteil / außen)'],
+[/Inner Tail Light/i,'Tail lamp in trunk lid / inner (Rückleuchte im Heckdeckel / innen)'],
+[/Third Brake Light/i,'High-mounted brake light / Third stop lamp (Zusatzbremsleuchte)'],
+[/Bumper Fog Reverse/i,'Rear fog / reversing lamp in bumper (Nebelschlussleuchte / Rückfahrleuchte)'],
+[/License Plate Light/i,'License plate lamp (Kennzeichenleuchte)'],
+[/Blind Spot Radar/i,'Blind spot radar / Side assist sensor (Totwinkel-Radar / Spurwechselassistent)'],
+[/Distance Radar|Adaptive Cruise/i,'Distance sensor / Radar sensor, ACC / Distronic (Radarsensor / Abstandssensor)'],
+[/Parking Aid Control/i,'PDC control unit (Steuergerät Parkassistent)'],
+[/Parking Aid/i,'Parking sensor / PDC ultrasonic sensor (Parktronic / PDC-Sensor)'],
+[/Camera/i,'Camera (Kamera): backup / surround 360° / grille camera - match the location'],
+[/Wheel Speed Sensor/i,'Wheel speed sensor (Raddrehzahlsensor / ABS-Sensor)'],
+[/Ambient Air Temperature/i,'Outside temperature sensor (Außentemperaturfühler)'],
+[/Rain Light Sensor/i,'Rain / light sensor (Regen-/Lichtsensor)'],
+[/Wiring Harness/i,'Wiring harness / Wiring set / Cable set (Leitungssatz / Kabelbaum): match the exact location (bumper, engine, headlight, door, trunk)'],
+[/Fuse/i,'Fuse box / Fuse and relay box / SAM module (Sicherungskasten / Relaiskasten)'],
+[/Engine Control Module/i,'Engine control unit ECU / DME / DDE (Motorsteuergerät)'],
+[/Transmission Control/i,'Transmission control unit (Getriebesteuergerät)'],
+[/Body Control Module/i,'Body control module / Basic control unit (Bordnetzsteuergerät / BDC / FRM)'],
+[/Parking Aid Control/i,'PDC control unit (Steuergerät Parkassistent)'],
+[/Battery/i,'Battery (Batterie)'],
+[/Alternator/i,'Alternator / Generator (Lichtmaschine / Generator)'],
+[/Starter Motor/i,'Starter motor (Anlasser)'],
+[/Horn/i,'Horn (Signalhorn / Hupe)'],
+[/Steering Wheel Airbag/i,'Driver airbag / Steering wheel airbag (Fahrerairbag)'],
+[/Passenger Dashboard Airbag/i,'Front passenger airbag (Beifahrerairbag)'],
+[/Knee Airbag/i,'Knee airbag (Knieairbag)'],
+[/Curtain Airbag/i,'Curtain airbag / Window bag (Kopfairbag / Windowbag)'],
+[/Seat Side Airbag/i,'Side airbag, seat (Seitenairbag Sitz / Thoraxairbag)'],
+[/Airbag Control/i,'Airbag control unit / SRS (Steuergerät Airbag)'],
+[/Clock Spring/i,'Contact reel / Clock spring / Spiral cable (Schleifring / Wickelfeder)'],
+[/Seat Belt Buckle/i,'Belt buckle / Buckle receptacle (Gurtschloss)'],
+[/Seat Belt/i,'Seat belt / Belt retractor / Belt tensioner (Sicherheitsgurt / Gurtstraffer)'],
+[/Crash Sensor/i,'Crash sensor / Impact sensor (Crashsensor / Aufprallsensor)'],
+[/Wheel Arch Liner/i,'Wheel housing liner / Fender liner / Wheel arch liner (Radlaufschale / Radhausverkleidung)'],
+[/Lower Engine Splash/i,'Engine undertray / Underbody cover / Skid plate (Motorunterfahrschutz)'],
+[/Upper Engine Cosmetic/i,'Engine cover / Acoustic cover (Motorabdeckung oben)'],
+[/Transmission Splash/i,'Transmission undercover / Gearbox cover (Getriebeunterfahrschutz)'],
+[/Bumper Under Shield/i,'Under shield, front / Skid plate (Unterfahrschutz vorn)'],
+[/Underbody Aero|Underbody Side Cover/i,'Underbody panel / Aero cover (Unterbodenverkleidung)'],
+[/Exhaust Heat Shield|Fuel Tank Protective/i,'Heat shield (Hitzeschutzblech)'],
+[/Radiator Lower Splash/i,'Cover, radiator bottom (Abdeckung Kühler unten)'],
+[/Windshield Glass/i,'Windshield / Windscreen (Windschutzscheibe)'],
+[/Rear Window Glass/i,'Rear window / Back glass (Heckscheibe)'],
+[/Quarter Window/i,'Quarter glass (Seitenscheibe hinten, fest)'],
+[/Door Window Glass/i,'Door window glass (Türscheibe)'],
+[/Sunroof/i,'Sunroof glass / Panorama roof glass (Schiebedachglas / Panoramadach)'],
+[/Steering Knuckle/i,'Steering knuckle / Wheel carrier (Achsschenkel / Radträger)'],
+[/Control Arm/i,'Control arm / Wishbone (Querlenker / Dreieckslenker)'],
+[/CV Axle/i,'Drive shaft / Axle shaft / CV joint (Antriebswelle / Gelenkwelle)'],
+[/Shock Absorber|Suspension Strut/i,'Shock absorber / Spring strut (Stoßdämpfer / Federbein)'],
+[/Sway Bar End Link/i,'Stabilizer link / Coupling rod (Koppelstange / Pendelstütze)'],
+[/Tie Rod/i,'Tie rod end (Spurstangenkopf)'],
+[/Rack and Pinion/i,'Steering gear / Steering rack (Lenkgetriebe)'],
+[/Brake Disc/i,'Brake disc / Rotor (Bremsscheibe)'],
+[/Brake Caliper/i,'Brake caliper (Bremssattel)']
+];
+function catHint(full){const n=String(full).replace(/\([^)]*\)/g,' '), r=CAT.find(x=>x[0].test(n));return r?r[1]:''}
+// the direction rule written out per part (Left = driver side on a left-hand-drive car)
+function dirNote(full){
+  const s=shortEn(full), f=/\bFront\b/i.test(s), r=/\bRear\b/i.test(s), l=/\bLeft\b/i.test(s), rt=/\bRight\b/i.test(s), a=[];
+  if(f&&!r)a.push('الموضع: FRONT (أمام / vorn / VA)'); else if(r&&!f)a.push('الموضع: REAR (خلف / hinten / HA)');
+  if(l&&!rt)a.push('الجهة: LEFT = جهة السائق على سيارة LHD (يسار / links / L / LH)'); else if(rt&&!l)a.push('الجهة: RIGHT = جهة الراكب على سيارة LHD (يمين / rechts / R / RH)');
+  else a.push('بدون جهة: قطعة واحدة في الوسط أو لا تتبدل بالجهة (لكن إن كانت متناظرة فاذكر رقم كل جهة)');
+  return a.join(' | ');
+}
+function partBlock(k,i){
+  const m=META[k], h=catHint(m.full);
+  return (i+1)+'. '+m.full+'\n   • '+dirNote(m.full)+(h?'\n   • اسمها في الكتالوج: '+h:'');
+}
+
+const DEF_CMD=`ابحث لي في الـ {N} موقعًا التالية بدقة عالية، واستخرج رقم OEM الأصلي لكل قطعة مطلوبة للسيارة التالية:
 
 رقم الهيكل VIN: {VIN}
 السيارة: {CAR}
 المحرك: {ENGINE}
 
-القطع المطلوبة:
+القطع المطلوبة (لكل قطعة: موضعها وجهتها واسمها كما يظهر في الكتالوجات):
 {PARTS}
 
 المواقع: {SITES}
+ابدأ بالكتالوجات ذات الرسومات (partsouq, realoem, bimmercat, 7zap, catcar, ilcats, mbparts.mbusa) ثم المتاجر. الكتالوجات التفاعلية قد لا تظهر في البحث العادي، وإذا لم تفتح موقعًا فقل «لم يُفتح» ولا تدّعِ أنك راجعته.
+
+قاموس الاتجاهات (LHD):
+• يسار = Left / LH / L / links = جهة السائق (Driver Side). يمين = Right / RH / R / rechts = جهة الراكب (Passenger Side).
+• أمام = Front / vorn / VA. خلف = Rear / hinten / HA. علوي = Upper / oben. سفلي = Lower / unten. داخلي = Inner. خارجي = Outer.
+• اليمين واليسار في كتالوجات مرسيدس وBMW يُحسبان باتجاه سير السيارة: في سيارة LHD يسار = جهة السائق. وإذا كانت السيارة RHD انعكس الأمر.
+• لا تخلط بين LHD (جهة المقود) و Left (جهة القطعة).
+• القطع المتناظرة (مفصلات، أبواب، رفارف، فنارات، مرايا، مقابض، أذرع التعليق، حوامل الصدام، الأستوبات...) رقم اليسار فيها يختلف عن رقم اليمين. إذا ظهر الرقم نفسه للجهتين فاعتبره خطأً حتى يؤكده كتالوج بالرسمة. الاستثناءات المقبولة: الديسكات والفحمات والحساسات والفيوزات وقطع الوسط.
+{RULES}
+
+مرادفات الكتالوجات (كلها تعني القطعة نفسها): Hood = Bonnet = Engine hood = Motorhaube، Fender = Wing = Kotflügel، Quarter panel = Rear fender = Seitenwand، Trunk lid = Boot lid = Tailgate = Heckklappe، Bumper cover = Bumper trim = Fascia = Stoßfänger Verkleidung، Grille = Grill = Kühlergrill، Headlamp = Headlight = Scheinwerfer، Rocker = Sill = Side skirt = Schweller، Wheel arch trim = Fender flare = Radlaufblende، Wheel housing liner = Fender liner = Radlaufschale، Undertray = Skid plate = Underbody cover = Unterfahrschutz، Control arm = Wishbone = Querlenker، Shock = Strut = Federbein، Brake disc = Rotor = Bremsscheibe، Caliper = Bremssattel.
+أسماء الكتالوج داخل قائمة القطع أعلاه هي التي تبحث بها. ولا تعتبر القطعة الفرعية (مسمار، كليب، حامل) هي القطعة الكاملة، ولا قطعة «Main Panel Only» هي الصدام بملحقاته.
 
 نفّذ بالترتيب:
-1. ابحث في المواقع واحدًا واحدًا (ثم في أي مصادر موثوقة إضافية). لا تكتب رقمًا لم تره فعلًا في الموقع، ولا تخمّن.
+1. ابحث في المواقع واحدًا واحدًا (ثم في أي مصادر موثوقة إضافية) باسم القطعة في الكتالوج مع الشاسيه والموديل والسنة. لا تكتب رقمًا لم تره فعلًا في الموقع، ولا تخمّن.
 2. أنزل الأرقام المستخرجة بالتسلسل، قطعة بعد قطعة، بأقل معلومات ممكنة وبدون جداول.
-3. بعد نزولها قارن الأرقام بين المواقع، وتأكد أنها تخص هذا الموديل والسنة ورقم الهيكل والجهة (يمين/يسار، أمام/خلف).
-4. بعد المقارنة طابقها: اعتمد الرقم الأكثر ورودًا لكل قطعة، واستبعد الرقم المكرر بين قطعتين مختلفتين، وإن لم تتأكد فاترك الرقم فارغًا.
-5. في النهاية أعطني الملخص فقط، بدون جداول وبدون شرح: رقم الهيكل، معلومات السيارة، ثم القطع المطلوبة مع رقم كل قطعة.`;
-const MATCH_CMD='طابق أرقام القطع في الـ 18 موقع، وأعطني الأرقام الصحيحة والأكثر نتيجة فقط مع أسماء القطع.';
-const CMD_VERSION=4;
+3. بعد نزولها قارن الأرقام بين المواقع، وتأكد أنها تخص هذا الموديل والسنة ورقم الهيكل والأوبشن والجهة (يمين/يسار، أمام/خلف).
+4. التحقق العكسي: ابحث عن كل رقم مرشح وحده وتأكد أن صفحتين مستقلتين تصفانه بالقطعة نفسها والجهة نفسها. ولا تعتبر التكرار تأكيدًا إذا كانت المواقع تنسخ من بعضها.
+5. بعد المقارنة طابقها: اعتمد الرقم الأكثر ورودًا لكل قطعة، واستبعد الرقم المكرر بين قطعتين مختلفتين، وإن لم تتأكد فاترك الرقم فارغًا.
+6. في النهاية أعطني الملخص فقط، بدون جداول وبدون شرح: رقم الهيكل، معلومات السيارة، ثم سطر لكل قطعة: اسمها — رقمها — مؤكد / محتمل / غير مؤكد (واسم الكتالوج الذي أكّده).`;
+const MATCH_CMD='راجع نتائجك: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. أعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم للقطعة الكاملة لا لجزء منها. سطر واحد لكل قطعة بدون جداول.';
+const CMD_VERSION=5;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
 if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
-if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.v=CMD_VERSION;saveCfg()}
+if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.v=CMD_VERSION;saveCfg()}
 let curSlot=0;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
@@ -606,15 +914,22 @@ $('allOn').onclick=()=>{cfg.off=[];saveCfg();renderChecks()};
 $('allOff').onclick=()=>{cfg.off=SITES.map(x=>x[0]);saveCfg();renderChecks()};
 renderChecks();
 
+
+function brandRules(){
+  const m=String(car&&car.Make||'').toUpperCase(), v=vin||'';
+  if(/MERCEDES/.test(m))return '• مرسيدس: الرقم الأصلي 10 خانات يبدأ بالحرف A (مثل A 205 880 xx xx). في الكتالوج المفلتر بالـ VIN تظهر الأكواد (Code) وملاحظات «For cars with Code ...» و«With / Without»: اختر السطر الذي ينطبق على أوبشن هذه السيارة. تسمي الكتالوجات اليمين واليسار باتجاه السير (يسار = السائق في LHD).';
+  if(/BMW|MINI/.test(m))return '• BMW: الرقم الأصلي 11 خانة (مثل 41 61 7 286 343). استعمل آخر 7 خانات من الـ VIN ('+v.slice(-7)+') في RealOEM وBimmerCat لفلترة السيارة بدقة. لاحظ ملاحظات الأوبشن في الكتالوج (M Sport / Adaptive LED ...) و«Replaced by».';
+  return '• اعتمد رقم الهيكل في كتالوج الشركة المصنعة قبل أي متجر.';
+}
 function aiPrompt(){
   const info=[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ');
   const eng=[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',car.EngineCylinders?car.EngineCylinders+' cyl':''].filter(Boolean).join(' ');
   aiKeys=[...selected.keys()]; aiLabels=aiKeys.map(k=>selected.get(k));
-  const parts=aiKeys.map((k,i)=>(i+1)+'. '+META[k].full).join('\n')+'\n\nالاتجاهات الرسمية (مقعد السائق LHD): Left / LH = جهة السائق، Right / RH = جهة الراكب.';
+  const parts=aiKeys.map(partBlock).join('\n');
   const list=SITES.filter(x=>!cfg.off.includes(x[0]));
   let t=cfg.cmd||DEF_CMD; const hasParts=t.includes('{PARTS}');
-  t=t.split('{CAR}').join(info+(extraInfo?'\n\nمعلومات إضافية عن السيارة (من بحث سابق):\n'+extraInfo:'')).split('{VIN}').join(vin).split('{ENGINE}').join(eng||'-').split('{PARTS}').join(parts)
-    .split('{SITES}').join(list.map(x=>x[2]).join(', ')).split('{N}').join(String(list.length));
+  t=t.split('{CAR}').join(info+(extraInfo?'\n\nالمواصفات الكاملة للسيارة (من بحث سابق عن رقم الهيكل، اعتمدها عند المطابقة: الشاسيه، الحزمة، الأوبشن، قبل/بعد التحديث، السوق):\n'+(()=>{const p=parseExtra(extraInfo);return p.rows.length>=3?p.rows.map(r=>r[0]+': '+r[1]).concat(p.rest).join('\n'):extraInfo})():'')).split('{VIN}').join(vin).split('{ENGINE}').join(eng||'-').split('{PARTS}').join(parts)
+    .split('{RULES}').join(brandRules()).split('{SITES}').join(list.map(x=>x[2]).join(', ')).split('{N}').join(String(list.length));
   if(!hasParts)t+='\n\nالقطع المطلوبة:\n'+parts;
   return t;
 }
@@ -639,10 +954,16 @@ function copySync(t){
   try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}   // the modern way as well, not awaited
   return ok;
 }
+// open a real new tab with a normal link (window.open with 'noopener' replaces this page in some mobile browsers)
+function openTab(u){
+  try{saveState()}catch(e){}
+  try{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove()}
+  catch(e){try{window.open(u,'_blank')}catch(_){}}
+}
 // copy first, then (optionally) open the page; if the browser refuses to copy, show the text selected in a box
 function deliver(text,url,n){
   const ok=copySync(text);
-  if(url)window.open(url,'_blank','noopener');
+  if(url)openTab(url);
   const note=$('copyNote'), box=$('copyBox'); note.hidden=false;
   if(ok){
     box.hidden=true;
@@ -703,7 +1024,7 @@ $('copy').onclick=async()=>{
   await copyText(listText());
   const b=$('copy'); b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent='نسخ القائمة',1500);
 };
-$('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(listText()),'_blank','noopener')};
+$('wa').onclick=()=>{openTab('https://wa.me/?text='+encodeURIComponent(listText()))};
 
 // ---------- auto-save ----------
 var stateReady=false;
@@ -714,40 +1035,75 @@ function carLinks(j){
   if(/BMW|MINI/i.test(j.Make||''))list.push(['Bimmer.Work',g('site:bimmer.work '+vin)]);
   list.forEach(([n,u])=>{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=n; box.appendChild(a)});
 }
+// "البند: القيمة" lines -> rows (anything else stays as plain lines)
+function parseExtra(t){
+  const rows=[], rest=[];
+  String(t).split(/\r?\n/).forEach(l=>{
+    l=l.replace(/\*\*|__|`/g,'').replace(/^\s*(?:[-•*▪●]|\d+[.)])\s*/,'').trim(); if(!l)return;
+    const m=l.match(/^([^:：]{2,48})[:：]\s*(.+)$/);
+    m?rows.push([m[1].trim(),m[2].trim()]):rest.push(l);
+  });
+  return {rows,rest};
+}
 function renderExtra(){
   const box=$('extraBox'); box.innerHTML='';
   if(!extraInfo){box.hidden=true; return}
   box.hidden=false; box.className='extra';
-  const t=document.createElement('div'); t.className='sh'; t.textContent='معلومات إضافية عن السيارة';
-  const f=document.createElement('div'); f.className='full'; f.textContent=extraInfo;
+  const t=document.createElement('div'); t.className='sh'; t.textContent='باقي معلومات السيارة (من البحث)';
+  box.appendChild(t);
+  const p=parseExtra(extraInfo);
+  if(p.rows.length>=3){
+    const dl=document.createElement('dl');
+    p.rows.forEach(([k,v])=>{
+      const a=document.createElement('dt'); a.textContent=k;
+      const b=document.createElement('dd'); b.textContent=v; b.dir='auto'; b.style.textAlign='start';
+      if(/غير مؤكد|unconfirmed|unknown/i.test(v))b.style.color='#8a5a00';
+      dl.append(a,b);
+    });
+    box.appendChild(dl);
+    if(p.rest.length){const f=document.createElement('div'); f.className='full'; f.textContent=p.rest.join('\n'); box.appendChild(f)}
+  }else{
+    const f=document.createElement('div'); f.className='full'; f.textContent=extraInfo; box.appendChild(f);
+  }
   const c=document.createElement('button'); c.className='btn s'; c.style.marginTop='8px'; c.textContent='مسح';
   c.onclick=()=>{extraInfo=''; renderExtra(); saveState()};
-  box.append(t,f,c);
+  box.appendChild(c);
 }
 function setExtra(t){extraInfo=String(t).trim().slice(0,4000); renderExtra(); saveState()}
 function infoPrompt(){
   const f=[['الشركة',car.Make],['الموديل',car.Model],['سنة الصنع',car.ModelYear],['المحرك',car.EngineModel],['السعة (لتر)',car.DisplacementL],['الأسطوانات',car.EngineCylinders],['الوقود',car.FuelTypePrimary],
     ['الهيكل',car.BodyClass],['بلد التصنيع (حسب الفك)',car.PlantCountry],['مدينة المصنع',car.PlantCity],['الدفع',car.DriveType],['ناقل الحركة',car.TransmissionStyle],['الفئة',car.Trim||car.Series],['الأبواب',car.Doors]]
     .filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
-  return `ابحث لي بدقة عالية عن كامل معلومات هذه السيارة اعتمادًا على رقم الهيكل (VIN)، من مواقع فك الشفرة الموثوقة وكتالوجات القطع (Google وNHTSA وPartsSouq وLastVIN وBimmer.Work لسيارات BMW وغيرها)، ولا تخمّن.
+  return `ابحث لي بدقة عالية عن كامل مواصفات هذه السيارة اعتمادًا على رقم الهيكل (VIN). ابحث فعليًا في المصادر بالترتيب: كتالوجات فك الشفرة والقطع (7zap وPartsSouq وcatcar وilcats، وRealOEM وBimmer.Work لسيارات BMW، وMB Parts للمرسيدس)، ثم NHTSA وLastVIN، ثم Google. لا تخمّن ولا تكتب معلومة لم تجدها في مصدر.
 
 رقم الهيكل VIN: ${vin}
-المعلومات التي فُكّت من الرقم:
+المعلومات التي فُكّت من الرقم (NHTSA):
 ${f||'(لا شيء)'}
 
-المطلوب بالتفصيل:
-- بلد الصنع ومصنع التجميع
-- الموديل الكامل والفئة (Trim)
-- هل هي نسخة رياضية (AMG / AMG Line / M / M Sport / S Line ...) أم عادية
-- نوع الدفع: رباعي (4MATIC / xDrive / quattro / AWD) أم أمامي أم خلفي
-- رمز المحرك والسعة والقوة ونوع الوقود
-- ناقل الحركة
-- جهة المقود (LHD / RHD) والسوق (خليجي / أوروبي / أمريكي ...)
-- تاريخ الإنتاج وسنة الموديل، وهل هي قبل التحديث أم بعده (Facelift)
-- نوع الهيكل وعدد الأبواب
-- أي معلومة تؤثر على اختيار قطع الغيار
+أعطني سطرًا واحدًا لكل بند، بالشكل الثابت «البند: القيمة»، وبهذا الترتيب بالضبط، والقيمة بالإنجليزية للمصطلحات الفنية، وبعدها بين قوسين اسم المصدر القصير. بدون جداول وبدون مقدمة وبدون شرح وبدون روابط:
+بلد الصنع:
+مصنع التجميع:
+الموديل الكامل:
+رمز الشاسيه (مثل W205 / F30 / G20):
+الفئة / Trim:
+الحزمة الرياضية (AMG / AMG Line / M / M Sport / S Line / عادية):
+الهيكل وعدد الأبواب (Sedan / Coupe / Estate / SUV ...):
+نوع الدفع (RWD / FWD / 4MATIC / xDrive / AWD):
+رمز المحرك:
+سعة المحرك والقوة (kW / hp):
+نوع الوقود:
+ناقل الحركة:
+جهة المقود (LHD / RHD):
+السوق / المواصفات (GCC / EU / USA / Japan ...):
+تاريخ الإنتاج (شهر / سنة):
+قبل أم بعد التحديث (Facelift):
+لون الدهان (الاسم والكود):
+التنجيد / الداخلية:
+أكواد الأوبشن (Option Codes / Code):
+تجهيزات تؤثر على القطع (حساسات PDC، كاميرا، رادار، LED، غسالات كشافات، مصدات رياضية ...):
+ملاحظات:
 
-أعطني الملخص فقط، سطر لكل معلومة بالشكل: المعلومة: القيمة (وإن لم تتأكد اكتب "غير مؤكد")، بدون جداول وبدون شرح.`;
+قواعد: إذا لم تجد بندًا فاكتب «غير مؤكد» بدل أي تخمين. لا تكرر البنود ولا تضف بنودًا أخرى.`;
 }
 function infoShow(text,withClaude){
   const wrap=$('infoWrap'), note=$('infoNote'); wrap.hidden=false; note.textContent=text;
@@ -769,7 +1125,7 @@ $('pasteSave').onclick=()=>{const t=$('pasteBox').value.trim(); if(!t)return; se
 $('pasteCancel').onclick=()=>{$('pasteArea').hidden=true};
 function saveState(){
   if(!stateReady)return;
-  try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums,extra:extraInfo}))}catch(e){}
+  try{localStorage.setItem('state',JSON.stringify({vin:vin||$('vin').value,car,sel:[...selected],nums,extra:extraInfo,ui:{list:!$('listBox').hidden,find:!$('findBox').hidden,key:curKey,y:Math.round(window.scrollY||0)}}))}catch(e){}
 }
 // ---------- automatic search + matching (server -> OpenRouter) ----------
 async function postJson(url,body){
@@ -851,10 +1207,23 @@ $('aiAuto').onclick=async()=>{
       (st.sel||[]).forEach(([k,l])=>{const cb=document.getElementById(k); if(cb){cb.checked=true; selected.set(k,l)}});
       Object.assign(nums,st.nums||{});
       renderTray();
+      const ui=st.ui||{};
+      if(ui.list){$('listBox').hidden=false; $('toggle').setAttribute('aria-expanded','true')}
+      if(ui.find&&selected.size&&car){
+        $('findBox').hidden=false; buildCards();
+        curKey=selected.has(ui.key)?ui.key:selected.keys().next().value;
+        try{const q=queryFor(curKey); $('qline').textContent=q; buildSites(curKey); $('gLink').href='https://cse.google.com/cse?cx='+CX+'&q='+encodeURIComponent(q)}catch(e){}
+      }
+      if(ui.y)setTimeout(()=>window.scrollTo(0,ui.y),80);
     }
   }catch(e){}
   stateReady=true;
 })();
+// save the screen whenever the user leaves (opening a search tab, switching apps) so coming back restores everything
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
+window.addEventListener('pagehide',saveState);
+$('vin').addEventListener('input',saveState);
+$('toggle').addEventListener('click',()=>setTimeout(saveState,0));
 </script>
 </body>
 </html>
