@@ -99,22 +99,12 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
 .bar .btn:disabled{background:#b8c0cc}
-
-.scan{display:flex;gap:8px;align-items:center;margin:0 0 10px}
-.scan .btn{flex:1;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
-.scan .btn:disabled{opacity:.6}
-.scan input{display:none}
-.car .sub{margin:10px 0 6px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:800;color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="top"><h1>أوتو أونلاين <small>Auto Online</small></h1><button id="menuBtn" class="menu" aria-label="الإعدادات" aria-expanded="false">☰</button></div>
-    <div class="scan">
-      <button type="button" class="btn" id="scanBtn">📷 صورة بطاقة السيارة</button>
-      <input type="file" id="scanFile" accept="image/*">
-    </div>
     <div class="vin">
       <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
       <button class="btn" id="decode">فك الشفرة</button>
@@ -387,118 +377,6 @@ $('find').oninput=e=>{
 
 function msg(text,warn){const m=$('msg');m.hidden=!text;m.textContent=text||'';m.className='msg'+(warn?' warn':'')}
 
-let cardInfo=null;
-function cardRows(){
-  if(!cardInfo)return [];
-  const c=cardInfo;
-  return [["الشركة",c.make],["الموديل",c.model],["سنة الصنع",c.year],["اللون",c.color],["رقم اللوحة",c.plate],["رقم المحرك",c.engine_no],["سعة المحرك",c.engine_cc],["الأسطوانات",c.cylinders],["الوقود",c.fuel],["الهيكل",c.body],["المقاعد",c.seats],["بلد الصنع",c.country],["انتهاء التسجيل",c.reg_expiry]].filter(r=>r[1]);
-}
-function shrinkImage(file,maxSide=1600){
-  return new Promise((ok,no)=>{
-    const img=new Image(), u=URL.createObjectURL(file);
-    img.onload=()=>{
-      const k=Math.min(1,maxSide/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
-      ok(c.toDataURL('image/jpeg',0.85));
-    };
-    img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('تعذر فتح الصورة'))};
-    img.src=u;
-  });
-}
-/* ── قراءة الرقم من الصورة داخل المتصفح (OCR مجاني بدون مفتاح) ── */
-let _tessP=null;
-function loadTess(){
-  if(window.Tesseract)return Promise.resolve();
-  return _tessP||(_tessP=new Promise((ok,no)=>{
-    const s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    s.onload=ok; s.onerror=()=>{_tessP=null;no(new Error('تعذر تحميل محرك القراءة، تأكد من الإنترنت'))};
-    document.head.appendChild(s);
-  }));
-}
-function enhance(file){
-  return new Promise((ok,no)=>{
-    const img=new Image(), u=URL.createObjectURL(file);
-    img.onload=()=>{
-      const k=Math.min(2.5,2400/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
-      const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
-      const d=x.getImageData(0,0,c.width,c.height), p=d.data, hist=new Array(256).fill(0);
-      for(let i=0;i<p.length;i+=4){const g=Math.round(p[i]*.3+p[i+1]*.59+p[i+2]*.11);p[i]=p[i+1]=p[i+2]=g;hist[g]++}
-      const tot=c.width*c.height; let lo=0,hi=255,a=0;
-      for(let i=0;i<256;i++){a+=hist[i];if(a>tot*.01){lo=i;break}}
-      a=0; for(let i=255;i>=0;i--){a+=hist[i];if(a>tot*.01){hi=i;break}}
-      const m=Math.max(1,hi-lo);
-      for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-lo)*255/m));p[i]=p[i+1]=p[i+2]=v}
-      x.putImageData(d,0,0); ok(c);
-    };
-    img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('تعذر فتح الصورة'))};
-    img.src=u;
-  });
-}
-const WMI_RE=/^(WDD|WDB|WDC|WDF|W1K|W1N|W1V|W1W|W1X|W1Y|WMX|4JG|55S|WBA|WBS|WBY|WBX|WB1|4US|5UX|5YM|5UM|WMW|WME|WP0|WVW|JTH|JN1|KMH|1HG|2HG|SAL|VF1)/;
-function vinCheck(v){
-  const t={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9};
-  const w=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2]; let s=0;
-  for(let i=0;i<17;i++){const c=v[i];s+=(/\d/.test(c)?+c:t[c])*w[i]}
-  const r=s%11; return v[8]===(r===10?'X':String(r));
-}
-function findVins(text){
-  const out=new Map(), T=String(text||'').toUpperCase();
-  [...T.split(/\n+/),T].forEach(l=>{
-    const s=l.replace(/[^A-Z0-9]/g,'').replace(/[OQ]/g,'0').replace(/I/g,'1');
-    for(let i=0;i+17<=s.length;i++){
-      const v=s.slice(i,i+17);
-      if(!/[A-Z]/.test(v)||!/\d/.test(v))continue;
-      let sc=0;
-      if(WMI_RE.test(v))sc=10; else if(s.length===17)sc=3;
-      if(!sc)continue;
-      if(vinCheck(v))sc+=5;
-      out.set(v,Math.max(out.get(v)||0,sc));
-    }
-  });
-  return [...out.entries()].sort((a,b)=>b[1]-a[1]);
-}
-async function ocrVin(file,onP){
-  await loadTess();
-  const cv=await enhance(file);
-  const worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}});
-  try{
-    for(const psm of ['11','6']){
-      await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789 -'});
-      const {data}=await worker.recognize(cv);
-      const f=findVins(data.text); if(f.length)return f[0][0];
-    }
-  }finally{await worker.terminate()}
-  return '';
-}
-$('scanBtn').onclick=()=>$('scanFile').click();
-$('scanFile').onchange=async e=>{
-  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f)return;
-  const btn=$('scanBtn'), label='📷 صورة بطاقة السيارة';
-  btn.disabled=true; btn.textContent='⏳ جاري قراءة الصورة...'; msg('');
-  let v='', why='';
-  try{ v=await ocrVin(f,p=>{btn.textContent='⏳ جاري القراءة '+p+'%'}) }catch(err){ why=err.message||'' }
-  cardInfo=null;
-  if(!v){
-    // محاولة اختيارية بالذكاء الاصطناعي إن كان متاحًا في السيرفر (لا يعتمد عليها)
-    try{
-      btn.textContent='⏳ محاولة أخرى...';
-      const dataUrl=await shrinkImage(f);
-      const j=await api('/api/vin/scan',{image:dataUrl,mime:'image/jpeg'});
-      if(j.vin){ v=j.vin; cardInfo=Object.values(j.card||{}).some(Boolean)?j.card:null; }
-    }catch(err){}
-  }
-  if(!v){ msg((why||'لم أستطع قراءة رقم الهيكل من الصورة')+'. صوّر الرقم عن قرب وبإضاءة جيدة، أو اكتبه يدويًا.',true); }
-  else{
-    $('vin').value=v;
-    if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)){ car=null; $('carBox').hidden=true; msg('قرأت الرقم: '+v+' لكنه غير مكتمل. صحّحه يدويًا ثم اضغط فك الشفرة.',true); }
-    else{ await decode(); msg('تأكد أن الرقم مطابق للبطاقة قبل المتابعة.',true); }
-  }
-  btn.disabled=false; btn.textContent=label;
-};
-
 async function decode(){
   vin=$('vin').value.trim().toUpperCase(); msg('');
   if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){msg('رقم الهيكل يجب أن يكون 17 خانة (بدون الحروف I و O و Q).');return}
@@ -518,11 +396,6 @@ function showCar(j){
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  const cr=cardRows();
-  if(cr.length){
-    const h3=document.createElement('div');h3.className='sub';h3.textContent='من بطاقة السيارة';h3.style.gridColumn='1/-1';dl.append(h3);
-    cr.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  }
   $('carBox').hidden=false;
 }
 const CX='8385bc3f429294b9a';
@@ -1137,7 +1010,6 @@ $('aiAuto').onclick=async()=>{
   btn.disabled=false; btn.textContent='🤖 بحث AI';
 };
 $('decode').onclick=decode;
-$('vin').addEventListener('input',()=>{if(cardInfo&&$('vin').value.trim().toUpperCase()!==String((car&&car.VIN)||''))cardInfo=null});
 $('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
 
 function listText(){
