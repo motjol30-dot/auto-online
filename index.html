@@ -60,10 +60,28 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .sites a{display:block;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 6px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;direction:ltr}
 .sites a:active{background:#fff4dc;border-color:var(--amber)}
 .note{margin:8px 2px 0;font-size:13.5px;color:var(--green);line-height:1.6}
+.air{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 0;background:#fff}
+.air .t{font-size:13.5px;line-height:1.5;margin-bottom:6px}
+.air .n{font:800 19px Tajawal,monospace;direction:ltr;text-align:right;letter-spacing:.5px}
+.air .s{font-size:13px;margin-top:2px;font-weight:700}
+.air .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.air .lk a{font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:4px 8px;text-decoration:none;direction:ltr}
+.air.green{border-color:#23895a;background:#eaf6ef}.air.green .s{color:#1b6b46}
+.air.yellow{border-color:#e0a800;background:#fff8e1}.air.yellow .s{color:#8a5a00}
+.air.red{border-color:#c0392b;background:#fdecea}.air.red .s{color:#a12d22}
+.air.wait .b{color:var(--mute);font-size:14px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.lnk{display:block;text-decoration:none;text-align:center}
+#aiPaste{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px monospace;resize:vertical}
 .vr{margin-top:10px}
 .vc{font-size:12.5px;font-weight:700;margin:6px 0 2px}
+.vl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.1)}
+.vl .nm{flex:1 0 100%;font-size:13px;font-weight:700;direction:ltr;text-align:right}
+.vl input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;font:700 14px Tajawal,monospace;direction:ltr;text-transform:uppercase;background:#fff}
+.vl .btn.s{padding:8px 12px;font-size:13px}
+.vl .vs{font-size:13px;font-weight:800;min-width:56px;text-align:center}
+.vs.ok{color:#1b6b46}.vs.bad{color:#a12d22}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .top h1,.top h2{margin:0;flex:1}
 .menu{background:transparent;border:1px solid #3b4756;color:#fff;border-radius:10px;width:42px;height:42px;font-size:20px;line-height:1}
@@ -76,62 +94,74 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chk{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:6px 0;font-weight:700;direction:ltr;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:var(--green);margin:0;flex:none}
+.btn.ready{background:var(--green);color:#fff}
+.out{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:14px;line-height:1.8;max-height:60vh;overflow:auto}
+.out.err{border-color:var(--red);color:var(--red)}
+#aiPaste2{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px Tajawal,sans-serif;margin-top:8px}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .sh2{font-size:13px;color:var(--mute);margin:10px 2px 4px}
+#aiReq,#aiReq2,#aiPaste,#aiPaste2{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13.5px Tajawal,sans-serif;line-height:1.7;margin-bottom:6px}
 .res{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
 .nr{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px;font-weight:700}
 .nr .nn{font:800 16px Tajawal,monospace;direction:ltr}
 .nr.green{border-color:#23895a;background:#eaf6ef;color:#1b6b46}
 .nr.yellow{border-color:#e0a800;background:#fff8e1;color:#8a5a00}
 .nr.red{border-color:#c0392b;background:#fdecea;color:#a12d22}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.chip2{border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--mute)}
-.chip2.e-ok{border-color:#23895a;background:#eaf6ef;color:#1b6b46}
-.chip2.e-fail{border-color:#c0392b;background:#fdecea;color:#a12d22}
-.chip2.e-empty{border-color:#e0a800;background:#fff8e1;color:#8a5a00}
+.res details{border:0;background:none;margin:8px 0 0}
+.res summary{padding:6px 0;font-size:13px;color:var(--mute);font-weight:500}
+.res .full{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.8;max-height:50vh;overflow:auto}
+.num{background:#fff3c4;border-radius:3px;padding:0 2px;font-weight:800}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
 .btn.dark{background:var(--ink);color:#fff}
+.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:340px}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+select.find{background:#fff}
 .barin{display:flex;gap:8px}.barin .btn{flex:1}
 .bar .btn.wa{background:#fff;color:#128c4a;border:2px solid #128c4a}
 .bar .btn.wa:disabled{background:#eef0f3;color:#98a2b3;border-color:#d0d5dd}
 .res .lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
 .res .lk a{font-size:12.5px;color:var(--ink);background:#f2f3f5;border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none;direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip2{border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--mute)}
+.chip2.e-ok{border-color:#23895a;background:#eaf6ef;color:#1b6b46}
+.chip2.e-fail{border-color:#c0392b;background:#fdecea;color:#a12d22}
+.chip2.e-empty{border-color:#e0a800;background:#fff8e1;color:#8a5a00}
+.vbtns{display:flex;gap:8px;align-items:center;margin-top:8px}
+.mini{background:transparent;border:1px solid #3b4756;color:#fff;border-radius:8px;padding:6px 14px;font:600 13px Tajawal,sans-serif;cursor:pointer}
+.vhint{font-size:12px;color:#aab4c2}
+#pasteBox{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:13.5px Tajawal,sans-serif;margin-bottom:8px}
+.extra{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.extra .full{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.8}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar div{max-width:480px;margin:0 auto}
 .bar .btn{width:100%;background:var(--green);color:#fff;font-size:16px}
 .bar .btn:disabled{background:#b8c0cc}
-
-.scan{display:flex;gap:8px;align-items:center;margin:0 0 10px}
-.scan .btn{flex:1;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
-.scan .btn:disabled{opacity:.6}
-.scan input{display:none}
-.car .sub{margin:10px 0 6px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:800;color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="top"><h1>أوتو أونلاين <small>Auto Online</small></h1><button id="menuBtn" class="menu" aria-label="الإعدادات" aria-expanded="false">☰</button></div>
-    <div class="scan">
-      <button type="button" class="btn" id="scanBtn">📷 صورة بطاقة السيارة</button>
-      <input type="file" id="scanFile" accept="image/*">
-    </div>
     <div class="vin">
       <input id="vin" maxlength="17" placeholder="رقم الهيكل (17 خانة)" inputmode="text" autocapitalize="characters" autocomplete="off" aria-label="رقم الهيكل VIN">
       <button class="btn" id="decode">فك الشفرة</button>
     </div>
+    <div class="vbtns"><button class="mini" id="infoCopy" aria-label="نسخ طلب معلومات السيارة">📋 نسخ</button><button class="mini" id="infoPaste" aria-label="لصق ملخص معلومات السيارة">📥 لصق</button><span class="vhint">معلومات السيارة الكاملة</span></div>
   </header>
+
+  <section id="infoWrap" hidden>
+    <div id="infoNote" class="note" role="status"></div>
+    <textarea id="infoCopyBox" readonly hidden rows="6" style="width:100%;margin:6px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px Tajawal,sans-serif"></textarea>
+  </section>
+
+  <section id="pasteArea" hidden>
+    <textarea id="pasteBox" rows="6" placeholder="الصق ملخص معلومات السيارة هنا"></textarea>
+    <div class="two"><button class="btn" id="pasteSave">حفظ</button><button class="btn alt" id="pasteCancel">إلغاء</button></div>
+  </section>
   <div id="msg" class="msg" role="status" hidden></div>
 
   <section id="carBox" hidden>
-    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl></div>
-  </section>
-
-  <section>
-    <div id="optWrap" style="position:relative;display:flex;gap:8px;align-items:center">
-      <input class="find" id="opts" style="margin:0;flex:1" placeholder="حزمة / أوبشن / بلد المواصفات (اختياري): AMG Line, M Sport, خليجي..." aria-label="حزمة أو أوبشن">
-      <button type="button" class="btn alt" id="optBtn" aria-expanded="false" style="white-space:nowrap">قائمة الأوبشن ▾</button>
-      <div id="optPanel" hidden style="position:absolute;top:100%;inset-inline-end:0;z-index:30;margin-top:6px;width:min(420px,100%);max-height:60vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px"></div>
-    </div>
+    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl><div id="extraBox" hidden></div><div class="sh2">مواقع للتحقق من باقي معلومات السيارة:</div><div id="carLinks" class="sites"></div></div>
   </section>
 
   <section>
@@ -150,9 +180,10 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
   <section>
     <button class="btn" id="aiAuto" hidden style="width:100%;margin-bottom:8px;background:var(--amber);color:#1c2530">🤖 بحث AI</button>
     <div id="autoStat" class="res" hidden></div>
-    <div id="copyNote" class="note" role="status" hidden></div>
     <div class="three"><button class="btn dark" id="ai1">بحث 1</button><button class="btn dark" id="ai2">بحث 2</button><button class="btn dark" id="ai3">بحث 3</button></div>
-    <button class="btn" id="copyPrompt" style="width:100%;margin-bottom:8px;background:var(--green);color:#fff;font-size:15px">📋 نسخ كل المعلومات للذكاء الاصطناعي</button>
+        <button class="btn" id="copyAll" style="width:100%;margin-bottom:8px;background:var(--green);color:#fff">📋 نسخ كل المعلومات للذكاء الاصطناعي</button>
+    <div id="copyNote" class="note" role="status" hidden></div>
+    <textarea id="copyBox" readonly hidden rows="6" style="width:100%;margin:6px 0 8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px Tajawal,sans-serif"></textarea>
     <button class="btn" id="search" style="width:100%">🔍 بحث</button>
   </section>
 
@@ -174,33 +205,24 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
   <div class="sheet-in">
     <div class="top"><h2>الإعدادات</h2><button class="btn s" id="sheetClose">إغلاق ✕</button></div>
 
-    <h3>0) قالب بيانات السيارة (يُضاف تلقائيًا فوق القالب الرئيسي)</h3>
-    <p class="hint">هذا القالب يُبنى من بيانات السيارة المفكوكة ويُضاف في أعلى الرسالة المنسوخة. يستخدم: {VIN} · [رقم الهيكل] · {CAR} · [السيارة] · [النوع والموديل والسنة والفئة] · {ENGINE} · [المحرك]. إذا تركته فارغًا لن يُضاف رأس تلقائي.</p>
-    <textarea id="cfgHeader" rows="6"></textarea>
-    <div class="two"><button class="btn" id="cfgHeaderOk">OK</button><button class="btn alt" id="cfgHeaderReset">استرجاع الأصلي</button></div>
-
     <h3>1) روابط البحث / الذكاء الاصطناعي</h3>
-    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3.</p>
-    <div class="presets" id="aiPresets">
-      <button type="button" class="btn s" data-url="https://chat.deepseek.com">DeepSeek</button>
-      <button type="button" class="btn s" data-url="https://chatgpt.com/">ChatGPT</button>
-      <button type="button" class="btn s" data-url="https://gemini.google.com/app">Gemini</button>
-      <button type="button" class="btn s" data-url="https://claude.ai/new">Claude</button>
-    </div>
+    <p class="hint">ضع في الخانات الثلاث روابط: بحث 1، بحث 2، بحث 3. عند الضغط على زر "بحث 1/2/3" يُفتح الرابط ويُنسخ الطلب الكامل. زر "📋 نسخ كل المعلومات" ينسخ الطلب فقط بدون فتح أي رابط (للاستخدام اليدوي في أي AI). وإن أردت أن يبحث الرابط تلقائيًا فاكتب داخله {q} (اسم القطعة والسيارة) أو {vin} (رقم الهيكل). وأزرار الذكاء الاصطناعي تحت تملأ الخانة التي تضغط عليها.</p>
+    <div class="presets" id="presets"></div>
     <div id="urlRows"></div>
     <div id="urlErr" class="hint" style="color:var(--red)" hidden></div>
     <button class="btn" id="urlsOk" style="width:100%">OK</button>
 
     <h3>2) الأمر الأول: البحث</h3>
-    <p class="hint">الصيغ المدعومة: {VIN} · [رقم الهيكل] · {CAR} · [السيارة] · {ENGINE} · [المحرك] · {PARTS} · [القطع] · {SITES} · {N} · {NSITES}. (يمكنك ترك قسم 1 فارغًا/مكررًا لأن الرأس سيتكفل به.)</p>
-    <textarea id="cfgCmd" rows="20"></textarea>
+    <p class="hint">يمكنك استخدام: {CAR} السيارة، {VIN} رقم الهيكل، {ENGINE} المحرك، {PARTS} القطع المختارة (مع الاتجاه واسمها في الكتالوج)، {SITES} المواقع المحددة، {RULES} قواعد الماركة (مرسيدس / BMW).</p>
+    <textarea id="cfgCmd" rows="12"></textarea>
     <div class="two"><button class="btn" id="cfgCmdOk">OK</button><button class="btn alt" id="cfgCmdReset">استرجاع الأصلي</button></div>
 
     <h3>3) الأمر الثاني: المطابقة</h3>
     <textarea id="cfgMatch" rows="3"></textarea>
     <div class="two"><button class="btn" id="cfgMatchOk">OK</button><button class="btn alt" id="cfgMatchReset">استرجاع الأصلي</button></div>
 
-    <h3>4) المواقع الـ30 (ثابتة)</h3>
+    <h3>4) المواقع الـ18 (ثابتة)</h3>
+    <p class="hint">المحدَّد فقط يُرسل للذكاء الاصطناعي. حدّد الكل أو موقعًا واحدًا فقط.</p>
     <div class="two"><button class="btn s" id="allOn">تحديد الكل</button><button class="btn s" id="allOff">إلغاء الكل</button></div>
     <div id="siteChecks"></div>
   </div>
@@ -209,135 +231,281 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 <div class="bar" hidden><div class="barin"><button class="btn" id="copy" disabled>نسخ القائمة</button><button class="btn wa" id="wa" disabled>واتساب</button></div></div>
 
 <script>
-const d=(ar,en,...ds)=>({ar,en,ds});
+// [Libyan name shown on screen, official catalog name (English) sent in the request]
 const GROUPS=[
-["الواجهة الأمامية والهيكل",[
-d("غطاء محرك أمامي (كبوت)","Hood Panel / Bonnet (Main Panel Only - Not Hinges or Latch)",""),
-d("مفصلات الكبوت يسار (شارنيرة كبوت يسار)","Front Left Hood Hinge Assembly (Driver Side LHD)",""),
-d("مفصلات الكبوت يمين (شارنيرة كبوت يمين)","Front Right Hood Hinge Assembly (Passenger Side LHD)",""),
-d("خيط / كابل فتح الكبوت (الأمامي - من القفل)","Front Hood Release Cable (Front Section - From Latch)",""),
-d("خيط / كابل فتح الكبوت الخلفي (من المقبض)","Rear Hood Release Cable (Rear Section - To Interior Handle)",""),
-d("مقبض فتح الكبوت داخل السيارة","Interior Hood Release Handle Lever",""),
-d("قفل غطاء المحرك الأمامي (قفل الكبوت)","Front Hood Latch Lock Assembly (Hood Lock - State Quantity per Car)",""),
-d("رفرف أمامي يسار (جهة السائق)","Front Left Fender / Wing / Side Panel (Driver Side LHD - Main Panel Only)",""),
-d("رفرف أمامي يمين (جهة الراكب)","Front Right Fender / Wing / Side Panel (Passenger Side LHD - Main Panel Only)",""),
-d("صدام أمامي كامل (براونتي أمامي)","Front Bumper Cover / Fascia / Trim (Main Upper Body Only - Not Lower Lip or Grille)",""),
-d("الشفة السفلية للصدام الأمامي (سبويلر أمامي)","Front Bumper Lower Lip / Spoiler / Valance (Lower Section Only)",""),
-d("مسكارينا أمامية (شبك أمامي علوي)","Front Upper Radiator Grille / Kidney Grille (Main Center Grille Only)",""),
-d("فلاتوري أمامي (شبك صدام سفلي)","Front Bumper Lower Grille / Center Mesh Insert",""),
-d("صدام الألمنيوم الداخلي (جسر صدام أمامي)","Front Bumper Reinforcement Bar / Impact Beam / Absorber Carrier (Aluminum/Steel Core)",""),
-d("ممتص صدمات البراونتي (الفلين خلف الصدام)","Front Bumper Energy Absorber Foam / Styrofoam Impact Pad",""),
-d("قاعدة اللوحة الأمامية (حامل البلاكة)","Front License Plate Bracket / Holder",""),
-d("الصدر الأمامي (حامل الواجهة والردياتيرات)","Front Radiator Support / Core Support / Front End Carrier",""),
-d("قاعدة حاملة الردياتيرات (جسر سفلي للردياتير)","Lower Radiator Support Bracket / Crossmember Carrier",""),
-d("أرجل / عوارض الشاسيه الأمامية (لونجيرون يسار)","Front Left Frame Rail / Side Member Longitudinal Extension (Driver Side LHD)",""),
-d("أرجل / عوارض الشاسيه الأمامية (لونجيرون يمين)","Front Right Frame Rail / Side Member Longitudinal Extension (Passenger Side LHD)","")]],
-["الإنارة والحساسات وقواعد التثبيت الأمامية",[
-d("نور أمامي يسار (فنار يسار)","Front Left Headlight / Headlamp Assembly (Driver Side LHD)",""),
-d("نور أمامي يمين (فنار يمين)","Front Right Headlight / Headlamp Assembly (Passenger Side LHD)",""),
-d("قاعدة تثبيت الفنار يسار","Front Left Headlight Mounting Bracket / Support (Driver Side LHD)",""),
-d("قاعدة تثبيت الفنار يمين","Front Right Headlight Mounting Bracket / Support (Passenger Side LHD)",""),
-d("قاعدة تثبيت البراونتي (الصدام) يسار","Front Left Bumper Retainer Bracket / Guide / Slide (Driver Side LHD)",""),
-d("قاعدة تثبيت البراونتي (الصدام) يمين","Front Right Bumper Retainer Bracket / Guide / Slide (Passenger Side LHD)",""),
-d("بروجيكتور / كشاف ضباب أمامي يسار","Front Left Fog Light / Fog Lamp Assembly (Driver Side LHD)",""),
-d("بروجيكتور / كشاف ضباب أمامي يمين","Front Right Fog Light / Fog Lamp Assembly (Passenger Side LHD)",""),
-d("فريجو / غطاء كشاف الضباب يسار","Front Left Fog Light Bezel / Cover Trim (Driver Side LHD)",""),
-d("فريجو / غطاء كشاف الضباب يمين","Front Right Fog Light Bezel / Cover Trim (Passenger Side LHD)",""),
-d("رشاش مياه الفنارات يسار (مضخة غسيل الأنوار)","Front Left Headlight Washer Nozzle Jet Actuator (Driver Side LHD)",""),
-d("رشاش مياه الفنارات يمين (مضخة غسيل الأنوار)","Front Right Headlight Washer Nozzle Jet Actuator (Passenger Side LHD)",""),
-d("حساسات الصدام الأمامي (حساس الباركينج)","Front Parking Aid Sensor / PDC Ultrasonic Sensor",""),
-d("رادار المسافة الأمامي (حساس الديسترونيك)","Front Adaptive Cruise Control / Distance Radar Sensor",""),
-d("كاميرا أمامية (كاميرا الشبك / 360)","Front Surround View / Grille Camera Assembly","")]],
+["الهيكل الخارجي (كل قطع الجسم والصدامات والأبواب)",[
+	["غطاء محرك أمامي (كبوت)", "Hood Panel / Bonnet (Main Panel Only - Not Hinges or Latch)"],
+	["مفصلات الكبوت يسار (جهة السائق) (شارنيرة كبوت)", "Front Left Hood Hinge Assembly (Driver Side LHD)"],
+	["مفصلات الكبوت يمين (جهة الراكب) (شارنيرة كبوت)", "Front Right Hood Hinge Assembly (Passenger Side LHD)"],
+	["خيط / كابل فتح الكبوت", "Front Hood Release Cable Assembly"],
+	["قفل غطاء المحرك الأمامي (قفل الكبوت)", "Front Hood Latch Lock Assembly (Main Center Latch)"],
+	["مستوري الكبوت يسار (جهة السائق) (ماص / ذراع رفع الكبوت)", "Front Left Hood Lift Support Gas Strut (Driver Side LHD)"],
+	["مستوري الكبوت يمين (جهة الراكب) (ماص / ذراع رفع الكبوت)", "Front Right Hood Lift Support Gas Strut (Passenger Side LHD)"],
+	["عازل حرارة وصوت الكبوت (فرش الكبوت)", "Hood Insulation Pad / Heat Sound Deadener Liner"],
+	["جلدة / مطاط الكبوت الأمامية (مطاط الردياتير العلوي)", "Front Radiator Upper Seal / Hood Rubber Weatherstrip"],
+	["شبك حوض المساحات (غطاء بلاستيك تحت الزجاج الأمامي)", "Water Deflector / Windshield Cowl Panel Cover (Plastic Trim Under Windshield)"],
+	["رفرف أمامي يسار (جهة السائق)", "Front Left Fender / Wing / Side Panel (Driver Side LHD - Main Panel Only)"],
+	["رفرف أمامي يمين (جهة الراكب)", "Front Right Fender / Wing / Side Panel (Passenger Side LHD - Main Panel Only)"],
+	["فيبر الرفرف الأمامي يسار (جهة السائق) (هلال قوس العجلة البلاستيك)", "Front Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)"],
+	["فيبر الرفرف الأمامي يمين (جهة الراكب) (هلال قوس العجلة البلاستيك)", "Front Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)"],
+	["كرنيش الرفرف العلوي يسار (جهة السائق) (شريط تجميل أعلى الرفرف)", "Front Left Fender Upper Molding Trim Strip (Driver Side LHD)"],
+	["كرنيش الرفرف العلوي يمين (جهة الراكب) (شريط تجميل أعلى الرفرف)", "Front Right Fender Upper Molding Trim Strip (Passenger Side LHD)"],
+	["فتحة هواء الرفرف الجانبية يسار (جهة السائق) (خياشيم الرفرف)", "Front Left Fender Side Vent / Gill Trim (Driver Side LHD)"],
+	["فتحة هواء الرفرف الجانبية يمين (جهة الراكب) (خياشيم الرفرف)", "Front Right Fender Side Vent / Gill Trim (Passenger Side LHD)"],
+	["رفرف خلفي يسار (جهة السائق) (كوارتر بانل)", "Rear Left Quarter Panel / Rear Fender (Driver Side LHD)"],
+	["رفرف خلفي يمين (جهة الراكب) (كوارتر بانل)", "Rear Right Quarter Panel / Rear Fender (Passenger Side LHD)"],
+	["فيبر الرفرف الخلفي يسار (جهة السائق) (هلال قوس العجلة البلاستيك)", "Rear Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)"],
+	["فيبر الرفرف الخلفي يمين (جهة الراكب) (هلال قوس العجلة البلاستيك)", "Rear Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)"],
+	["صدام أمامي علوي كامل (براونتي أمامي - الجزء العلوي)", "Upper Front Bumper Trim Cover / Fascia (Main Upper Body Only - Not Lower Lip or Grille)"],
+	["الشفة السفلية للصدام الأمامي (سبويلر أمامي)", "Front Bumper Lower Lip / Spoiler / Valance (Lower Section Only)"],
+	["مسكارينا أمامية (شبك أمامي علوي)", "Front Upper Radiator Grille / Kidney Grille (Main Center Grille Only)"],
+	["إطار المسكارينا الكروم", "Front Grille Chrome Frame Trim Molding"],
+	["فلاتوري أمامي (شبك الصدام السفلي - الوسط)", "Front Bumper Lower Center Grille / Mesh Insert"],
+	["شبك الصدام السفلي الجانبي يسار (جهة السائق) (فتحة هواء الزاوية)", "Front Left Bumper Lower Side Grille / Air Intake Corner Grille (Driver Side LHD)"],
+	["شبك الصدام السفلي الجانبي يمين (جهة الراكب) (فتحة هواء الزاوية)", "Front Right Bumper Lower Side Grille / Air Intake Corner Grille (Passenger Side LHD)"],
+	["مجرى هواء الفرامل في الصدام يسار (جهة السائق)", "Front Left Bumper Brake Air Duct / Cooling Duct (Driver Side LHD)"],
+	["مجرى هواء الفرامل في الصدام يمين (جهة الراكب)", "Front Right Bumper Brake Air Duct / Cooling Duct (Passenger Side LHD)"],
+	["غطاء خطاف السحب الأمامي (غطاء الجر)", "Front Bumper Tow Hook Eye Cover Cap"],
+	["قاعدة تثبيت الصدام الأمامي الجانبية يسار (جهة السائق)", "Front Left Bumper Retainer Bracket / Guide / Slide (Driver Side LHD)"],
+	["قاعدة تثبيت الصدام الأمامي الجانبية يمين (جهة الراكب)", "Front Right Bumper Retainer Bracket / Guide / Slide (Passenger Side LHD)"],
+	["حامل الصدام الأمامي العلوي (وسط)", "Front Bumper Upper Center Support Bracket"],
+	["جسر الصدام الأمامي الداخلي (ألمنيوم / حديد)", "Front Bumper Reinforcement Bar / Impact Beam / Absorber Carrier (Aluminum/Steel Core)"],
+	["فلين الصدام الأمامي (ممتص الصدمات خلف البراونتي)", "Front Bumper Energy Absorber Foam / Styrofoam Impact Pad"],
+	["قاعدة اللوحة الأمامية (حامل البلاكة)", "Front License Plate Bracket / Holder"],
+	["شعار أمامي (النجمة / اللوغو)", "Front Emblem / Badge / Logo"],
+	["الصدر الأمامي (حامل الواجهة والردياتيرات)", "Front Radiator Support / Core Support / Front End Carrier"],
+	["قاعدة حاملة الردياتيرات (جسر سفلي)", "Lower Radiator Support Bracket / Crossmember Carrier"],
+	["لونجيرون أمامي يسار (جهة السائق) (عارضة الشاسيه)", "Front Left Frame Rail / Side Member Longitudinal Extension (Driver Side LHD)"],
+	["لونجيرون أمامي يمين (جهة الراكب) (عارضة الشاسيه)", "Front Right Frame Rail / Side Member Longitudinal Extension (Passenger Side LHD)"],
+	["صدام خلفي علوي كامل (براونتي خلفي - الجزء العلوي)", "Upper Rear Bumper Cover / Fascia (Main Upper Body Only - Not Lower Diffuser)"],
+	["الشفة السفلية للصدام الخلفي (دفيوزر)", "Rear Bumper Lower Diffuser / Valance / Lower Cover"],
+	["جسر الصدام الخلفي الداخلي", "Rear Bumper Reinforcement Bar / Impact Beam"],
+	["فلين الصدام الخلفي (ممتص الصدمات)", "Rear Bumper Energy Absorber Foam / Styrofoam Impact Pad"],
+	["قاعدة تثبيت الصدام الخلفي الجانبية يسار (جهة السائق)", "Rear Left Bumper Side Bracket / Guide / Slide (Driver Side LHD)"],
+	["قاعدة تثبيت الصدام الخلفي الجانبية يمين (جهة الراكب)", "Rear Right Bumper Side Bracket / Guide / Slide (Passenger Side LHD)"],
+	["عاكس الصدام الخلفي يسار (جهة السائق) (ريفلكتور)", "Rear Left Bumper Reflector Lens (Driver Side LHD)"],
+	["عاكس الصدام الخلفي يمين (جهة الراكب) (ريفلكتور)", "Rear Right Bumper Reflector Lens (Passenger Side LHD)"],
+	["غطاء خطاف السحب الخلفي (غطاء الجر)", "Rear Bumper Tow Hook Eye Cover Cap"],
+	["قاعدة اللوحة الخلفية (حامل البلاكة)", "Rear License Plate Bracket / Holder"],
+	["شعار خلفي (اللوغو / كتابة الموديل)", "Rear Emblem / Badge / Logo"],
+	["باب أمامي يسار (جهة السائق)", "Front Left Door Shell / Panel (Driver Side LHD - Bare Door)"],
+	["باب أمامي يمين (جهة الراكب)", "Front Right Door Shell / Panel (Passenger Side LHD - Bare Door)"],
+	["باب خلفي يسار (جهة السائق)", "Rear Left Door Shell / Panel (Driver Side LHD - Bare Door)"],
+	["باب خلفي يمين (جهة الراكب)", "Rear Right Door Shell / Panel (Passenger Side LHD - Bare Door)"],
+	["مقبض باب خارجي أمامي يسار (جهة السائق)", "Front Left Exterior Door Handle Assembly (Driver Side LHD)"],
+	["مقبض باب خارجي أمامي يمين (جهة الراكب)", "Front Right Exterior Door Handle Assembly (Passenger Side LHD)"],
+	["مقبض باب خارجي خلفي يسار (جهة السائق)", "Rear Left Exterior Door Handle Assembly (Driver Side LHD)"],
+	["مقبض باب خارجي خلفي يمين (جهة الراكب)", "Rear Right Exterior Door Handle Assembly (Passenger Side LHD)"],
+	["غطاء مقبض الباب الخارجي أمامي يسار (جهة السائق)", "Front Left Exterior Door Handle Cover Cap (Driver Side LHD)"],
+	["غطاء مقبض الباب الخارجي أمامي يمين (جهة الراكب)", "Front Right Exterior Door Handle Cover Cap (Passenger Side LHD)"],
+	["قفل الباب الأمامي يسار (جهة السائق) (كالون)", "Front Left Door Lock Latch Actuator (Driver Side LHD)"],
+	["قفل الباب الأمامي يمين (جهة الراكب) (كالون)", "Front Right Door Lock Latch Actuator (Passenger Side LHD)"],
+	["مفصلات الباب الأمامي يسار (جهة السائق) (شارنيرة الباب)", "Front Left Door Hinge Upper Lower Set (Driver Side LHD)"],
+	["مفصلات الباب الأمامي يمين (جهة الراكب) (شارنيرة الباب)", "Front Right Door Hinge Upper Lower Set (Passenger Side LHD)"],
+	["ماسك الباب الأمامي يسار (جهة السائق) (مثبت فتح الباب)", "Front Left Door Check Strap / Door Stop (Driver Side LHD)"],
+	["ماسك الباب الأمامي يمين (جهة الراكب) (مثبت فتح الباب)", "Front Right Door Check Strap / Door Stop (Passenger Side LHD)"],
+	["جلدة مطاط الباب الأمامي يسار (جهة السائق)", "Front Left Door Seal Rubber Weatherstrip (Driver Side LHD)"],
+	["جلدة مطاط الباب الأمامي يمين (جهة الراكب)", "Front Right Door Seal Rubber Weatherstrip (Passenger Side LHD)"],
+	["جلدة مطاط الباب الخلفي يسار (جهة السائق)", "Rear Left Door Seal Rubber Weatherstrip (Driver Side LHD)"],
+	["جلدة مطاط الباب الخلفي يمين (جهة الراكب)", "Rear Right Door Seal Rubber Weatherstrip (Passenger Side LHD)"],
+	["كرنيش الباب الأمامي يسار (جهة السائق) (شريط الكروم تحت الزجاج)", "Front Left Door Window Belt Molding Trim (Driver Side LHD)"],
+	["كرنيش الباب الأمامي يمين (جهة الراكب) (شريط الكروم تحت الزجاج)", "Front Right Door Window Belt Molding Trim (Passenger Side LHD)"],
+	["كرنيش الباب الخلفي يسار (جهة السائق) (شريط الكروم تحت الزجاج)", "Rear Left Door Window Belt Molding Trim (Driver Side LHD)"],
+	["كرنيش الباب الخلفي يمين (جهة الراكب) (شريط الكروم تحت الزجاج)", "Rear Right Door Window Belt Molding Trim (Passenger Side LHD)"],
+	["شريط حماية الباب الأمامي يسار (جهة السائق) (مطاط جانبي)", "Front Left Door Lower Side Protective Molding (Driver Side LHD)"],
+	["شريط حماية الباب الأمامي يمين (جهة الراكب) (مطاط جانبي)", "Front Right Door Lower Side Protective Molding (Passenger Side LHD)"],
+	["مرآة جانبية يسار (جهة السائق)", "Left Side Door Mirror / Wing Mirror Assembly (Driver Side LHD)"],
+	["مرآة جانبية يمين (جهة الراكب)", "Right Side Door Mirror / Wing Mirror Assembly (Passenger Side LHD)"],
+	["زجاج المرآة الجانبية يسار (جهة السائق)", "Left Side Door Mirror Glass (Driver Side LHD)"],
+	["زجاج المرآة الجانبية يمين (جهة الراكب)", "Right Side Door Mirror Glass (Passenger Side LHD)"],
+	["غطاء المرآة الجانبية يسار (جهة السائق) (قشرة المرآة)", "Left Side Door Mirror Cap Cover (Driver Side LHD)"],
+	["غطاء المرآة الجانبية يمين (جهة الراكب) (قشرة المرآة)", "Right Side Door Mirror Cap Cover (Passenger Side LHD)"],
+	["مثلث قاعدة المرآة يسار (جهة السائق)", "Left Side Door Mirror Base Triangle Trim Cover (Driver Side LHD)"],
+	["مثلث قاعدة المرآة يمين (جهة الراكب)", "Right Side Door Mirror Base Triangle Trim Cover (Passenger Side LHD)"],
+	["عتبة الأبواب الجانبية يسار (جهة السائق) (مارشابيي)", "Left Side Rocker Panel Molding / Door Sill Cover / Side Skirt (Driver Side LHD)"],
+	["عتبة الأبواب الجانبية يمين (جهة الراكب) (مارشابيي)", "Right Side Rocker Panel Molding / Door Sill Cover / Side Skirt (Passenger Side LHD)"],
+	["واقي طين أمامي يسار (جهة السائق) (مادجارد)", "Front Left Mud Flap / Splash Guard (Driver Side LHD)"],
+	["واقي طين أمامي يمين (جهة الراكب) (مادجارد)", "Front Right Mud Flap / Splash Guard (Passenger Side LHD)"],
+	["واقي طين خلفي يسار (جهة السائق) (مادجارد)", "Rear Left Mud Flap / Splash Guard (Driver Side LHD)"],
+	["واقي طين خلفي يمين (جهة الراكب) (مادجارد)", "Rear Right Mud Flap / Splash Guard (Passenger Side LHD)"],
+	["باب خزان الوقود (غطاء البنزين الخارجي)", "Fuel Filler Door Flap Cover"],
+	["كرنيش السقف يسار (جهة السائق) (شريط جانب السقف)", "Left Roof Rail Molding / Roof Drip Trim (Driver Side LHD)"],
+	["كرنيش السقف يمين (جهة الراكب) (شريط جانب السقف)", "Right Roof Rail Molding / Roof Drip Trim (Passenger Side LHD)"],
+	["هوائي السقف (شارك فن)", "Roof Antenna / Shark Fin Antenna"],
+	["كوفني خلفي (باب الشنطة)", "Trunk Lid / Tailgate / Boot Lid (Main Panel Only)"],
+	["قفل باب الشنطة الخلفي (قفل الكوفني)", "Rear Trunk Lid / Tailgate Lock Latch Actuator Assembly"],
+	["مفصلات الكوفني يسار (جهة السائق) (شارنيرة الشنطة)", "Rear Left Trunk Lid Hinge (Driver Side LHD)"],
+	["مفصلات الكوفني يمين (جهة الراكب) (شارنيرة الشنطة)", "Rear Right Trunk Lid Hinge (Passenger Side LHD)"],
+	["مستوري / سيرورة الكوفني يسار (جهة السائق) (مساعد الشنطة)", "Rear Left Trunk Lid / Tailgate Lift Support Gas Strut (Driver Side LHD)"],
+	["مستوري / سيرورة الكوفني يمين (جهة الراكب) (مساعد الشنطة)", "Rear Right Trunk Lid / Tailgate Lift Support Gas Strut (Passenger Side LHD)"],
+	["جلدة مطاط الكوفني (مطاط الشنطة)", "Trunk Lid Seal Rubber Weatherstrip"],
+	["سبويلر الكوفني (جناح الشنطة)", "Rear Trunk Lid Spoiler / Lip Spoiler"],
+	["ذراع مساحة الزجاج الأمامي يسار (جهة السائق)", "Front Left Windshield Wiper Arm (Driver Side LHD)"],
+	["ذراع مساحة الزجاج الأمامي يمين (جهة الراكب)", "Front Right Windshield Wiper Arm (Passenger Side LHD)"],
+	["موتور المساحات الأمامي", "Front Windshield Wiper Motor"],
+	["ناقل حركة المساحات (ميكانيزم المساحات)", "Front Windshield Wiper Linkage Transmission"],
+	["موتور وذراع مساحة الزجاج الخلفي", "Rear Window Wiper Motor and Arm"]
+]],
 ["منظومة التبريد والهواء والتكييف",[
-d("ردياتير المياه (تبريد المحرك)","Engine Coolant Radiator Assembly (Main Water Radiator)",""),
-d("ردياتير المكيف (كندنسر)","A/C Condenser Assembly (Air Conditioning Radiator)",""),
-d("ردياتير التيربو (إنتركولر)","Intercooler / Charge Air Cooler (Turbo Radiator)",""),
-d("ردياتير إضافي (تبريد زيت القير / تبريد إضافي)","Auxiliary Radiator / Transmission Oil Cooler / Secondary Cooler",""),
-d("فنتيلاتوري / مروحة التبريد (مروحة الردياتير كاملة)","Radiator Cooling Fan Assembly with Shroud and Motor",""),
-d("مجرى الهواء / بوق الهواء للردياتير","Front Radiator Air Duct / Air Guide Deflector Shroud",""),
-d("قربة ماء الردياتير (قربة التبريد الاحتياطية)","Engine Coolant Expansion Tank / Overflow Reservoir",""),
-d("قربة ماء المساحات (قربة الزجاج الأمامي)","Windshield Washer Fluid Reservoir Tank",""),
-d("جعبة فلتر الهواء (صندوق مصفاة الهواء)","Engine Air Cleaner Filter Box Housing Assembly",""),
-d("كمبروسر المكيف (مضخة الفريون)","A/C Compressor Assembly with Clutch",""),
-d("مواسير / أنابيب المكيف (ليات الفريون)","A/C Refrigerant Discharge / Suction Hose Pipe Line",""),
-d("دينامو الشحن (مولد الكهرباء)","Alternator / Generator Assembly",""),
-d("مضخة المياه (بومبة الماء)","Engine Water Pump Assembly",""),
-d("كلاكس / زامور السيارة","Front Horn Assembly (High / Low Tone)","")]],
-["الأبواب والمرايا والهيكل الجانبي والخلفي",[
-d("مرآة جانبية يسار (جهة السائق)","Left Side Door Mirror / Wing Mirror Assembly (Driver Side LHD)",""),
-d("مرآة جانبية يمين (جهة الراكب)","Right Side Door Mirror / Wing Mirror Assembly (Passenger Side LHD)",""),
-d("باب أمامي يسار (جهة السائق)","Front Left Door Shell / Panel (Driver Side LHD - Bare Door)",""),
-d("باب أمامي يمين (جهة الراكب)","Front Right Door Shell / Panel (Passenger Side LHD - Bare Door)",""),
-d("باب خلفي يسار","Rear Left Door Shell / Panel (Driver Side LHD - Bare Door)",""),
-d("باب خلفي يمين","Rear Right Door Shell / Panel (Passenger Side LHD - Bare Door)",""),
-d("مقبض باب خارجي أمامي يسار","Front Left Exterior Door Handle Assembly (Driver Side LHD)",""),
-d("مقبض باب خارجي أمامي يمين","Front Right Exterior Door Handle Assembly (Passenger Side LHD)",""),
-d("مقبض باب خارجي خلفي يسار","Rear Left Exterior Door Handle Assembly (Driver Side LHD)",""),
-d("مقبض باب خارجي خلفي يمين","Rear Right Exterior Door Handle Assembly (Passenger Side LHD)",""),
-d("عتبة الأبواب الجانبية يسار (مارشابيي يسار)","Left Side Rocker Panel Molding / Side Skirt Cover (Driver Side LHD)",""),
-d("عتبة الأبواب الجانبية يمين (مارشابيي يمين)","Right Side Rocker Panel Molding / Side Skirt Cover (Passenger Side LHD)",""),
-d("كوفني خلفي (باب الشنطة)","Trunk Lid / Tailgate / Boot Lid (Main Panel Only)",""),
-d("قفل باب الشنطة الخلفي (قفل الكوفني)","Rear Trunk Lid / Tailgate Lock Latch Actuator Assembly",""),
-d("مستوري / سيرورة الكوفني يسار (مساعد الشنطة)","Rear Left Trunk Lid / Tailgate Lift Support Gas Strut (Driver Side LHD)",""),
-d("مستوري / سيرورة الكوفني يمين (مساعد الشنطة)","Rear Right Trunk Lid / Tailgate Lift Support Gas Strut (Passenger Side LHD)",""),
-d("صدام خلفي علوي كامل (براونتي خلفي)","Upper Rear Bumper Cover / Fascia / Trim (Main Upper Body Only - Not Lower Diffuser)",""),
-d("الشفة السفلية للصدام الخلفي (دفيوزر)","Rear Bumper Lower Diffuser / Valance / Lower Cover",""),
-d("رفرف خلفي يسار (كوارتر بانل)","Rear Left Quarter Panel / Rear Fender (Driver Side LHD)",""),
-d("رفرف خلفي يمين (كوارتر بانل)","Rear Right Quarter Panel / Rear Fender (Passenger Side LHD)",""),
-d("هلال الرفرف أمامي يسار (فيبر قوس العجلة)","Front Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)",""),
-d("هلال الرفرف أمامي يمين (فيبر قوس العجلة)","Front Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)",""),
-d("هلال الرفرف خلفي يسار (فيبر قوس العجلة)","Rear Left Wheel Arch Molding / Fender Flare Trim (Driver Side LHD)",""),
-d("هلال الرفرف خلفي يمين (فيبر قوس العجلة)","Rear Right Wheel Arch Molding / Fender Flare Trim (Passenger Side LHD)","")]],
-["الإنارة الخلفية (الاستوبات) والزجاج",[
-d("استوب خلفي ثابت (الركن الخارجي) يسار","Rear Left Outer Tail Light / Quarter Panel Lamp Assembly (Driver Side LHD - Fixed Body)",""),
-d("استوب خلفي ثابت (الركن الخارجي) يمين","Rear Right Outer Tail Light / Quarter Panel Lamp Assembly (Passenger Side LHD - Fixed Body)",""),
-d("استوب خلفي متحرك (الداخلي في الكوفني) يسار","Rear Left Inner Tail Light / Trunk Lid Lamp Assembly (Driver Side LHD)",""),
-d("استوب خلفي متحرك (الداخلي في الكوفني) يمين","Rear Right Inner Tail Light / Trunk Lid Lamp Assembly (Passenger Side LHD)",""),
-d("الزجاج الأمامي (البرابريز)","Front Windshield Glass / Windscreen Assembly",""),
-d("زجاج الشنطة الخلفي (زجاج الكوفني)","Rear Window Glass / Backglass / Heated Tailgate Glass",""),
-d("زجاج باب أمامي يسار","Front Left Door Window Glass (Driver Side LHD)",""),
-d("زجاج باب أمامي يمين","Front Right Door Window Glass (Passenger Side LHD)",""),
-d("زجاج باب خلفي يسار","Rear Left Door Window Glass (Driver Side LHD)",""),
-d("زجاج باب خلفي يمين","Rear Right Door Window Glass (Passenger Side LHD)","")]],
-["الواقيات السفلية وبطانات الرفارف (واقي القومة)",[
-d("واقي القومة أمامي يسار (بطانة رفرف)","Front Left Wheel Arch Liner / Fender Splash Shield (Driver Side LHD)",""),
-d("واقي القومة أمامي يمين (بطانة رفرف)","Front Right Wheel Arch Liner / Fender Splash Shield (Passenger Side LHD)",""),
-d("واقي القومة خلفي يسار (بطانة رفرف)","Rear Left Wheel Arch Liner / Fender Splash Shield (Driver Side LHD)",""),
-d("واقي القومة خلفي يمين (بطانة رفرف)","Rear Right Wheel Arch Liner / Fender Splash Shield (Passenger Side LHD)",""),
-d("واقي المحرك السفلي (صفيحة حماية أسفل المحرك)","Lower Engine Splash Shield / Underbody Undercover Skid Plate",""),
-d("واقي المحرك العلوي (غطاء تجميل المحرك)","Upper Engine Cosmetic Cover / Acoustic Engine Hood Cover","")]],
-["منظومة التعليق والعفشة والفرامل (جهة العجلة)",[
-d("الشجرة / الفوزي أمامي يسار (حامل الهوب والرمان)","Front Left Steering Knuckle / Wheel Hub Carrier / Upright (Driver Side LHD)",""),
-d("الشجرة / الفوزي أمامي يمين (حامل الهوب والرمان)","Front Right Steering Knuckle / Wheel Hub Carrier / Upright (Passenger Side LHD)",""),
-d("الفرشيلة / المقص السفلي أمامي يسار","Front Left Lower Control Arm / Wishbone / Track Control Arm (Driver Side LHD)",""),
-d("الفرشيلة / المقص السفلي أمامي يمين","Front Right Lower Control Arm / Wishbone / Track Control Arm (Passenger Side LHD)",""),
-d("الكروشيرة / الكوبلن (عكس الدوران) أمامي يسار","Front Left CV Axle Shaft / Drive Shaft Assembly (Driver Side LHD)",""),
-d("الكروشيرة / الكوبلن (عكس الدوران) أمامي يمين","Front Right CV Axle Shaft / Drive Shaft Assembly (Passenger Side LHD)",""),
-d("مستوري / مساعد أمامي يسار (سسبنشن)","Front Left Shock Absorber / Suspension Strut Assembly (Driver Side LHD)",""),
-d("مستوري / مساعد أمامي يمين (سسبنشن)","Front Right Shock Absorber / Suspension Strut Assembly (Passenger Side LHD)",""),
-d("مسامير الميزان أمامي يسار (تيرانتو)","Front Left Stabilizer Sway Bar End Link (Driver Side LHD)",""),
-d("مسامير الميزان أمامي يمين (تيرانتو)","Front Right Stabilizer Sway Bar End Link (Passenger Side LHD)",""),
-d("ذراع التوجيه / روتيل الدركسيون يسار","Front Left Steering Tie Rod End Assembly (Driver Side LHD)",""),
-d("ذراع التوجيه / روتيل الدركسيون يمين","Front Right Steering Tie Rod End Assembly (Passenger Side LHD)",""),
-d("علبة الدركسيون (كريماييرا / دودة التوجيه)","Steering Gear Rack and Pinion Assembly (LHD)",""),
-d("ديسك الفرامل الأمامي يسار (طنبور)","Front Left Brake Disc Rotor (Driver Side LHD)",""),
-d("ديسك الفرامل الأمامي يمين (طنبور)","Front Right Brake Disc Rotor (Passenger Side LHD)",""),
-d("كاليبر الفرامل الأمامي يسار (بينسا)","Front Left Brake Caliper Assembly (Driver Side LHD)",""),
-d("كاليبر الفرامل الأمامي يمين (بينسا)","Front Right Brake Caliper Assembly (Passenger Side LHD)","")]],
+	["ردياتير المياه (تبريد المحرك)", "Engine Coolant Radiator Assembly (Main Water Radiator)"],
+	["ردياتير المكيف (كندنسر)", "A/C Condenser Assembly (Air Conditioning Radiator)"],
+	["ردياتير التيربو (إنتركولر)", "Intercooler / Charge Air Cooler (Turbo Radiator)"],
+	["ردياتير إضافي (تبريد زيت القير / تبريد إضافي)", "Auxiliary Radiator / Transmission Oil Cooler / Secondary Cooler"],
+	["برّاد زيت المحرك", "Engine Oil Cooler Assembly"],
+	["فنتيلاتوري / مروحة التبريد (مروحة الردياتير كاملة)", "Radiator Cooling Fan Assembly with Shroud and Motor"],
+	["مجرى الهواء / بوق الهواء للردياتير", "Front Radiator Air Duct / Air Guide Deflector Shroud"],
+	["قربة ماء الردياتير (قربة التبريد الاحتياطية)", "Engine Coolant Expansion Tank / Overflow Reservoir"],
+	["خرطوم الردياتير العلوي", "Upper Radiator Coolant Hose"],
+	["خرطوم الردياتير السفلي", "Lower Radiator Coolant Hose"],
+	["مضخة المياه (بومبة الماء)", "Engine Water Pump Assembly"],
+	["ترموستات المحرك (بيت الترموستات)", "Engine Coolant Thermostat Housing Assembly"],
+	["كمبروسر المكيف (مضخة الفريون)", "A/C Compressor Assembly with Clutch"],
+	["مجفف المكيف (فلتر الفريون)", "A/C Receiver Drier / Accumulator"],
+	["مواسير / أنابيب المكيف (ليات الفريون)", "A/C Refrigerant Discharge / Suction Hose Pipe Line"],
+	["جعبة فلتر الهواء (صندوق مصفاة الهواء)", "Engine Air Cleaner Filter Box Housing Assembly"],
+	["خرطوم / ماسورة مدخل الهواء", "Engine Air Intake Duct Hose Pipe"],
+	["قربة ماء المساحات (قربة الزجاج الأمامي)", "Windshield Washer Fluid Reservoir Tank"]
+]],
+["الإنارة (الأنوار الأمامية والخلفية)",[
+	["نور أمامي يسار (جهة السائق) (فنار)", "Front Left Headlight / Headlamp Assembly (Driver Side LHD)"],
+	["نور أمامي يمين (جهة الراكب) (فنار)", "Front Right Headlight / Headlamp Assembly (Passenger Side LHD)"],
+	["قاعدة تثبيت الفنار يسار (جهة السائق)", "Front Left Headlight Mounting Bracket / Support (Driver Side LHD)"],
+	["قاعدة تثبيت الفنار يمين (جهة الراكب)", "Front Right Headlight Mounting Bracket / Support (Passenger Side LHD)"],
+	["كمبيوتر / بلاست الفنار يسار (جهة السائق) (وحدة تحكم الإضاءة)", "Front Left Headlight Control Module / Ballast (Driver Side LHD)"],
+	["كمبيوتر / بلاست الفنار يمين (جهة الراكب) (وحدة تحكم الإضاءة)", "Front Right Headlight Control Module / Ballast (Passenger Side LHD)"],
+	["موتور ضبط ارتفاع الفنار يسار (جهة السائق)", "Front Left Headlight Leveling Adjusting Motor (Driver Side LHD)"],
+	["موتور ضبط ارتفاع الفنار يمين (جهة الراكب)", "Front Right Headlight Leveling Adjusting Motor (Passenger Side LHD)"],
+	["رشاش مياه الفنارات يسار (جهة السائق) (مضخة غسيل الأنوار)", "Front Left Headlight Washer Nozzle Jet Actuator (Driver Side LHD)"],
+	["رشاش مياه الفنارات يمين (جهة الراكب) (مضخة غسيل الأنوار)", "Front Right Headlight Washer Nozzle Jet Actuator (Passenger Side LHD)"],
+	["بروجيكتور / كشاف ضباب أمامي يسار (جهة السائق)", "Front Left Fog Light / Fog Lamp Assembly (Driver Side LHD)"],
+	["بروجيكتور / كشاف ضباب أمامي يمين (جهة الراكب)", "Front Right Fog Light / Fog Lamp Assembly (Passenger Side LHD)"],
+	["فريجو / غطاء كشاف الضباب يسار (جهة السائق)", "Front Left Fog Light Bezel / Cover Trim (Driver Side LHD)"],
+	["فريجو / غطاء كشاف الضباب يمين (جهة الراكب)", "Front Right Fog Light Bezel / Cover Trim (Passenger Side LHD)"],
+	["ضو إشارة المرآة يسار (جهة السائق) (سيجنال المرآة)", "Left Side Mirror Turn Signal Lamp (Driver Side LHD)"],
+	["ضو إشارة المرآة يمين (جهة الراكب) (سيجنال المرآة)", "Right Side Mirror Turn Signal Lamp (Passenger Side LHD)"],
+	["ضو جانبي في الرفرف يسار (جهة السائق) (سيجنال الرفرف)", "Front Left Fender Side Marker Lamp (Driver Side LHD)"],
+	["ضو جانبي في الرفرف يمين (جهة الراكب) (سيجنال الرفرف)", "Front Right Fender Side Marker Lamp (Passenger Side LHD)"],
+	["استوب خلفي ثابت (الركن الخارجي) يسار (جهة السائق)", "Rear Left Outer Tail Light / Quarter Panel Lamp Assembly (Driver Side LHD - Fixed Body)"],
+	["استوب خلفي ثابت (الركن الخارجي) يمين (جهة الراكب)", "Rear Right Outer Tail Light / Quarter Panel Lamp Assembly (Passenger Side LHD - Fixed Body)"],
+	["استوب خلفي متحرك (الداخلي في الكوفني) يسار (جهة السائق)", "Rear Left Inner Tail Light / Trunk Lid Lamp Assembly (Driver Side LHD)"],
+	["استوب خلفي متحرك (الداخلي في الكوفني) يمين (جهة الراكب)", "Rear Right Inner Tail Light / Trunk Lid Lamp Assembly (Passenger Side LHD)"],
+	["استوب علوي ثالث (ضو الفرامل العلوي)", "Third Brake Light / High Mount Stop Lamp"],
+	["ضو ضباب / رجوع الصدام الخلفي يسار (جهة السائق)", "Rear Left Bumper Fog Reverse Light Lamp (Driver Side LHD)"],
+	["ضو ضباب / رجوع الصدام الخلفي يمين (جهة الراكب)", "Rear Right Bumper Fog Reverse Light Lamp (Passenger Side LHD)"],
+	["ضو اللوحة الخلفية (ضو البلاكة)", "Rear License Plate Light Lamp"]
+]],
+["الحساسات والأسلاك والبوكسات والكهرباء",[
+	["حساسات الصدام الأمامي (حساس الباركينج)", "Front Parking Aid Sensor / PDC Ultrasonic Sensor"],
+	["حساسات الصدام الخلفي (حساس الباركينج)", "Rear Parking Aid Sensor / PDC Ultrasonic Sensor"],
+	["رادار المسافة الأمامي (حساس الديسترونيك)", "Front Adaptive Cruise Control / Distance Radar Sensor"],
+	["رادار النقطة العمياء الخلفي يسار (جهة السائق)", "Rear Left Blind Spot Radar Sensor (Driver Side LHD)"],
+	["رادار النقطة العمياء الخلفي يمين (جهة الراكب)", "Rear Right Blind Spot Radar Sensor (Passenger Side LHD)"],
+	["كاميرا أمامية (كاميرا الشبك / 360)", "Front Surround View / Grille Camera Assembly"],
+	["كاميرا خلفية (كاميرا الرجوع)", "Rear View Backup Camera Assembly"],
+	["حساس سرعة العجلة الأمامي يسار (جهة السائق) (حساس ABS)", "Front Left ABS Wheel Speed Sensor (Driver Side LHD)"],
+	["حساس سرعة العجلة الأمامي يمين (جهة الراكب) (حساس ABS)", "Front Right ABS Wheel Speed Sensor (Passenger Side LHD)"],
+	["حساس حرارة الجو الخارجية", "Outside Ambient Air Temperature Sensor"],
+	["حساس المطر والضوء (خلف المرآة الداخلية)", "Windshield Rain Light Sensor"],
+	["سلك / ضفيرة الصدام الأمامي", "Front Bumper Wiring Harness"],
+	["سلك / ضفيرة المحرك الرئيسية", "Engine Compartment Main Wiring Harness"],
+	["سلك / ضفيرة الفنار يسار (جهة السائق)", "Front Left Headlight Wiring Harness (Driver Side LHD)"],
+	["سلك / ضفيرة الفنار يمين (جهة الراكب)", "Front Right Headlight Wiring Harness (Passenger Side LHD)"],
+	["سلك / ضفيرة الباب الأمامي يسار (جهة السائق)", "Front Left Door Wiring Harness (Driver Side LHD)"],
+	["سلك / ضفيرة الباب الأمامي يمين (جهة الراكب)", "Front Right Door Wiring Harness (Passenger Side LHD)"],
+	["سلك / ضفيرة الصدام الخلفي", "Rear Bumper Wiring Harness"],
+	["سلك / ضفيرة الكوفني (الشنطة)", "Trunk Lid Tailgate Wiring Harness"],
+	["بوكس الفيوزات والريليهات (علبة المحرك)", "Engine Compartment Fuse Relay Box"],
+	["بوكس الفيوزات الخلفي (الشنطة)", "Rear Trunk Fuse Relay Box / Rear SAM Module"],
+	["بوكس الفيوزات الداخلي (التابلوه)", "Interior Dashboard Fuse Box / Front SAM Module"],
+	["كمبيوتر المحرك (ECU)", "Engine Control Module ECU / DME / DDE"],
+	["كمبيوتر القير (TCU)", "Transmission Control Module TCU"],
+	["كمبيوتر الجسم (BCM)", "Body Control Module BCM"],
+	["كمبيوتر الباركينج (PDC)", "Parking Aid Control Module PDC"],
+	["بطارية (12 فولت)", "Battery 12V (Starter Battery)"],
+	["دينامو الشحن (مولد الكهرباء)", "Alternator / Generator Assembly"],
+	["سلف التشغيل (موتور التشغيل)", "Starter Motor Assembly"],
+	["كلاكس / زامور السيارة", "Front Horn Assembly (High / Low Tone)"]
+]],
 ["منظومة السلامة (الإيرباك والأحزمة)",[
-d("إيرباك الستيرسو (وسادة عجلة القيادة)","Driver Steering Wheel Airbag Module (LHD)",""),
-d("إيرباك التابلوه (وسادة الراكب الأمامي)","Front Passenger Dashboard Airbag Module (LHD)",""),
-d("إيرباك الركبة (وسادة أسفل المقود)","Driver Knee Airbag Module (LHD)",""),
-d("إيرباك الفودرة يسار (ستارة السقف الجانبية)","Left Side Roof Curtain Airbag Module (Driver Side LHD)",""),
-d("إيرباك الفودرة يمين (ستارة السقف الجانبية)","Right Side Roof Curtain Airbag Module (Passenger Side LHD)",""),
-d("حزام الأمان الأمامي يسار (سير الأمان بالشداد)","Front Left Seat Belt Retractor Pretensioner Assembly (Driver Side LHD)",""),
-d("حزام الأمان الأمامي يمين (سير الأمان بالشداد)","Front Right Seat Belt Retractor Pretensioner Assembly (Passenger Side LHD)",""),
-d("حساس الصدمات الأمامي (حساس الإيرباك)","Front Impact Crash Sensor (Airbag SRS Sensor)","")]]
+	["إيرباك الستيرسو (وسادة عجلة القيادة)", "Driver Steering Wheel Airbag Module (LHD)"],
+	["إيرباك التابلوه (وسادة الراكب الأمامي)", "Front Passenger Dashboard Airbag Module (LHD)"],
+	["إيرباك الركبة (وسادة أسفل المقود)", "Driver Knee Airbag Module (LHD)"],
+	["إيرباك الفودرة يسار (جهة السائق) (ستارة السقف الجانبية)", "Left Side Roof Curtain Airbag Module (Driver Side LHD)"],
+	["إيرباك الفودرة يمين (جهة الراكب) (ستارة السقف الجانبية)", "Right Side Roof Curtain Airbag Module (Passenger Side LHD)"],
+	["إيرباك المقعد الجانبي الأمامي يسار (جهة السائق)", "Front Left Seat Side Airbag Module (Driver Side LHD)"],
+	["إيرباك المقعد الجانبي الأمامي يمين (جهة الراكب)", "Front Right Seat Side Airbag Module (Passenger Side LHD)"],
+	["كمبيوتر الإيرباك (وحدة SRS)", "Airbag Control Module SRS Unit"],
+	["ساعة الستيرسو (كلوك سبرينج)", "Steering Wheel Airbag Clock Spring Contact Reel"],
+	["حزام الأمان الأمامي يسار (جهة السائق) (سير الأمان بالشداد)", "Front Left Seat Belt Retractor Pretensioner Assembly (Driver Side LHD)"],
+	["حزام الأمان الأمامي يمين (جهة الراكب) (سير الأمان بالشداد)", "Front Right Seat Belt Retractor Pretensioner Assembly (Passenger Side LHD)"],
+	["قفل / مشبك حزام الأمان الأمامي يسار (جهة السائق)", "Front Left Seat Belt Buckle Receptacle (Driver Side LHD)"],
+	["قفل / مشبك حزام الأمان الأمامي يمين (جهة الراكب)", "Front Right Seat Belt Buckle Receptacle (Passenger Side LHD)"],
+	["حزام الأمان الخلفي يسار (جهة السائق)", "Rear Left Seat Belt Retractor Assembly (Driver Side LHD)"],
+	["حزام الأمان الخلفي يمين (جهة الراكب)", "Rear Right Seat Belt Retractor Assembly (Passenger Side LHD)"],
+	["حساس الصدمات الأمامي يسار (جهة السائق) (حساس الإيرباك)", "Front Left Impact Crash Sensor Airbag SRS Sensor (Driver Side LHD)"],
+	["حساس الصدمات الأمامي يمين (جهة الراكب) (حساس الإيرباك)", "Front Right Impact Crash Sensor Airbag SRS Sensor (Passenger Side LHD)"]
+]],
+["الواقيات (القومة والمحرك والأرضية)",[
+	["واقي القومة أمامي يسار (جهة السائق) (بطانة رفرف)", "Front Left Wheel Arch Liner / Wheel Arch Cover / Fender Liner (Driver Side LHD)"],
+	["واقي القومة أمامي يمين (جهة الراكب) (بطانة رفرف)", "Front Right Wheel Arch Liner / Wheel Arch Cover / Fender Liner (Passenger Side LHD)"],
+	["واقي القومة خلفي يسار (جهة السائق) (بطانة رفرف)", "Rear Left Wheel Arch Liner / Wheel Arch Cover / Fender Liner (Driver Side LHD)"],
+	["واقي القومة خلفي يمين (جهة الراكب) (بطانة رفرف)", "Rear Right Wheel Arch Liner / Wheel Arch Cover / Fender Liner (Passenger Side LHD)"],
+	["واقي القومة الأمامي الجزء الأمامي يسار (جهة السائق) (امتداد بطانة الرفرف)", "Front Left Wheel Arch Liner Front Extension Section (Driver Side LHD)"],
+	["واقي القومة الأمامي الجزء الأمامي يمين (جهة الراكب) (امتداد بطانة الرفرف)", "Front Right Wheel Arch Liner Front Extension Section (Passenger Side LHD)"],
+	["واقي المحرك السفلي (صفيحة حماية أسفل المحرك)", "Underhood Shield / Underbonnet Screen / Engine Undertray Splash Shield"],
+	["واقي المحرك العلوي (غطاء تجميل المحرك)", "Upper Engine Cosmetic Cover / Acoustic Engine Hood Cover"],
+	["واقي القير السفلي (حماية أسفل ناقل الحركة)", "Transmission Splash Shield / Gearbox Undercover"],
+	["واقي الصدام الأمامي السفلي (تحت الصدام)", "Front Bumper Under Shield / Front Skid Plate"],
+	["واقي الأرضية الأمامي (أندرتري وسط)", "Front Underbody Panelling / Aero Panel / Undertray Center Cover"],
+	["واقي الأرضية الخلفي", "Rear Underbody Panelling / Aero Panel / Undertray Cover"],
+	["واقي جانبي سفلي يسار (جهة السائق) (غطاء الأرضية الجانبي)", "Left Underbody Side Cover Panel (Driver Side LHD)"],
+	["واقي جانبي سفلي يمين (جهة الراكب) (غطاء الأرضية الجانبي)", "Right Underbody Side Cover Panel (Passenger Side LHD)"],
+	["واقي حرارة العادم", "Exhaust Heat Shield"],
+	["واقي خزان الوقود", "Fuel Tank Protective Heat Shield"],
+	["واقي الردياتير السفلي (حماية أسفل الردياتير)", "Radiator Lower Splash Shield Cover"]
+]],
+["الزجاج",[
+	["الزجاج الأمامي (البرابريز)", "Front Windshield Glass / Windscreen Assembly"],
+	["زجاج الشنطة الخلفي (زجاج الكوفني)", "Rear Window Glass / Backglass / Heated Tailgate Glass"],
+	["زجاج باب أمامي يسار (جهة السائق)", "Front Left Door Window Glass (Driver Side LHD)"],
+	["زجاج باب أمامي يمين (جهة الراكب)", "Front Right Door Window Glass (Passenger Side LHD)"],
+	["زجاج باب خلفي يسار (جهة السائق)", "Rear Left Door Window Glass (Driver Side LHD)"],
+	["زجاج باب خلفي يمين (جهة الراكب)", "Rear Right Door Window Glass (Passenger Side LHD)"],
+	["زجاج الربع الخلفي يسار (جهة السائق) (زجاج جانبي ثابت)", "Rear Left Quarter Window Glass (Driver Side LHD)"],
+	["زجاج الربع الخلفي يمين (جهة الراكب) (زجاج جانبي ثابت)", "Rear Right Quarter Window Glass (Passenger Side LHD)"],
+	["زجاج فتحة السقف (سن روف)", "Sunroof Glass Panel"]
+]],
+["التعليق والفرامل (جهة العجلة)",[
+	["الشجرة / الفوزي أمامي يسار (جهة السائق) (حامل الهوب والرمان)", "Front Left Steering Knuckle / Wheel Hub Carrier / Upright (Driver Side LHD)"],
+	["الشجرة / الفوزي أمامي يمين (جهة الراكب) (حامل الهوب والرمان)", "Front Right Steering Knuckle / Wheel Hub Carrier / Upright (Passenger Side LHD)"],
+	["الفرشيلة / المقص السفلي أمامي يسار (جهة السائق)", "Front Left Lower Control Arm / Wishbone / Track Control Arm (Driver Side LHD)"],
+	["الفرشيلة / المقص السفلي أمامي يمين (جهة الراكب)", "Front Right Lower Control Arm / Wishbone / Track Control Arm (Passenger Side LHD)"],
+	["الكروشيرة / الكوبلن (عكس الدوران) أمامي يسار (جهة السائق)", "Front Left CV Axle Shaft / Drive Shaft Assembly (Driver Side LHD)"],
+	["الكروشيرة / الكوبلن (عكس الدوران) أمامي يمين (جهة الراكب)", "Front Right CV Axle Shaft / Drive Shaft Assembly (Passenger Side LHD)"],
+	["مستوري / مساعد أمامي يسار (جهة السائق) (سسبنشن)", "Front Left Shock Absorber / Suspension Strut Assembly (Driver Side LHD)"],
+	["مستوري / مساعد أمامي يمين (جهة الراكب) (سسبنشن)", "Front Right Shock Absorber / Suspension Strut Assembly (Passenger Side LHD)"],
+	["مسامير الميزان أمامي يسار (جهة السائق) (تيرانتو)", "Front Left Stabilizer Sway Bar End Link (Driver Side LHD)"],
+	["مسامير الميزان أمامي يمين (جهة الراكب) (تيرانتو)", "Front Right Stabilizer Sway Bar End Link (Passenger Side LHD)"],
+	["ذراع التوجيه / روتيل الدركسيون يسار (جهة السائق)", "Front Left Steering Tie Rod End Assembly (Driver Side LHD)"],
+	["ذراع التوجيه / روتيل الدركسيون يمين (جهة الراكب)", "Front Right Steering Tie Rod End Assembly (Passenger Side LHD)"],
+	["علبة الدركسيون (كريماييرا / دودة التوجيه)", "Steering Gear Rack and Pinion Assembly (LHD)"],
+	["ديسك الفرامل الأمامي يسار (جهة السائق) (طنبور)", "Front Left Brake Disc Rotor (Driver Side LHD)"],
+	["ديسك الفرامل الأمامي يمين (جهة الراكب) (طنبور)", "Front Right Brake Disc Rotor (Passenger Side LHD)"],
+	["كاليبر الفرامل الأمامي يسار (جهة السائق) (بينسا)", "Front Left Brake Caliper Assembly (Driver Side LHD)"],
+	["كاليبر الفرامل الأمامي يمين (جهة الراكب) (بينسا)", "Front Right Brake Caliper Assembly (Passenger Side LHD)"]
+]]
 ];
 const $=id=>document.getElementById(id);
-const selected=new Map(), META={}, nums={};
-let car=null, vin='';
+const selected=new Map(), META={}, nums={}; // selected: key -> label
+let car=null, vin='', extraInfo='';
 
+// short catalog name for searching (drops the notes in brackets and the alternative names), and the side/position code
+function shortEn(en){return en.replace(/\s*\([^)]*\)/g,'').replace(/\s\/\s/g,' ').trim().split(/\s+/).slice(0,8).join(' ')}
+function dirOf(s){
+  const f=/\bFront\b/i.test(s), r=/\bRear\b/i.test(s), l=/\bLeft\b/i.test(s), rt=/\bRight\b/i.test(s);
+  return [f&&!r?'F':r&&!f?'R':'', l&&!rt?'LH':rt&&!l?'RH':''].filter(Boolean).join(' - ');
+}
+// build list
 const groupsEl=$('groups');
 GROUPS.forEach(([title,items],gi)=>{
   const det=document.createElement('details');
@@ -346,15 +514,15 @@ GROUPS.forEach(([title,items],gi)=>{
   sum.firstChild.textContent=title;
   const cnt=sum.lastChild; det.appendChild(sum);
   let n=0;
-  items.forEach(p=>p.ds.forEach(dir=>{
-    const key=gi+'|'+p.en+'|'+dir, label=dir?`${p.ar} (${dir}) - ${p.en} (${dir})`:`${p.ar} - ${p.en}`;
-    META[key]={en:p.en,dir};
-    const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=label.toLowerCase();
+  items.forEach(([ar,en],pi)=>{
+    const key='p'+gi+'_'+pi, label=ar, sh=shortEn(en);
+    META[key]={en:sh,full:en,dir:dirOf(sh)};
+    const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=(ar+' '+en).toLowerCase();
     const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
     const tx=document.createElement('span'); tx.textContent=label;
     cb.onchange=()=>{cb.checked?selected.set(key,label):selected.delete(key);renderTray()};
     row.append(cb,tx); det.appendChild(row); n++;
-  }));
+  });
   cnt.textContent=n; groupsEl.appendChild(det);
 });
 
@@ -387,143 +555,29 @@ $('find').oninput=e=>{
 
 function msg(text,warn){const m=$('msg');m.hidden=!text;m.textContent=text||'';m.className='msg'+(warn?' warn':'')}
 
-let cardInfo=null;
-function cardRows(){
-  if(!cardInfo)return [];
-  const c=cardInfo;
-  return [["الشركة",c.make],["الموديل",c.model],["سنة الصنع",c.year],["اللون",c.color],["رقم اللوحة",c.plate],["رقم المحرك",c.engine_no],["سعة المحرك",c.engine_cc],["الأسطوانات",c.cylinders],["الوقود",c.fuel],["الهيكل",c.body],["المقاعد",c.seats],["بلد الصنع",c.country],["انتهاء التسجيل",c.reg_expiry]].filter(r=>r[1]);
-}
-function shrinkImage(file,maxSide=1600){
-  return new Promise((ok,no)=>{
-    const img=new Image(), u=URL.createObjectURL(file);
-    img.onload=()=>{
-      const k=Math.min(1,maxSide/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
-      ok(c.toDataURL('image/jpeg',0.85));
-    };
-    img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('تعذر فتح الصورة'))};
-    img.src=u;
-  });
-}
-/* ── قراءة الرقم من الصورة داخل المتصفح (OCR مجاني بدون مفتاح) ── */
-let _tessP=null;
-function loadTess(){
-  if(window.Tesseract)return Promise.resolve();
-  return _tessP||(_tessP=new Promise((ok,no)=>{
-    const s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    s.onload=ok; s.onerror=()=>{_tessP=null;no(new Error('تعذر تحميل محرك القراءة، تأكد من الإنترنت'))};
-    document.head.appendChild(s);
-  }));
-}
-function enhance(file){
-  return new Promise((ok,no)=>{
-    const img=new Image(), u=URL.createObjectURL(file);
-    img.onload=()=>{
-      const k=Math.min(2.5,2400/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
-      const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
-      const d=x.getImageData(0,0,c.width,c.height), p=d.data, hist=new Array(256).fill(0);
-      for(let i=0;i<p.length;i+=4){const g=Math.round(p[i]*.3+p[i+1]*.59+p[i+2]*.11);p[i]=p[i+1]=p[i+2]=g;hist[g]++}
-      const tot=c.width*c.height; let lo=0,hi=255,a=0;
-      for(let i=0;i<256;i++){a+=hist[i];if(a>tot*.01){lo=i;break}}
-      a=0; for(let i=255;i>=0;i--){a+=hist[i];if(a>tot*.01){hi=i;break}}
-      const m=Math.max(1,hi-lo);
-      for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-lo)*255/m));p[i]=p[i+1]=p[i+2]=v}
-      x.putImageData(d,0,0); ok(c);
-    };
-    img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('تعذر فتح الصورة'))};
-    img.src=u;
-  });
-}
-const WMI_RE=/^(WDD|WDB|WDC|WDF|W1K|W1N|W1V|W1W|W1X|W1Y|WMX|4JG|55S|WBA|WBS|WBY|WBX|WB1|4US|5UX|5YM|5UM|WMW|WME|WP0|WVW|JTH|JN1|KMH|1HG|2HG|SAL|VF1)/;
-function vinCheck(v){
-  const t={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9};
-  const w=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2]; let s=0;
-  for(let i=0;i<17;i++){const c=v[i];s+=(/\d/.test(c)?+c:t[c])*w[i]}
-  const r=s%11; return v[8]===(r===10?'X':String(r));
-}
-function findVins(text){
-  const out=new Map(), T=String(text||'').toUpperCase();
-  [...T.split(/\n+/),T].forEach(l=>{
-    const s=l.replace(/[^A-Z0-9]/g,'').replace(/[OQ]/g,'0').replace(/I/g,'1');
-    for(let i=0;i+17<=s.length;i++){
-      const v=s.slice(i,i+17);
-      if(!/[A-Z]/.test(v)||!/\d/.test(v))continue;
-      let sc=0;
-      if(WMI_RE.test(v))sc=10; else if(s.length===17)sc=3;
-      if(!sc)continue;
-      if(vinCheck(v))sc+=5;
-      out.set(v,Math.max(out.get(v)||0,sc));
-    }
-  });
-  return [...out.entries()].sort((a,b)=>b[1]-a[1]);
-}
-async function ocrVin(file,onP){
-  await loadTess();
-  const cv=await enhance(file);
-  const worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&onP)onP(Math.round(m.progress*100))}});
-  try{
-    for(const psm of ['11','6']){
-      await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789 -'});
-      const {data}=await worker.recognize(cv);
-      const f=findVins(data.text); if(f.length)return f[0][0];
-    }
-  }finally{await worker.terminate()}
-  return '';
-}
-$('scanBtn').onclick=()=>$('scanFile').click();
-$('scanFile').onchange=async e=>{
-  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f)return;
-  const btn=$('scanBtn'), label='📷 صورة بطاقة السيارة';
-  btn.disabled=true; btn.textContent='⏳ جاري قراءة الصورة...'; msg('');
-  let v='', why='';
-  try{ v=await ocrVin(f,p=>{btn.textContent='⏳ جاري القراءة '+p+'%'}) }catch(err){ why=err.message||'' }
-  cardInfo=null;
-  if(!v){
-    // محاولة اختيارية بالذكاء الاصطناعي إن كان متاحًا في السيرفر (لا يعتمد عليها)
-    try{
-      btn.textContent='⏳ محاولة أخرى...';
-      const dataUrl=await shrinkImage(f);
-      const j=await api('/api/vin/scan',{image:dataUrl,mime:'image/jpeg'});
-      if(j.vin){ v=j.vin; cardInfo=Object.values(j.card||{}).some(Boolean)?j.card:null; }
-    }catch(err){}
-  }
-  if(!v){ msg((why||'لم أستطع قراءة رقم الهيكل من الصورة')+'. صوّر الرقم عن قرب وبإضاءة جيدة، أو اكتبه يدويًا.',true); }
-  else{
-    $('vin').value=v;
-    if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)){ car=null; $('carBox').hidden=true; msg('قرأت الرقم: '+v+' لكنه غير مكتمل. صحّحه يدويًا ثم اضغط فك الشفرة.',true); }
-    else{ await decode(); msg('تأكد أن الرقم مطابق للبطاقة قبل المتابعة.',true); }
-  }
-  btn.disabled=false; btn.textContent=label;
-};
-
 async function decode(){
-  vin=$('vin').value.trim().toUpperCase(); msg('');
+  const prevVin=vin; vin=$('vin').value.trim().toUpperCase(); msg('');
   if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){msg('رقم الهيكل يجب أن يكون 17 خانة (بدون الحروف I و O و Q).');return}
   $('decode').disabled=true; $('decode').textContent='...';
   try{
     const r=await fetch('/api/vin/'+vin); const j=await r.json();
     if(!r.ok||j.error)throw new Error(j.error||'فشل فك الشفرة');
-    if(!j.VIN) j.VIN=vin;
+    if(prevVin&&prevVin!==vin)extraInfo='';          // a different car: the old summary no longer applies
     car=j; showCar(j); saveState();
   }catch(e){msg(e.message||'فشل فك الشفرة');$('carBox').hidden=true;car=null}
   $('decode').disabled=false; $('decode').textContent='فك الشفرة';
 }
 function showCar(j){
-  const rows=[["الشركة",j.Make],["الموديل",j.Model],["سنة الصنع",j.ModelYear],["المحرك",j.EngineModel],
-    ["السعة (لتر)",j.DisplacementL?(+j.DisplacementL).toFixed(1):''],["الأسطوانات",j.EngineCylinders],["الوقود",j.FuelTypePrimary],["الهيكل",j.BodyClass],["آخر 7 خانات (BMW)",/BMW|MINI/i.test(j.Make||"")?String(j.VIN||"").slice(-7):""]]
+  const rows=[["رقم الهيكل",vin],["الشركة",j.Make],["الموديل",j.Model],["سنة الصنع",j.ModelYear],["المحرك",j.EngineModel],
+    ["السعة (لتر)",j.DisplacementL?(+j.DisplacementL).toFixed(1):''],["الأسطوانات",j.EngineCylinders],["الوقود",j.FuelTypePrimary],["الهيكل",j.BodyClass],["بلد التصنيع",j.PlantCountry],["مدينة المصنع",j.PlantCity],["الدفع",j.DriveType],["ناقل الحركة",j.TransmissionStyle],["الفئة",j.Trim||j.Series],["الأبواب",j.Doors]]
     .filter(r=>r[1]);
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  const cr=cardRows();
-  if(cr.length){
-    const h3=document.createElement('div');h3.className='sub';h3.textContent='من بطاقة السيارة';h3.style.gridColumn='1/-1';dl.append(h3);
-    cr.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  }
-  $('carBox').hidden=false;
+  $('carBox').hidden=false; carLinks(j); renderExtra();
+  const make=(j.Make||'').toUpperCase(), yr=+j.ModelYear;
+  if(!/BMW|MERCEDES/.test(make)) msg('تنبيه: هذه السيارة ليست مرسيدس أو BMW، أو لم تُعرف من قاعدة NHTSA.',true);
+  else if(yr&&(yr<2018||yr>2026)) msg('تنبيه: سنة الصنع خارج النطاق 2018 - 2026.',true);
 }
 const CX='8385bc3f429294b9a';
 var finalRows=null;
@@ -540,13 +594,13 @@ function loadCSE(){
   });
   return cseReady;
 }
-function cleanEn(en){return String(en).replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim()}
-function hintOf(en){const m=String(en).match(/\(([^)]*)\)/g);return m?m.map(x=>x.slice(1,-1)).join('; '):''}
 function queryFor(key){
-  const m=META[key], side=/RH/.test(m.dir)?'Right':/LH/.test(m.dir)?'Left':'';
-  return [car&&car.Make,car&&car.Model,car&&car.ModelYear,side,cleanEn(m.en),'OEM part number'].filter(Boolean).join(' ');
+  const m=META[key];
+  return [car&&car.Make,car&&car.Model,car&&car.ModelYear,m.en,'OEM part number'].filter(Boolean).join(' ');
 }
+var curKey='';
 async function runQuery(key){
+  curKey=key; saveState();
   const q=queryFor(key);
   $('qline').textContent=q; buildSites(key);
   $('gLink').href='https://cse.google.com/cse?cx='+CX+'&q='+encodeURIComponent(q);
@@ -566,50 +620,39 @@ function buildCards(){
     r.append(inp,b); c.append(t,r); box.appendChild(c);
   });
 }
+// name, then either a search URL with {q} or "site:domain" (opens a Google search limited to that site)
 const SITES=[
 ["PartsSouq","https://partsouq.com/en/search/all?q={q}","partsouq.com"],
-["MB Parts (MBUSA)","site:mbparts.mbusa.com","mbparts.mbusa.com"],
+["MB Parts Giant","site:mbpartsgiant.com","mbpartsgiant.com"],
+["LLLParts","site:lllparts.co.uk","lllparts.co.uk"],
 ["RealOEM","site:realoem.com","realoem.com"],
-["BimmerCat","site:bimmercat.com","bimmercat.com"],
+["CatCar","site:catcar.info","catcar.info"],
 ["iLcats","site:ilcats.ru","ilcats.ru"],
 ["7zap","site:7zap.com","7zap.com"],
-["CatCar","site:catcar.info","catcar.info"],
-["BMWfans ETK","site:bmwfans.info","bmwfans.info"],
-["LLLParts","site:lllparts.co.uk","lllparts.co.uk"],
-["MB Parts Giant","site:mbpartsgiant.com","mbpartsgiant.com"],
+["Amayama","site:amayama.com","amayama.com"],
+["Megazip","site:megazip.net","megazip.net"],
+["JP Carparts","site:jp-carparts.com","jp-carparts.com"],
 ["MB Parts Center","site:mbpartscenter.com","mbpartscenter.com"],
-["Kunzmann","site:kunzmann.de","kunzmann.de"],
-["Adsit (MB)","site:adsitco.com","adsitco.com"],
-["Schmiedmann","site:schmiedmann.com","schmiedmann.com"],
+["MB Parts (MBUSA)","site:mbparts.mbusa.com","mbparts.mbusa.com"],
 ["BMW Parts Deal","site:bmwpartsdeal.com","bmwpartsdeal.com"],
 ["Get BMW Parts","site:getbmwparts.com","getbmwparts.com"],
-["eEuroparts","site:eeuroparts.com","eeuroparts.com"],
-["AutohausAZ","site:autohausaz.com","autohausaz.com"],
-["FCP Euro","site:fcpeuro.com","fcpeuro.com"],
-["ECS Tuning","site:ecstuning.com","ecstuning.com"],
+["Toyota Parts Deal","site:toyotapartsdeal.com","toyotapartsdeal.com"],
+["Honda Parts Now","site:hondapartsnow.com","hondapartsnow.com"],
+["Hyundai Parts Deal","site:hyundaipartsdeal.com","hyundaipartsdeal.com"],
+["Kia Parts Now","site:kiapartsnow.com","kiapartsnow.com"],
+["GM Parts Direct","site:gmpartsdirect.com","gmpartsdirect.com"],
+["Ford Parts Giant","site:fordpartsgiant.com","fordpartsgiant.com"],
+["Mopar Parts Giant","site:moparpartsgiant.com","moparpartsgiant.com"],
+["FCP Euro","https://www.fcpeuro.com/products?q={q}","fcpeuro.com"],
+["ECS Tuning","https://www.ecstuning.com/Search/SiteSearch/{q}/","ecstuning.com"],
 ["Pelican Parts","site:pelicanparts.com","pelicanparts.com"],
-["Autodoc (OE cross-ref)","site:autodoc.co.uk","autodoc.co.uk"]
+["RockAuto","site:rockauto.com","rockauto.com"],
+["AutoZone","https://www.autozone.com/searchresult?searchText={q}","autozone.com"],
+["O'Reilly Auto","site:oreillyauto.com","oreillyauto.com"],
+["CarParts","site:carparts.com","carparts.com"],
+["Summit Racing","https://www.summitracing.com/search?keyword={q}","summitracing.com"],
+["eBay Motors","https://www.ebay.com/sch/i.html?_nkw={q}","ebay.com"]
 ];
-const AUTH=['partsouq.com','mbparts.mbusa.com','realoem.com','bimmercat.com','ilcats.ru','7zap.com','catcar.info','bmwfans.info'];
-SITES.sort((a,b)=>{const x=AUTH.indexOf(a[2]),y=AUTH.indexOf(b[2]);return (x<0?99:x)-(y<0?99:y)});   // real catalogs first
-const BMW_ONLY=['realoem.com','bimmercat.com','bmwfans.info','bmwpartsdeal.com','getbmwparts.com'], MB_ONLY=['mbparts.mbusa.com','mbpartsgiant.com','mbpartscenter.com','kunzmann.de','adsitco.com'],
-  NON_DE=[];
-function brandOf(){
-  const m=String(car&&car.Make||'').toUpperCase();
-  return /MERCEDES/.test(m)?'mb':/BMW|MINI/.test(m)?'bmw':/VOLKSWAGEN|AUDI|PORSCHE|SKODA|SEAT/.test(m)?'vag':/TOYOTA|LEXUS|HYUNDAI|KIA|HONDA|NISSAN|MAZDA|MITSUBISHI|SUBARU/.test(m)?'asia':'any';
-}
-// the sites worth searching for this brand (a Toyota shop never lists a Mercedes part), minus the ones switched off in settings
-function activeSites(){
-  const b=brandOf();
-  return SITES.filter(x=>!cfg.off.includes(x[0])).filter(x=>{
-    const d=x[2];
-    if(b==='mb')return !BMW_ONLY.includes(d)&&!NON_DE.includes(d);
-    if(b==='bmw')return !MB_ONLY.includes(d)&&!NON_DE.includes(d);
-    if(b==='vag')return !BMW_ONLY.includes(d)&&!MB_ONLY.includes(d)&&!NON_DE.includes(d);
-    if(b==='asia')return !BMW_ONLY.includes(d)&&!MB_ONLY.includes(d);
-    return true;
-  });
-}
 function buildSites(key){
   const q=queryFor(key), q0=q.replace(/ OEM part number$/,'');
   $('sitesHead').textContent='افتح الموقع للقطعة: '+selected.get(key);
@@ -624,132 +667,241 @@ function buildSites(key){
 }
 let aiKeys=[], aiLabels=[];
 
-const DEF_CMD=`أنت فني كتالوجات قطع غيار أصلية OEM للسيارات الألمانية. الدقة أهم من السرعة: رقم خاطئ أسوأ بكثير من «لم أجد». لا تكتب رقمًا من ذاكرتك أبدًا: كل رقم يجب أن يأتي من صفحة وجدتها الآن في البحث.
+// how the CATALOGS call each part (Mercedes EPC / BMW ETK / German name), first match wins. Sent with every selected part so the AI searches the catalog with the right words
+const CAT=[
+[/Hood Hinge/i,'Hinge, engine hood / Hood hinge (Motorhaubenscharnier)'],
+[/Hood Release Cable/i,'Bowden cable, engine hood / Hood release cable (Zug Motorhaube). Mercedes splits it into FRONT section (to the latch) and REAR section (to the handle): take only the section asked'],
+[/Hood Latch/i,'Hood lock / Engine hood lock / Hood latch (Motorhaubenschloss). Mercedes may list "Left And Right" with quantity 2 on one number'],
+[/Hood Lift Support/i,'Gas spring, engine hood (Gasfeder Motorhaube) - many Mercedes/BMW use hinges with springs instead, then say so'],
+[/Hood Insulation/i,'Insulation, engine hood / Hood sound insulation (Dämmmatte Motorhaube)'],
+[/Hood Panel/i,'Engine hood / Hood / Bonnet (Motorhaube). The bare panel only, not hinges, latch or insulation'],
+[/Cowl Panel/i,'Mercedes: Water Deflector (Left / Right / Center). BMW: Trim panel, cowl panel, exterior / Trim, windshield cowl, outer (Wasserkastenabdeckung)'],
+[/Radiator Upper Seal/i,'Seal, radiator support top / Hood seal (Dichtung Frontabschlussblech)'],
+[/Fender Upper Molding/i,'Fender trim strip / Fender molding (Zierleiste Kotflügel)'],
+[/Fender Side Vent/i,'Fender air vent trim / Side gill grille (Luftleitgitter Kotflügel)'],
+[/Wheel Arch Molding/i,'BMW: Cover, wheel arch / Wheelarch trim. Mercedes: Fender Flare / Trim, Wheel Arch (mostly SUV / G-Class; if the model has none, answer «غير موجودة بالكتالوج») (Radlaufblende)'],
+[/Quarter Panel/i,'Side panel, rear / Quarter panel / Rear fender (Seitenwand hinten)'],
+[/Front (?:Left|Right) Fender \/ Wing/i,'Front fender / Wing (Kotflügel vorn)'],
+[/Bumper Lower Lip/i,'Front bumper spoiler / Lower valance / Air dam / Lower trim panel (Frontspoiler / Spoilerlippe unten)'],
+[/Upper Rear Bumper Cover/i,'Bumper cover / Trim panel, rear bumper (Verkleidung Stoßfänger hinten). Upper body of the bumper only'],
+[/Upper Front Bumper Cover/i,'BMW: Trim cover, bumper, primed, front (primed = unpainted; separate numbers per PDC / headlight washer / M option). Mercedes: Bumper Cover / Trim panel, front bumper (Verkleidung Stoßfänger vorn). Upper body only'],
+[/Radiator Grille|Kidney/i,'Radiator grille / Grille, front (Kühlergrill; BMW: kidney grille / Niere)'],
+[/Grille Chrome Frame/i,'Grille frame / Grille surround trim (Rahmen Kühlergrill)'],
+[/Lower Center Grille/i,'Center grille / Lower grille in bumper (Gitter Stoßfänger Mitte)'],
+[/Lower Side Grille/i,'Air intake grille, bumper side (Lufteinlassgitter Stoßfänger seitlich)'],
+[/Brake Air Duct/i,'Air duct, brake cooling / Air guide (Luftführung Bremse)'],
+[/Tow Hook/i,'Cover, towing eye / Tow hook cap (Abdeckung Abschleppöse)'],
+[/Bumper (?:Retainer|Side) Bracket/i,'Bracket, bumper / Bumper guide / Support, bumper side (Halter / Führung Stoßfänger seitlich)'],
+[/Upper Center Support Bracket/i,'Bracket, bumper upper / Support, bumper top (Halter Stoßfänger oben)'],
+[/Reinforcement Bar/i,'Bumper reinforcement / Impact bar / Bumper cross member (Stoßfängerträger / Querträger)'],
+[/Energy Absorber/i,'Impact absorber / Foam absorber, bumper (Aufpralldämpfer / Schaumstoff Stoßfänger)'],
+[/License Plate Bracket/i,'License plate bracket / Number plate holder (Kennzeichenhalter / Kennzeichenträger)'],
+[/Emblem|Badge/i,'Emblem / Badge / Star (Emblem / Stern / Plakette)'],
+[/Lower Radiator Support/i,'Cross member lower / Radiator lower support (Querträger unten / Kühlerträger)'],
+[/Radiator Support|Front End Carrier/i,'Front panel / Radiator support / Front end carrier (Frontend / Schlossträger)'],
+[/Frame Rail/i,'Side member / Longitudinal member (Längsträger vorn)'],
+[/Lower Diffuser/i,'Rear bumper diffuser / Lower trim / Valance (Diffusor / Heckschürze unten)'],
+[/Bumper Reflector/i,'Reflector, rear bumper (Rückstrahler)'],
+[/Door Shell/i,'Door shell / Door panel / Door skin (Tür Rohbau / Türblech). Bare door only'],
+[/Handle Cover Cap/i,'Cover / Cap, door handle (Abdeckung Türgriff)'],
+[/Exterior Door Handle/i,'Door handle, outer (Türgriff außen)'],
+[/Door Lock/i,'Door lock / Latch (Türschloss)'],
+[/Door Hinge/i,'Hinge, door (Türscharnier)'],
+[/Door Check/i,'Door brake / Door stop / Check strap (Türfeststeller)'],
+[/Door Seal/i,'Door seal / Weatherstrip (Türdichtung)'],
+[/Belt Molding/i,'Belt molding / Window sill trim, door (Fensterschachtleiste / Zierleiste Tür)'],
+[/Protective Molding/i,'Door molding / Protective strip, door (Türleiste / Schutzleiste)'],
+[/Mirror Glass/i,'Mirror glass (Spiegelglas)'],
+[/Mirror Cap/i,'Mirror cover / Mirror cap (Spiegelkappe / Abdeckung Außenspiegel)'],
+[/Mirror Base Triangle/i,'Cover, mirror triangle (Spiegeldreieck)'],
+[/Mirror Turn Signal/i,'Turn signal, mirror (Blinker Außenspiegel)'],
+[/Door Mirror/i,'Outside mirror / Exterior mirror (Außenspiegel). Pay attention to heated / folding / camera versions'],
+[/Rocker Panel/i,'BMW: Cover, door sill / wheel arch (M version: M cover for rocker panel). Mercedes: Side Skirt / Rocker Panel Molding / Sill trim (Schwellerverkleidung)'],
+[/Mud Flap/i,'Mud flap / Splash guard (Schmutzfänger)'],
+[/Fuel Filler Door/i,'Fuel filler flap / Fuel door (Tankklappe)'],
+[/Roof Rail Molding/i,'Roof trim / Roof molding (Dachleiste)'],
+[/Antenna/i,'Roof antenna / Shark fin (Dachantenne)'],
+[/Trunk Lid Seal/i,'Seal, trunk lid (Dichtung Kofferraumdeckel)'],
+[/Trunk Lid Hinge/i,'Hinge, trunk lid (Scharnier Kofferraumdeckel / Heckklappe)'],
+[/Trunk Lid.*Lift Support|Tailgate.*Lift Support/i,'Gas spring, trunk lid / tailgate (Gasfeder Kofferraumdeckel / Heckklappe)'],
+[/Trunk Lid.*Lock|Tailgate Lock/i,'Lock, trunk lid / Tailgate latch (Heckklappenschloss / Kofferraumschloss)'],
+[/Spoiler/i,'Spoiler, trunk lid / Rear spoiler (Heckspoiler)'],
+[/Trunk Lid|Tailgate|Boot Lid/i,'Trunk lid / Tailgate / Boot lid (Kofferraumdeckel / Heckklappe)'],
+[/Wiper Arm/i,'Wiper arm (Wischerarm)'],
+[/Rear Window Wiper/i,'Rear wiper motor and arm (Heckwischer)'],
+[/Wiper Motor/i,'Wiper motor (Wischermotor)'],
+[/Wiper Linkage/i,'Wiper linkage / Wiper transmission (Wischergestänge)'],
+[/Coolant Radiator/i,'Radiator / Coolant radiator (Wasserkühler / Kühler)'],
+[/Condenser/i,'Condenser, A/C (Kondensator Klimaanlage)'],
+[/Intercooler/i,'Charge air cooler / Intercooler (Ladeluftkühler)'],
+[/Auxiliary Radiator/i,'Additional radiator / Auxiliary cooler / Transmission oil cooler (Zusatzkühler / Getriebeölkühler)'],
+[/Oil Cooler/i,'Engine oil cooler (Ölkühler)'],
+[/Cooling Fan/i,'Electric fan with shroud / Fan assembly (Lüfter mit Zarge)'],
+[/Radiator Air Duct/i,'Air duct / Air guide, radiator (Luftleitblech Kühler)'],
+[/Expansion Tank/i,'Coolant expansion tank / Reservoir (Ausgleichsbehälter)'],
+[/Radiator Coolant Hose/i,'Hose, radiator upper / lower (Kühlerschlauch oben / unten)'],
+[/Water Pump/i,'Water pump / Coolant pump (Wasserpumpe / Kühlmittelpumpe)'],
+[/Thermostat/i,'Thermostat housing (Thermostatgehäuse)'],
+[/A\/C Compressor/i,'A/C compressor (Klimakompressor)'],
+[/Receiver Drier/i,'Receiver drier / Dryer, A/C (Trockner Klimaanlage)'],
+[/Refrigerant/i,'A/C refrigerant line / pipe / hose (Kältemittelleitung)'],
+[/Air Cleaner Filter Box/i,'Air filter housing (Luftfiltergehäuse)'],
+[/Air Intake Duct Hose/i,'Intake hose / Air duct (Ansaugschlauch / Luftführung)'],
+[/Washer Fluid Reservoir/i,'Washer fluid tank / reservoir (Scheibenwaschbehälter)'],
+[/Headlight Mounting Bracket/i,'Bracket, headlamp / Headlamp support (Halter Scheinwerfer)'],
+[/Headlight Control Module/i,'Headlamp control unit / Ballast (Steuergerät Scheinwerfer / Vorschaltgerät)'],
+[/Headlight Leveling/i,'Headlamp leveling motor / actuator (Stellmotor Leuchtweitenregulierung)'],
+[/Headlight Washer/i,'Headlamp washer nozzle / jet / cover (Scheinwerferreinigungsdüse / Abdeckung)'],
+[/Headlight|Headlamp/i,'BMW: Headlight, Halogen / LED Technology, left / right. Mercedes: Headlamp Assembly - Left / Right (Scheinwerfer). Versions differ: Halogen / Xenon / LED / Intelligent Light System / Multibeam: choose by the car options'],
+[/Fog Light Bezel/i,'Cover / Trim / Grille for fog lamp (Blende Nebelscheinwerfer)'],
+[/Fog Light|Fog Lamp/i,'Fog lamp (Nebelscheinwerfer)'],
+[/Side Marker/i,'Side marker lamp / Turn signal, fender (Seitenblinker)'],
+[/Outer Tail Light/i,'BMW: Rear light in the side panel, left / right. Mercedes: Tail Light, outer (Rückleuchte im Seitenteil)'],
+[/Inner Tail Light/i,'BMW: Rear light in trunk lid, left / right. Mercedes: Tail Light, inner (Rückleuchte im Heckdeckel)'],
+[/Third Brake Light/i,'High-mounted brake light / Third stop lamp (Zusatzbremsleuchte)'],
+[/Bumper Fog Reverse/i,'Rear fog / reversing lamp in bumper (Nebelschlussleuchte / Rückfahrleuchte)'],
+[/License Plate Light/i,'License plate lamp (Kennzeichenleuchte)'],
+[/Blind Spot Radar/i,'Blind spot radar / Side assist sensor (Totwinkel-Radar / Spurwechselassistent)'],
+[/Distance Radar|Adaptive Cruise/i,'Distance sensor / Radar sensor, ACC / Distronic (Radarsensor / Abstandssensor)'],
+[/Parking Aid Control/i,'PDC control unit (Steuergerät Parkassistent)'],
+[/Parking Aid/i,'Parking sensor / PDC ultrasonic sensor (Parktronic / PDC-Sensor)'],
+[/Camera/i,'Camera (Kamera): backup / surround 360° / grille camera - match the location'],
+[/Wheel Speed Sensor/i,'Wheel speed sensor (Raddrehzahlsensor / ABS-Sensor)'],
+[/Ambient Air Temperature/i,'Outside temperature sensor (Außentemperaturfühler)'],
+[/Rain Light Sensor/i,'Rain / light sensor (Regen-/Lichtsensor)'],
+[/Wiring Harness/i,'Wiring harness / Wiring set / Cable set (Leitungssatz / Kabelbaum): match the exact location (bumper, engine, headlight, door, trunk)'],
+[/Fuse/i,'Fuse box / Fuse and relay box / SAM module (Sicherungskasten / Relaiskasten)'],
+[/Engine Control Module/i,'Engine control unit ECU / DME / DDE (Motorsteuergerät)'],
+[/Transmission Control/i,'Transmission control unit (Getriebesteuergerät)'],
+[/Body Control Module/i,'Body control module / Basic control unit (Bordnetzsteuergerät / BDC / FRM)'],
+[/Parking Aid Control/i,'PDC control unit (Steuergerät Parkassistent)'],
+[/Battery/i,'Battery (Batterie)'],
+[/Alternator/i,'Alternator / Generator (Lichtmaschine / Generator)'],
+[/Starter Motor/i,'Starter motor (Anlasser)'],
+[/Horn/i,'Horn (Signalhorn / Hupe)'],
+[/Steering Wheel Airbag/i,'Driver airbag / Steering wheel airbag (Fahrerairbag)'],
+[/Passenger Dashboard Airbag/i,'Front passenger airbag (Beifahrerairbag)'],
+[/Knee Airbag/i,'Knee airbag (Knieairbag)'],
+[/Curtain Airbag/i,'Curtain airbag / Window bag (Kopfairbag / Windowbag)'],
+[/Seat Side Airbag/i,'Side airbag, seat (Seitenairbag Sitz / Thoraxairbag)'],
+[/Airbag Control/i,'Airbag control unit / SRS (Steuergerät Airbag)'],
+[/Clock Spring/i,'Contact reel / Clock spring / Spiral cable (Schleifring / Wickelfeder)'],
+[/Seat Belt Buckle/i,'Belt buckle / Buckle receptacle (Gurtschloss)'],
+[/Seat Belt/i,'Seat belt / Belt retractor / Belt tensioner (Sicherheitsgurt / Gurtstraffer)'],
+[/Crash Sensor/i,'Crash sensor / Impact sensor (Crashsensor / Aufprallsensor)'],
+[/Wheel Arch Liner/i,'Mercedes: Wheel Arch Cover (= fender liner, listed under Fender, front). BMW: Cover, wheel housing, front / rear, left / right (Radlaufschale / Radhausverkleidung)'],
+[/Lower Engine Splash/i,'BMW: Underhood shield / Underbonnet screen. Mercedes: Engine Undertray / Splash Shield (Motorunterfahrschutz)'],
+[/Upper Engine Cosmetic/i,'Engine cover / Acoustic cover (Motorabdeckung oben)'],
+[/Transmission Splash/i,'Transmission undercover / Gearbox cover (Getriebeunterfahrschutz)'],
+[/Bumper Under Shield/i,'Under shield, front / Skid plate (Unterfahrschutz vorn)'],
+[/Underbody Aero|Underbody Side Cover/i,'BMW: Underbody panelling (front / middle / rear / side, left / right). Mercedes: Underbody Panel / Aero Cover (Unterbodenverkleidung)'],
+[/Exhaust Heat Shield|Fuel Tank Protective/i,'Heat shield (Hitzeschutzblech)'],
+[/Radiator Lower Splash/i,'Cover, radiator bottom (Abdeckung Kühler unten)'],
+[/Windshield Glass/i,'Windshield / Windscreen (Windschutzscheibe)'],
+[/Rear Window Glass/i,'Rear window / Back glass (Heckscheibe)'],
+[/Quarter Window/i,'Quarter glass (Seitenscheibe hinten, fest)'],
+[/Door Window Glass/i,'Door window glass (Türscheibe)'],
+[/Sunroof/i,'Sunroof glass / Panorama roof glass (Schiebedachglas / Panoramadach)'],
+[/Steering Knuckle/i,'Steering knuckle / Wheel carrier (Achsschenkel / Radträger)'],
+[/Control Arm/i,'Control arm / Wishbone (Querlenker / Dreieckslenker)'],
+[/CV Axle/i,'Drive shaft / Axle shaft / CV joint (Antriebswelle / Gelenkwelle)'],
+[/Shock Absorber|Suspension Strut/i,'Shock absorber / Spring strut (Stoßdämpfer / Federbein)'],
+[/Sway Bar End Link/i,'Stabilizer link / Coupling rod (Koppelstange / Pendelstütze)'],
+[/Tie Rod/i,'Tie rod end (Spurstangenkopf)'],
+[/Rack and Pinion/i,'Steering gear / Steering rack (Lenkgetriebe)'],
+[/Brake Disc/i,'Brake disc / Rotor (Bremsscheibe)'],
+[/Brake Caliper/i,'Brake caliper (Bremssattel)']
+];
+function catHint(full){const n=String(full).replace(/\([^)]*\)/g,' '), r=CAT.find(x=>x[0].test(n));return r?r[1]:''}
+// the direction rule written out per part (Left = driver side on a left-hand-drive car)
+function dirNote(full){
+  const s=shortEn(full), f=/\bFront\b/i.test(s), r=/\bRear\b/i.test(s), l=/\bLeft\b/i.test(s), rt=/\bRight\b/i.test(s), a=[];
+  if(f&&!r)a.push('الموضع: FRONT (أمام / vorn / VA)'); else if(r&&!f)a.push('الموضع: REAR (خلف / hinten / HA)');
+  if(l&&!rt)a.push('الجهة: LEFT = جهة السائق على سيارة LHD (يسار / links / L / LH)'); else if(rt&&!l)a.push('الجهة: RIGHT = جهة الراكب على سيارة LHD (يمين / rechts / R / RH)');
+  else a.push('بدون جهة: قطعة واحدة في الوسط أو لا تتبدل بالجهة (لكن إن كانت متناظرة فاذكر رقم كل جهة)');
+  return a.join(' | ');
+}
+function partBlock(k,i){
+  const m=META[k], h=catHint(m.full);
+  return (i+1)+'. '+m.full+'\n   • '+dirNote(m.full)+(h?'\n   • اسمها في الكتالوج: '+h:'');
+}
 
-■ 1) المهمة: استخرج رقم OEM الأصلي لكل قطعة أدناه لهذه السيارة بالضبط (بياناتها والأوبشن في الأعلى).
+const DEF_CMD=`ابحث لي في الـ {N} موقعًا التالية بدقة عالية، واستخرج رقم OEM الأصلي لكل قطعة مطلوبة للسيارة التالية:
 
-■ 2) القطع المطلوبة ({N} قطعة):
+رقم الهيكل VIN: {VIN}
+السيارة: {CAR}
+المحرك: {ENGINE}
+
+الخطوة 0 (قبل أي بحث عن قطع): ابحث بنفسك بالـ VIN في مواقع قوية (7zap وPartsSouq وcatcar وilcats، وRealOEM وBimmer.Work لسيارات BMW، وMB Parts للمرسيدس، ثم NHTSA وLastVIN). استخرج ما ينقص في معلومات السيارة أعلاه: بلد الصنع ومصنع التجميع، الشاسيه (مثل W205 / F30)، الحزمة (AMG / M Sport / S Line)، أكواد الأوبشن، قبل/بعد التحديث، السوق، تاريخ الإنتاج، جهة المقود، اللون، وما يؤثر على القطع (حساسات PDC، كاميرا، رادار، LED، غسالات كشافات). اكتب الجديد المؤكد في سطرين أو ثلاثة فقط بلا تكرار لما هو مكتوب أعلاه، وما لم تجده فاكتب «غير مؤكد». ثم اعتمد هذه المعلومات في كل خطوات البحث التالية.
+
+القطع المطلوبة (لكل قطعة: موضعها وجهتها واسمها كما يظهر في الكتالوجات):
 {PARTS}
 
-■ 3) المواقع ({NSITES} موقعًا) بترتيب الثقة (الأول أوثق):
-{SITES}
-• المستوى 1 (كتالوجات برسوم تفصيلية): partsouq, mbparts.mbusa.com, realoem, bimmercat, bmwfans, ilcats, 7zap, catcar.
-• المستوى 2 (متاجر OEM وقوائم برسوم): lllparts, mbpartsgiant, mbpartscenter, kunzmann, adsit, schmiedmann, bmwpartsdeal, getbmwparts, eeuroparts, autohausaz, fcpeuro, ecstuning, pelicanparts.
-• المستوى 3 (مرجع تقاطعي فقط، لا يُعتمد وحده): autodoc.
-• إذا لم تستطع فتح موقع أو لم تظهر منه نتيجة فعلية فقل «لم يُفتح» ولا تدّعِ أنك راجعته. الكتالوجات التفاعلية قد لا تظهر في البحث العادي.
+المواقع: {SITES}
+ابدأ بالكتالوجات ذات الرسومات (partsouq, realoem, bimmercat, 7zap, catcar, ilcats, mbparts.mbusa) ثم المتاجر. الكتالوجات التفاعلية قد لا تظهر في البحث العادي، وإذا لم تفتح موقعًا فقل «لم يُفتح» ولا تدّعِ أنك راجعته.
 
-■ 4) قاموس الاتجاهات (LHD):
-• يسار (Left / LH) = جهة السائق (Driver Side). يمين (Right / RH) = جهة الراكب (Passenger Side).
-• اعتمد على كلمتي Driver / Passenger في وصف القطعة، ولا تخلط بين LHD (جهة المقود) و Left (جهة القطعة).
-• القطع المتناظرة (مفصلات، أبواب، رفارف، فنارات، مرايا، مقابض، أذرع التعليق...) يختلف رقم اليسار عن رقم اليمين. إذا ظهر الرقم نفسه للجهتين فاعتبره خطأً حتى يؤكده كتالوج المستوى 1. استثناء: الديسكات والفحمات والحساسات.
+قاموس الاتجاهات (LHD):
+• يسار = Left / LH / L / links = جهة السائق (Driver Side). يمين = Right / RH / R / rechts = جهة الراكب (Passenger Side). (مؤكد من الكتالوجات في سيارات LHD).
+• أمام = Front / vorn / VA. خلف = Rear / hinten / HA. علوي = Upper / oben. سفلي = Lower / unten. داخلي = Inner. خارجي = Outer.
+• اليمين واليسار في كتالوجات مرسيدس وBMW يُحسبان باتجاه سير السيارة: في سيارة LHD يسار = جهة السائق. وإذا كانت السيارة RHD انعكس الأمر.
+• لا تخلط بين LHD (جهة المقود) و Left (جهة القطعة).
+• القطع المتناظرة (مفصلات، أبواب، رفارف، فنارات، مرايا، مقابض، أذرع التعليق، حوامل الصدام، الأستوبات...) رقم اليسار فيها يختلف عن رقم اليمين. إذا ظهر الرقم نفسه للجهتين فاعتبره خطأً حتى يؤكده كتالوج بالرسمة. استثناء مشروع: إذا كتب الكتالوج «Bilaterally exchangeable» (بالألماني Seitenaustauschbar) فالرقم الواحد للجهتين صحيح. الاستثناءات المقبولة: الديسكات والفحمات والحساسات والفيوزات وقطع الوسط.
+{RULES}
 
-{BRAND_RULES}
+مرادفات الكتالوجات (كلها تعني القطعة نفسها): Hood = Bonnet = Engine hood = Motorhaube، Fender = Wing = Kotflügel، Quarter panel = Rear fender = Seitenwand، Trunk lid = Boot lid = Tailgate = Heckklappe، Bumper cover = Bumper trim = Fascia = Stoßfänger Verkleidung، Grille = Grill = Kühlergrill، Headlamp = Headlight = Scheinwerfer، Rocker = Sill = Side skirt = Schweller، Wheel arch trim = Fender flare = Radlaufblende، Wheel housing liner = Fender liner = Radlaufschale، Undertray = Skid plate = Underbody cover = Unterfahrschutz، Control arm = Wishbone = Querlenker، Shock = Strut = Federbein، Brake disc = Rotor = Bremsscheibe، Caliper = Bremssattel.
+أسماء الكتالوج داخل قائمة القطع أعلاه هي التي تبحث بها. ولا تعتبر القطعة الفرعية (مسمار، كليب، حامل) هي القطعة الكاملة، ولا قطعة «Main Panel Only» هي الصدام بملحقاته.
 
-■ 5) مرادفات الكتالوجات (كلها تعني القطعة نفسها):
-• Hood = Bonnet = Engine Hood. Hinge = مفصلة. Latch = Lock = Catch = قفل. Release Cable = Bowden Cable = كابل الفتح.
-• Striker / Safety Catch ليست القفل الرئيسي إلا إذا طُلبت بالاسم.
-• Fender = Wing = Side Panel. Bumper Cover = Trim = Fascia = Panel. Headlight = Headlamp. Tail Light = Rear Lamp.
-• استبعد القطع الفرعية (مسمار، براغي، حامل، فريجو، شبك، ديفيوزر...) إلا إذا طُلبت بالاسم.
-
-■ 6) قواعد الأرقام:
-• رقم OEM الأصلي فقط. استبعد أرقام المصنّعين البديلين (Febi, Meyle, Gemo, Hella, Bosch...) وأرقام Partslink (مثل MB1234107).
-• إذا ظهر «Replaced by» أو «Superseded» فاعتمد الرقم الأحدث واذكر القديم بين قوسين.
-• لا تأخذ رقمًا من صفحة تعدّد سيارات كثيرة دون التأكد من: الموديل والسنة والمحرك وشكل الهيكل (سيدان / كوبيه / ستيشن / كابريو) والجهة والأوبشن.
-• إذا طابق الـ VIN كتالوجًا من المستوى 1 فهو المرجع. وإذا تعارض رقمان فاذكر الاثنين ولا تختر بالتخمين.
-
-■ 7) الخطوات:
-1. حدّد الشاسيه والموديل من بيانات السيارة (مثل W205 أو F30) وانتبه للأوبشن المذكورة.
-2. ابحث بترتيب المواقع، وابدأ بالمستوى 1. استعمل بحثًا موجّهًا مثل: site:partsouq.com + اسم القطعة بالإنجليزية + الموديل والسنة.
-3. استخرج الأرقام المرشحة من نتائج فعلية فقط. لا تخمّن ولا تخترع رقمًا.
-4. التحقق العكسي إلزامي: لكل رقم مرشح ابحث عنه وحده (بالمسافات وبدونها) وتأكد أن صفحتين مستقلتين تصفانه بالقطعة نفسها والجهة نفسها وبسيارة من الشاسيه والسنة نفسها. إذا وصفته صفحة بقطعة أخرى أو جهة أخرى فاستبعده.
-5. اربط كل رقم بمصدره (اسم الموقع، ورقم الصفحة أو الرسمة إن وُجدت).
-6. لا تعتبر التكرار تأكيدًا إذا كانت المواقع تنسخ من بعضها (مثل متاجر eBay).
-7. لا تعطِ الرقم نفسه لقطعتين مختلفتين.
-
-■ 8) المخرجات (بدون جداول، بدون أسعار، بدون روابط، بدون مقدمات):
-المرحلة 1 — النتائج الخام لكل قطعة: الأرقام المرشحة مع المصدر.
-المرحلة 2 — الملخص النهائي، سطر لكل قطعة:
-1. [اسم القطعة بالعربي] — [الرقم] — مؤكد / محتمل / غير مؤكد
-• إذا كان للقطعة أكثر من رقم بحسب شرط (أوبشن / تاريخ / مادة) فاكتب كل رقم وشرطه في سطر مستقل.
-• مؤكد = ظهر في كتالوج من المستوى 1 مفلتر بالـ VIN أو بالشاسيه، أو نجح في التحقق العكسي في موقعين مستقلين من المستويين 1 و 2.
-• محتمل = موقعان من المستوى 2، أو كتالوج من المستوى 1 دون فلترة بالـ VIN.
-• غير مؤكد = مصدر واحد فقط أو المستوى 3 فقط. اكتب تحته سطرًا واحدًا: «تحقق في: [اسم الكتالوج]».
-• إذا لم تجد رقمًا فاكتب «لم أجد» ولا تخمّن.
-⚠️ سطر تحذير واحد فقط مسموح عند وجود تعارض بين رقمين.
-المرحلة 3 — القائمة النهائية (في آخر الرد، بالإنجليزية فقط، دون أي كلمة عربية، نص عادي مرتب بدون جداول):
-FINAL LIST
-VIN: {VIN}
-Year: {YEAR}
-Vehicle: {CAR}
-Engine: {ENGINE}
-Body / Series: {EXTRA}
-Options / Specs: {OPTIONS}
-Parts:
-1. <English part name> — <OEM number> — Confirmed / Probable / Unconfirmed
-• انسخ بيانات السيارة أعلاه كما هي، وترجم أي خيار عربي في الأوبشن إلى الإنجليزية (وإذا كان «لا يوجد» فاكتب None).
-• لكل قطعة اكتب اسمها الإنجليزي فقط (من الاسم الإنجليزي في قائمة القطع، مع الجهة Left / Right إن وُجدت) دون أي ملاحظات بحث داخلية، ثم الرقم النهائي ومستوى الثقة. وإذا كان للقطعة أكثر من رقم بحسب شرط فاكتب كل رقم مع شرطه بالإنجليزية في سطر مستقل. وإذا لم تجد رقمًا فاكتب Not found.
-• اكتب القطع بنفس ترتيب القائمة المطلوبة، ولا تضف قطعًا غير مطلوبة.`;
-
-const DEF_HEADER=`━━━━━━━━━━━━━━━━━━━━
-■ 0) بيانات السيارة (المرجع الوحيد للمطابقة):
-• VIN: {VIN}
-• السيارة: {CAR}
-• المحرك: {ENGINE}
-• الهيكل / الفئة: {EXTRA}
-• الحزمة / الأوبشن / المواصفات: {OPTIONS}
-• آخر 7 خانات (لـ BMW): {VIN7}
-━━━━━━━━━━━━━━━━━━━━`;
-
-const MATCH_CMD='راجع نتائجك السابقة: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. نفّذ التحقق العكسي من جديد على أي رقم لم تتحقق منه بصفحتين مستقلتين، وأعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم ليس لقطعة فرعية. سطر واحد لكل قطعة بدون جداول. وفي آخر الرد أعد كتابة القائمة النهائية FINAL LIST بعد التصحيح بنفس الشكل وبالإنجليزية فقط (VIN, Year, Vehicle, Engine, Options, Parts).';
-const CMD_VERSION=14;
-let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[],header:DEF_HEADER};
+نفّذ بالترتيب:
+1. ابحث في المواقع واحدًا واحدًا (ثم في أي مصادر موثوقة إضافية) باسم القطعة في الكتالوج مع الشاسيه والموديل والسنة. لا تكتب رقمًا لم تره فعلًا في الموقع، ولا تخمّن.
+2. أنزل الأرقام المستخرجة بالتسلسل، قطعة بعد قطعة، بأقل معلومات ممكنة وبدون جداول.
+3. بعد نزولها قارن الأرقام بين المواقع، وتأكد أنها تخص هذا الموديل والسنة ورقم الهيكل والأوبشن والجهة (يمين/يسار، أمام/خلف).
+4. التحقق العكسي: ابحث عن كل رقم مرشح وحده وتأكد أن صفحتين مستقلتين تصفانه بالقطعة نفسها والجهة نفسها. ولا تعتبر التكرار تأكيدًا إذا كانت المواقع تنسخ من بعضها.
+5. بعد المقارنة طابقها: اعتمد الرقم الأكثر ورودًا لكل قطعة، واستبعد الرقم المكرر بين قطعتين مختلفتين، وإن لم تتأكد فاترك الرقم فارغًا.
+6. في النهاية أعطني الملخص فقط، بدون جداول وبدون شرح: رقم الهيكل، معلومات السيارة، ثم سطر لكل قطعة: اسمها — رقمها — مؤكد / محتمل / غير مؤكد (واسم الكتالوج الذي أكّده).`;
+const MATCH_CMD='راجع نتائجك: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. أعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم للقطعة الكاملة لا لجزء منها. سطر واحد لكل قطعة بدون جداول.';
+const CMD_VERSION=7;
+let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
-if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.header=DEF_HEADER}
 if(!Array.isArray(cfg.off))cfg.off=[];
 if(!Array.isArray(cfg.urls)||cfg.urls.length!==3)cfg.urls=['','',''];
-if(typeof cfg.header!=='string'||!cfg.header.trim())cfg.header=DEF_HEADER;
-if(typeof cfg.cmd!=='string'||!cfg.cmd.trim())cfg.cmd=DEF_CMD;
-if(typeof cfg.match!=='string'||!cfg.match.trim())cfg.match=MATCH_CMD;
-cfg.v=CMD_VERSION;
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}};
-saveCfg();
-
+if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.v=CMD_VERSION;saveCfg()}
+let curSlot=0;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
 function openSheet(open){
   $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
-  if(open){
-    renderUrlRows();
-    $('cfgHeader').value=cfg.header||DEF_HEADER;
-    $('cfgCmd').value=cfg.cmd;
-    $('cfgMatch').value=cfg.match||MATCH_CMD;
-    $('sheet').scrollTop=0;
-  }
+  if(open){renderUrlRows();$('cfgCmd').value=cfg.cmd;$('cfgMatch').value=cfg.match||MATCH_CMD;$('sheet').scrollTop=0}
 }
 $('menuBtn').onclick=()=>openSheet(true);
 $('sheetClose').onclick=()=>openSheet(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)openSheet(false)});
-
-$('cfgHeaderOk').onclick=()=>{cfg.header=$('cfgHeader').value; saveCfg(); flash($('cfgHeaderOk'))};
-$('cfgHeaderReset').onclick=()=>{cfg.header=DEF_HEADER; $('cfgHeader').value=DEF_HEADER; saveCfg(); flash($('cfgHeaderReset'))};
 $('cfgCmdOk').onclick=()=>{cfg.cmd=$('cfgCmd').value; saveCfg(); flash($('cfgCmdOk'))};
-$('cfgMatchOk').onclick=()=>{cfg.match=$('cfgMatch').value; saveCfg(); flash($('cfgMatchOk'))};
-$('cfgMatchReset').onclick=()=>{cfg.match=MATCH_CMD; $('cfgMatch').value=MATCH_CMD; saveCfg(); flash($('cfgMatchReset'))};
-$('cfgCmdReset').onclick=()=>{cfg.cmd=DEF_CMD; $('cfgCmd').value=DEF_CMD; saveCfg(); flash($('cfgCmdReset'))};
-
+const AI_PRESETS=[['Claude','https://claude.ai/new'],['Gemini','https://gemini.google.com/app'],['ChatGPT','https://chatgpt.com'],['DeepSeek','https://chat.deepseek.com']];
+let lastUrl=0;                                   // the link field that receives the next AI shortcut
 function renderUrlRows(){
   const box=$('urlRows'); box.innerHTML='';
   cfg.urls.forEach((u,i)=>{
     const lab=document.createElement('div'); lab.className='sh2'; lab.textContent='رابط بحث '+(i+1);
     const inp=document.createElement('input'); inp.type='text'; inp.id='urlIn'+i; inp.dir='ltr'; inp.inputMode='url';
     inp.placeholder='https://...'; inp.value=u; inp.setAttribute('aria-label','رابط بحث '+(i+1));
+    inp.onfocus=()=>{lastUrl=i};
     box.append(lab,inp);
   });
+  const e=cfg.urls.findIndex(x=>!x); lastUrl=e>=0?e:0;
 }
+AI_PRESETS.forEach(([n,u])=>{
+  const b=document.createElement('button'); b.className='btn s'; b.textContent=n;
+  b.onclick=()=>{const f=$('urlIn'+lastUrl); if(f){f.value=u; lastUrl=(lastUrl+1)%3}};
+  $('presets').appendChild(b);
+});
 $('urlsOk').onclick=()=>{
   const vals=[0,1,2].map(i=>$('urlIn'+i).value.trim()), er=$('urlErr');
   if(vals.some(v=>v&&!/^https?:\/\/\S+$/i.test(v))){er.hidden=false; er.textContent='كل رابط يجب أن يبدأ بـ https://'; return}
   er.hidden=true; cfg.urls=vals; saveCfg(); flash($('urlsOk'));
 };
+$('cfgMatchOk').onclick=()=>{cfg.match=$('cfgMatch').value; saveCfg(); flash($('cfgMatchOk'))};
+$('cfgMatchReset').onclick=()=>{cfg.match=MATCH_CMD; $('cfgMatch').value=MATCH_CMD; saveCfg(); flash($('cfgMatchReset'))};
+$('cfgCmdReset').onclick=()=>{cfg.cmd=DEF_CMD; $('cfgCmd').value=DEF_CMD; saveCfg(); flash($('cfgCmdReset'))};
 function renderChecks(){
   const box=$('siteChecks'); box.innerHTML='';
   SITES.forEach(([name])=>{
@@ -764,380 +916,105 @@ $('allOn').onclick=()=>{cfg.off=[];saveCfg();renderChecks()};
 $('allOff').onclick=()=>{cfg.off=SITES.map(x=>x[0]);saveCfg();renderChecks()};
 renderChecks();
 
-$('aiPresets').addEventListener('click',e=>{
-  const b=e.target.closest('[data-url]'); if(!b)return;
-  const u=b.dataset.url;
-  let target=0;
-  for(let i=0;i<3;i++){ const inp=$('urlIn'+i); if(inp && !inp.value.trim()){ target=i; break; } }
-  const inp=$('urlIn'+target);
-  if(inp){ inp.value=u; cfg.urls[target]=u; saveCfg(); flash(b); }
-});
 
-/* ═══════ ★★★ NEW: car data + prepend header ═══════ */
-function getVin(){
-  let v='';
-  try{
-    if(car && car.VIN) v=String(car.VIN);
-    if(!v && vin) v=String(vin);
-    if(!v && $('vin') && $('vin').value) v=String($('vin').value);
-    v=v.trim().toUpperCase();
-  }catch(e){}
-  return v;
+function brandRules(){
+  const m=String(car&&car.Make||'').toUpperCase(), v=vin||'';
+  if(/MERCEDES/.test(m))return '• مرسيدس: الرقم الأصلي 10 خانات يبدأ بالحرف A (مثل A 205 880 xx xx). في الكتالوج المفلتر بالـ VIN تظهر الأكواد (Code) وملاحظات «For cars with Code ...» و«With / Without»: اختر السطر الذي ينطبق على أوبشن هذه السيارة. تسمي الكتالوجات اليمين واليسار باتجاه السير (يسار = السائق في LHD).';
+  if(/BMW|MINI/.test(m))return '• BMW: الرقم الأصلي 11 خانة (مثل 41 61 7 286 343). استعمل آخر 7 خانات من الـ VIN ('+v.slice(-7)+') في RealOEM وBimmerCat لفلترة السيارة بدقة. لاحظ ملاحظات الأوبشن في الكتالوج (M Sport / Adaptive LED ...) و«Replaced by».';
+  return '• اعتمد رقم الهيكل في كتالوج الشركة المصنعة قبل أي متجر.';
 }
-function getCarInfo(){
-  let info='';
-  try{
-    if(car){
-      const c=[car.Make,car.Model,car.ModelYear].filter(Boolean);
-      info=[...new Set(c)].join(' ').trim();
-    }
-    if(!info && $('carTitle')){
-      const t=($('carTitle').textContent||'').trim();
-      if(t && t!=='لم تُعرف السيارة' && t!=='—') info=t;
-    }
-  }catch(e){}
-  return info||'—';
-}
-function getEngine(){
-  let e='';
-  try{
-    if(car){
-      e=[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',car.EngineCylinders?car.EngineCylinders+' cyl':''].filter(Boolean).join(' ').trim();
-    }
-  }catch(e){}
-  return e||'—';
-}
-// how the catalogs themselves call the part (search hints). Order matters: the first match wins
-const CAT=[
- [/Rear Hood Release Cable/i,'HOOD CABLE REAR (من المقبض)','Bowden cable, engine hood (rear section)'],
- [/Hood Release Cable/i,'HOOD CABLE FRONT (من القفل)','Bowden cable, engine hood (front section)'],
- [/Release Handle/i,'RELEASE HANDLE (engine hood release cable)','Handle, engine hood release'],
- [/Hood Hinge/i,'HINGE (hood) LEFT / RIGHT','Hinge, engine hood left / right'],
- [/Hood Latch/i,'LOCK / LATCH (hood)','Lock, engine hood (front)'],
- [/^Hood Panel/i,'HOOD','Engine hood'],
- [/Fender.*Liner|Wheel Arch Liner/i,'Wheel arch lining / splash shield','Wheel arch cover, front/rear'],
- [/Fender|Quarter Panel/i,'FENDER front LEFT / RIGHT (Quarter panel for rear)','Side panel, front left / right (rear: side panel)'],
- [/Front Bumper Cover/i,'Bumper cover / Panel, front','Trim panel, bumper, primed, front'],
- [/Upper Radiator Grille/i,'Radiator grille','Grille, front / kidney grille'],
- [/Headlight Washer/i,'Cover / Nozzle, headlamp washer','Cover, headlight washer nozzle'],
- [/Headlight|Headlamp/i,'Headlamp LEFT / RIGHT','Headlight left / right'],
- [/Fog Light|Fog Lamp/i,'Fog lamp LEFT / RIGHT','Fog light left / right'],
- [/Door Mirror|Wing Mirror/i,'Outside mirror LEFT / RIGHT','Outside mirror left / right'],
- [/Exterior Door Handle/i,'Door handle, outer','Door handle, outside'],
- [/Door Shell/i,'Door shell front / rear LEFT / RIGHT','Door front / rear left / right'],
- [/Tail Light/i,'Tail lamp (body side / trunk lid)','Rear light in the side panel / in the trunk lid'],
- [/Trunk Lid|Tailgate|Boot Lid/i,'Trunk lid','Trunk lid'],
- [/Coolant Radiator/i,'Radiator','Radiator'],
- [/Condenser/i,'Condenser, A/C','Condenser, A/C'],
- [/Intercooler|Charge Air/i,'Charge air cooler','Charge air cooler'],
- [/Control Arm/i,'Control arm / Wishbone','Wishbone / Control arm'],
- [/Airbag/i,'Airbag (SRS)','Airbag module']
-];
-function catHint(key){
-  const en=META[key]&&META[key].en||'', row=CAT.find(r=>r[0].test(en)); if(!row)return '';
-  const b=brandOf(), t=b==='mb'?row[1]:b==='bmw'?row[2]:row[1]+' | '+row[2];
-  return '  ◄ اسم الكتالوج المتوقع: '+t;
-}
-const RULES_MB=`■ قواعد مرسيدس:
-• الرقم 10 خانات يبدأ بالحرف A (مثل A 205 880 00 59). الخانات الثلاث الأولى غالبًا سلسلة الموديل، لكن القطع المشتركة تحمل سلسلة أخرى (مثل قفل الكبوت 204 880 02 60 الذي يظهر في W205)، فلا ترفض رقمًا بسبب بادئته وحدها.
-• الجهة في كتالوج مرسيدس تُكتب في عمود الوصف: LEFT / RIGHT (مثل HINGE LEFT و HINGE RIGHT). في أمثلة W205 رأينا أن رقم اليمين أعلى من رقم اليسار بمئة في الخانات الأربع الوسطى (205 880 55 01 يسار و 205 880 56 01 يمين). هذه قرينة تساعد في كشف الخطأ وليست قاعدة ثابتة.
-• القطعة الواحدة قد يكون لها أكثر من رقم بحسب مادة الغطاء أو كود التجهيز SA أو تاريخ الإنتاج (From / Up to chassis). اكتب كل رقم مع شرطه، ولا تدمجها ولا تختر بينها بالتخمين.
-• كابل الكبوت قطعتان: HOOD CABLE FRONT (من القفل) و HOOD CABLE REAR (من المقبض)، ولكل واحدة رقمها.
-• إذا ظهر عدد القطعة في السيارة (Qty) فاذكره، لأن قفل الكبوت قد يكون قفلين يمين ويسار بنفس الرقم.
-• الحزم الرياضية (AMG Line / Sport) تغيّر أرقام الصدامات والشبك والعتبات والمرايا أحيانًا: اعتمد رقم الحزمة فقط واذكر الرقم القياسي بين قوسين للمقارنة.`;
-const RULES_BMW=`■ قواعد بي إم:
-• الرقم 11 خانة (مثل 51 23 7 xxx xxx)، ويظهر في بعض المواقع بـ 7 خانات. اكتب الصيغة ذات الـ 11 خانة.
-• التحقق الحقيقي يكون بآخر 7 خانات من الـ VIN في RealOEM أو BimmerCat: الكتالوج يعرض عندها القطع المطابقة فقط بحسب تاريخ الإنتاج.
-• الجهة تُكتب في الوصف بكلمتي left / right، ولكل جهة رقم مختلف في القطع المتناظرة.
-• ملاحظات النطاق مثل from 09/2014 و up to 03/2018 وأكواد Supplement (Sxxx) والأوبشن تغيّر الرقم: اكتب كل رقم مع شرطه، واختر ما يطابق تاريخ إنتاج السيارة وأوبشنها.
-• حزمة M Sport / M Package تغيّر أرقام الصدامات والشبك والعتبات والمرايا: اعتمد رقم الحزمة فقط واذكر الرقم القياسي بين قوسين.`;
-const RULES_ANY=`■ قواعد عامة للماركة الألمانية:
-• أكواد الأوبشن وتاريخ الإنتاج والحزم الرياضية (AMG / M Sport / S-Line) تغيّر الرقم: اكتب كل رقم مع شرطه، واعتمد رقم الحزمة للصدامات والشبك والعتبات والمرايا.`;
-function getExtraObj(){
-  let extra='',vin7='';
-  try{
-    if(car)extra=[car.Series,car.Trim,car.BodyClass,car.DriveType,car.PlantCountry&&('Made in '+car.PlantCountry)].filter(Boolean).join(' · ');
-    const v=getVin(); if(v.length===17&&brandOf()==='bmw')vin7=v.slice(-7);
-  }catch(e){}
-  const o=($('opts')&&$('opts').value||'').trim(), b=brandOf();
-  return {year:(car&&car.ModelYear)||'—',extra:extra||'—',vin7:vin7||'—',opts:o||'لا يوجد',rules:b==='mb'?RULES_MB:b==='bmw'?RULES_BMW:RULES_ANY};
-}
-function replaceInTemplate(t,vinActual,carInfo,eng,partsBlock,sitesStr,nParts,nSites,extra){
-  // strip invisible Unicode first
-  t=t.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'');
-  const R=(v,keys)=>keys.forEach(k=>{t=t.split(k).join(v);});
-  R(vinActual,['{VIN}','[VIN]','[vin]','[رقم الهيكل]','[الهيكل]','[رقم الشاسيه]','[الشاسيه]','[VIN (رقم الهيكل)]','[VIN / رقم الهيكل]']);
-  R(carInfo,['{CAR}','[CAR]','[car]','[السيارة]','[السيارات]','[سيارة]','[النوع والموديل والسنة والفئة]','[النوع والموديل والسنة]','[النوع والموديل]','[الموديل والسنة]','[الموديل]','[السيارة والموديل]','[السيارة والموديل والسنة]','[بيانات السيارة]','[معلومات السيارة]','[نوع السيارة]','[ماركة السيارة]']);
-  R(eng,['{ENGINE}','[ENGINE]','[engine]','[المحرك]','[محرك]','[محرك السيارة]','[المحرك سعة]','[سعة المحرك]','[نوع المحرك]']);
-  R(partsBlock,['{PARTS}','[PARTS]','[parts]','[القطع]','[القطع المطلوبة]','[قائمة القطع]','[القطع المختارة]']);
-  R(sitesStr,['{SITES}','[SITES]','[sites]','[المواقع]','[المواقع الإلزامية]','[قائمة المواقع]']);
-  R(String(nSites),['{NSITES}','[NSITES]','[عدد المواقع]']);
-  R(String(nParts),['{N}','[N]','[عدد القطع]']);
-  const ex=extra||{}; R(ex.vin7||'—',['{VIN7}']); R(ex.year||'—',['{YEAR}']); R(ex.extra||'—',['{EXTRA}']); R(ex.opts||'لا يوجد',['{OPTIONS}']); R(ex.rules||'',['{BRAND_RULES}']);
-  // Regex fallback
-  t=t.replace(/\[[^\]]*(?:هيكل|شاسيه|VIN)[^\]]*\]/gi, vinActual||'—');
-  t=t.replace(/\[[^\]]*(?:سيارة|موديل|نوع)[^\]]*\]/gi, carInfo);
-  t=t.replace(/\[[^\]]*محرك[^\]]*\]/gi, eng);
-  t=t.replace(/\[[^\]]*قطع[^\]]*(?:مطلوب|مختار|قائمة)[^\]]*\]/gi, partsBlock);
-  t=t.replace(/\[[^\]]*موقع[^\]]*\]/gi, sitesStr);
+function aiPrompt(){
+  const info=[car.Make,car.Model,car.ModelYear].filter(Boolean).join(' ');
+  const eng=[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':'',car.EngineCylinders?car.EngineCylinders+' cyl':''].filter(Boolean).join(' ');
+  aiKeys=[...selected.keys()]; aiLabels=aiKeys.map(k=>selected.get(k));
+  const parts=aiKeys.map(partBlock).join('\n');
+  const list=SITES.filter(x=>!cfg.off.includes(x[0]));
+  let t=cfg.cmd||DEF_CMD; const hasParts=t.includes('{PARTS}');
+  t=t.split('{CAR}').join(info+(extraInfo?'\n\nالمواصفات الكاملة للسيارة (من بحث سابق عن رقم الهيكل، اعتمدها عند المطابقة: الشاسيه، الحزمة، الأوبشن، قبل/بعد التحديث، السوق):\n'+(()=>{const p=parseExtra(extraInfo);if(p.rows.length<3)return extraInfo;const known=[car.Make,car.Model,car.ModelYear,car.EngineModel,car.FuelTypePrimary,car.BodyClass,car.PlantCountry].filter(Boolean).map(x=>String(x).toLowerCase());const seen=new Set();return p.rows.filter(r=>{const k=r[0].trim(),v=r[1].trim().toLowerCase();if(seen.has(k)||(k.indexOf('تصحيح')<0&&known.includes(v)))return false;seen.add(k);return true}).map(r=>r[0]+': '+r[1]).concat(p.rest).join('\n')})():'')).split('{VIN}').join(vin).split('{ENGINE}').join(eng||'-').split('{PARTS}').join(parts)
+    .split('{RULES}').join(brandRules()).split('{SITES}').join(list.map(x=>x[2]).join(', ')).split('{N}').join(String(list.length));
+  if(!hasParts)t+='\n\nالقطع المطلوبة:\n'+parts;
   return t;
 }
-function buildHeader(){
-  if(!cfg.header || !cfg.header.trim()) return '';
-  const vinActual=getVin()||'—';
-  const carInfo=getCarInfo();
-  const eng=getEngine();
-  let h=cfg.header;
-  h=replaceInTemplate(h,vinActual,carInfo,eng,'','',0,0,getExtraObj());
-  return h.trim();
-}
-
-function aiPrompt(){
-  const vinActual=getVin();
-  const carInfo=getCarInfo();
-  const eng=getEngine();
-
-  aiKeys=[...selected.keys()];
-  aiLabels=aiKeys.map(k=>selected.get(k));
-  const partsBlock=aiLabels.length?aiLabels.map((l,i)=>(i+1)+'. '+l+catHint(aiKeys[i])).join('\n'):'(لا توجد قطع مختارة)';
-  const list=activeSites();
-  const sitesStr=list.map(x=>x[2]).join(', ');
-
-  // ── Build main template ──
-  let main=cfg.cmd||DEF_CMD;
-  main=replaceInTemplate(main,vinActual||'—',carInfo,eng,partsBlock,sitesStr,aiLabels.length,list.length,getExtraObj());
-
-  // ── Section 2 smart replacement (template placeholder lines) ──
-  const sec2Regex=/((?:■\s*)?2\)[^\n]*\n)([\s\S]*?)(?=\n(?:■\s*)?\d\)|\n━{3,}|$)/;
-  const sec2=main.match(sec2Regex);
-  if(sec2 && aiLabels.length){
-    const header=sec2[1], body=sec2[2];
-    if(/\[[^\]]*(?:قطعة|بالعربي|هندسي|كتالوج|وصف)[^\]]*\]/i.test(body)){
-      main=main.replace(sec2[0], header+partsBlock+'\n\n');
-    } else if(!body.includes(partsBlock)){
-      main=main.replace(sec2[0], header+partsBlock+'\n'+body+'\n');
-    }
-  }
-  if(aiLabels.length && !main.includes(partsBlock)){
-    main+='\n\n■ القطع المطلوبة:\n'+partsBlock;
-  }
-
-  // ── Prepend header (VIN + CAR + ENGINE always up top) ──
-  let header=buildHeader();
-  let out='';
-  if(header) out+=header+'\n\n';
-  out+=main;
-
-  // ── Final safety check ──
-  if(vinActual && vinActual!=='—' && !out.includes(vinActual)){
-    out='📌 VIN: '+vinActual+'\n📌 السيارة: '+carInfo+'\n📌 المحرك: '+eng+'\n\n'+out;
-  }
-
-  return out;
-}
-
 async function copyText(t){
-  if(navigator.clipboard && window.isSecureContext){
-    try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
-  }
-  const ta=document.createElement('textarea');
-  ta.value=t;
-  ta.setAttribute('readonly','');
-  ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
-  document.body.appendChild(ta);
-  ta.focus(); ta.select();
-  try{ta.setSelectionRange(0,t.length)}catch(e){}
-  let ok=false;
-  try{ ok=document.execCommand('copy'); }catch(e){}
-  ta.remove();
-  return ok;
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
 }
 function slotUrl(n){
   const u=(cfg.urls[n]||'').trim(); if(!u)return '';
   const k=[...selected.keys()][0], q=k&&META[k]?queryFor(k).replace(/ OEM part number$/,''):'';
   return u.split('{q}').join(encodeURIComponent(q)).split('{vin}').join(encodeURIComponent(vin));
 }
-async function runSlot(n){
-  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
-  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
-  msg('');
-  const url=slotUrl(n);
-  if(url)window.open(url,'_blank','noopener');
-  await copyText(aiPrompt());
-  const note=$('copyNote'); note.hidden=false;
-  note.textContent=url?'✅ تم نسخ الطلب جاهزًا وفُتحت الصفحة. الصقه فيها.':'تم نسخ الطلب. ضع رابط بحث '+(n+1)+' في القائمة ☰.';
+// copy synchronously INSIDE the tap, before the new page opens (after it opens, the browser refuses to copy)
+function copySync(t){
+  let ok=false;
+  try{
+    const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0,t.length);
+    ok=document.execCommand('copy'); ta.remove();
+  }catch(e){}
+  try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}   // the modern way as well, not awaited
+  return ok;
 }
+// open a real new tab with a normal link (window.open with 'noopener' replaces this page in some mobile browsers)
+function openTab(u){
+  try{saveState()}catch(e){}
+  try{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove()}
+  catch(e){try{window.open(u,'_blank')}catch(_){}}
+}
+// copy first, then (optionally) open the page; if the browser refuses to copy, show the text selected in a box
+function deliver(text,url,n){
+  const ok=copySync(text);
+  if(url)openTab(url);
+  const note=$('copyNote'), box=$('copyBox'); note.hidden=false;
+  if(ok){
+    box.hidden=true;
+    note.textContent=url?'تم نسخ الطلب تلقائيًا وفُتحت الصفحة. الصقه فيها وانسخ الملخص منها.'
+      :(n===undefined?'تم نسخ كل المعلومات. الصقها في أي ذكاء اصطناعي.':'تم نسخ الطلب تلقائيًا. ضع رابط بحث '+(n+1)+' في القائمة ☰ ليُفتح معه.');
+  }else{
+    box.hidden=false; box.value=text; if(box.focus)box.focus(); if(box.select)box.select();
+    note.textContent='لم يسمح المتصفح بالنسخ التلقائي. النص محدد في المربع أدناه: اضغط عليه مطولًا ثم "نسخ".';
+  }
+}
+function ready(){
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return false}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return false}
+  msg(''); return true;
+}
+function runSlot(n){ if(ready())deliver(aiPrompt(),slotUrl(n),n); }
+$('copyAll').onclick=()=>{ if(ready())deliver(aiPrompt(),''); };
 $('ai1').onclick=()=>runSlot(0);
 $('ai2').onclick=()=>runSlot(1);
 $('ai3').onclick=()=>runSlot(2);
-
-/* ═══ Copy button with header status + diagnostic + preview ═══ */
-$('copyPrompt').onclick=async()=>{
-  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
-  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
-  msg('');
-  const prompt=aiPrompt();
-  const ok=await copyText(prompt);
-  const note=$('copyNote'); note.hidden=false; note.innerHTML='';
-
-  const vinD=getVin()||'—';
-  const carD=getCarInfo();
-  const engD=getEngine();
-  const headerIncluded=cfg.header && cfg.header.trim() && prompt.includes(vinD);
-
-  // Diagnostic block
-  const diag=document.createElement('div');
-  diag.style.cssText='font-size:11.5px;color:#667085;margin-bottom:6px;direction:ltr;text-align:left;word-break:break-all;padding:6px;background:#f2f3f5;border-radius:6px;';
-  diag.textContent='VIN='+vinD+' | CAR='+carD+' | ENG='+engD+' | HEADER='+(headerIncluded?'✓':'✗');
-  note.appendChild(diag);
-
-  // Status
-  const status=document.createElement('div');
-  status.style.cssText='font-weight:700;margin-bottom:6px;';
-  status.textContent=ok
-    ?'✅ تم النسخ ('+selected.size+' قطعة + '+SITES.length+' موقعًا + رأس بيانات السيارة'+(headerIncluded?' ✓':'')+').'
-    :'⚠️ تعذر النسخ تلقائيًا. افتح "المعاينة" وحدد النص يدويًا.';
-  note.appendChild(status);
-
-  // Preview
-  const det=document.createElement('details');
-  det.style.marginTop='6px';
-  const sum=document.createElement('summary');
-  sum.textContent='👁️ معاينة النص المنسوخ ('+prompt.length+' حرف)';
-  sum.style.cssText='cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;border-top:1px dashed var(--line);';
-  const pre=document.createElement('textarea');
-  pre.readOnly=true;
-  pre.value=prompt;
-  pre.style.cssText='width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px Tajawal,monospace;min-height:180px;max-height:420px;line-height:1.6;background:#fafbfc;';
-  pre.onfocus=()=>pre.select();
-  det.appendChild(sum); det.appendChild(pre);
-  note.appendChild(det);
-};
-
 $('search').onclick=()=>{
   if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
   if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
   msg(''); $('findBox').hidden=false; buildCards(); runQuery(selected.keys().next().value);
   $('findBox').scrollIntoView({behavior:'smooth'});
 };
-const SAME_OK=/brake disc|rotor|brake pad|tie rod|bearing|gas strut|lift support|horn|wiper|parking|sensor|washer/i;
-const baseKey=en=>cleanEn(en).toLowerCase().replace(/\b(left|right|lh|rh|driver|passenger|side|lhd)\b/g,' ').replace(/\s+/g,' ').trim();
-const normNum=x=>String(x||'').toUpperCase().replace(/[\s\-.]/g,'');
-function fmtNum(x){
-  const n=normNum(x);
-  if(/^A?\d{10}$/.test(n)){const d=n.replace(/^A/,'');return 'A '+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6,8)+' '+d.slice(8)}
-  if(/^\d{11}$/.test(n))return n.slice(0,2)+' '+n.slice(2,4)+' '+n.slice(4,5)+' '+n.slice(5,8)+' '+n.slice(8);
-  return n;
-}
 $('match').onclick=()=>{
-  const b=brandOf(), rows=[]; let missing=0, groups={};
-  selected.forEach((label,key)=>{const raw=normNum(nums[key]); if(raw)(groups[raw]=groups[raw]||[]).push(key)});
+  const rows=[]; let missing=0;
   selected.forEach((label,key)=>{
-    const raw=normNum(nums[key]);
-    if(!raw){missing++;rows.push([label,'',0,'ناقص']);return}
-    const ok=b==='mb'?/^A?\d{10}$/.test(raw):b==='bmw'?/^\d{11}$|^\d{7}$/.test(raw):/^\d{7}$|^\d{11}$|^[A-Z]?\d{10}[A-Z0-9]{0,6}$/.test(raw);
-    let st=ok?1:2, note=ok?'✓':'تحقق من الصيغة';
-    const g=groups[raw];
-    if(g.length>1){
-      const ks=new Set(g.map(k=>baseKey(META[k].en)));
-      if(ks.size>1||!SAME_OK.test(cleanEn(META[g[0]].en))){st=2;note='رقم مكرر لقطعتين'}   // same number on two different parts is almost always wrong
-    }
-    rows.push([label,raw,st,note]);
+    const raw=(nums[key]||'').toUpperCase().replace(/[\s\-.]/g,'');
+    if(!raw){missing++;rows.push([label,'',0]);return}
+    const fine=/^\d{7}$|^\d{11}$|^[A-Z]\d{10}[A-Z0-9]{0,6}$/.test(raw);
+    rows.push([label,raw,fine?1:2]);
   });
-  finalRows=rows.filter(r=>r[1]).map(r=>[r[0],fmtNum(r[1])]);
+  finalRows=rows.filter(r=>r[1]).map(r=>[r[0],r[1]]);
   const tb=$('tbl'); tb.innerHTML='';
-  rows.forEach(([label,num,st,note])=>{
+  rows.forEach(([label,num,st])=>{
     const tr=document.createElement('tr');
     const a=document.createElement('td'); a.textContent=label;
-    const c1=document.createElement('td'); c1.className='n'; c1.textContent=num?fmtNum(num):'—';
-    const c=document.createElement('td'); c.className=st===1?'ok':st===2?'warn2':'bad'; c.textContent=note;
-    tr.append(a,c1,c); tb.appendChild(tr);
+    const b=document.createElement('td'); b.className='n'; b.textContent=num||'—';
+    const c=document.createElement('td');
+    c.className=st===1?'ok':st===2?'warn2':'bad';
+    c.textContent=st===1?'✓':st===2?'تحقق من الصيغة':'ناقص';
+    tr.append(a,b,c); tb.appendChild(tr);
   });
   $('final').hidden=false;
-  msg(missing?'بعض القطع بلا رقم.':'',true);
-};
-
-/* ═══ 🤖 AI auto search (Gemini + fallback engines on the server, then a second judge) ═══ */
-const PIN_KEY='pin';
-async function api(path,body){
-  let pin=''; try{pin=localStorage.getItem(PIN_KEY)||''}catch(e){}
-  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(body)});
-  if(r.status===401){
-    const p=prompt('رمز الدخول (PIN)');
-    if(!p)throw new Error('رمز الدخول مطلوب');
-    try{localStorage.setItem(PIN_KEY,p)}catch(e){}
-    return api(path,body);
-  }
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||('خطأ '+r.status));
-  return j;
-}
-const LV={green:'مؤكد',yellow:'محتمل — راجع الكتالوج',red:'لا رقم موثوق'};
-const RANK={ok:5,empty:4,fail:3,unused:2,off:1};
-const VERIFY={
-  mb:[['MBUSA','https://mbparts.mbusa.com/'],['iLcats','https://www.ilcats.ru/'],['7zap','https://7zap.com/'],['PartsSouq','https://partsouq.com/']],
-  bmw:[['RealOEM','https://www.realoem.com/'],['BimmerCat','https://www.bimmercat.com/'],['PartsSouq','https://partsouq.com/'],['7zap','https://7zap.com/']]
-};
-function renderAuto(keys,engines,reasons,m){
-  const box=$('autoStat'); box.hidden=false; box.innerHTML='';
-  const chips=document.createElement('div'); chips.className='chips';
-  const names={gemini:'Gemini',serper:'Serper',exa:'Exa',tavily:'Tavily',duckduckgo:'DDG'};
-  Object.keys(names).forEach(k=>{
-    const st=engines[k]||'off', c=document.createElement('span');
-    c.className='chip2 '+(st==='ok'?'e-ok':st==='fail'?'e-fail':st==='empty'?'e-empty':'');
-    c.textContent=names[k]; chips.appendChild(c);
-  });
-  box.appendChild(chips);
-  const warnLine=t=>{const w=document.createElement('div');w.className='hint';w.style.color='var(--red)';w.textContent=t;box.appendChild(w)};
-  if(m.warn)warnLine(m.warn);
-  Object.entries(reasons||{}).forEach(([k,v])=>warnLine(k+': '+v));
-  (m.results||[]).forEach(r=>{
-    const key=keys[r.id-1]; if(!key)return;
-    if(r.number)nums[key]=r.number;
-    const row=document.createElement('div'); row.className='nr '+r.level;
-    const l=document.createElement('span'); l.textContent=selected.get(key);
-    const n=document.createElement('span'); n.className='nn'; n.textContent=r.number?fmtNum(r.number):'—';
-    row.append(l,n); box.appendChild(row);
-    const nt=document.createElement('div'); nt.className='hint'; nt.textContent=LV[r.level]+(r.note?' · '+r.note:''); box.appendChild(nt);
-    const links=(r.links||[]).filter(x=>/^https?:\/\//i.test(x.u));
-    if(links.length){const lk=document.createElement('div');lk.className='lk';links.forEach(x=>{const a=document.createElement('a');a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=x.h;lk.appendChild(a)});box.appendChild(lk)}
-  });
-  const note=document.createElement('div'); note.className='hint'; note.style.marginTop='10px';
-  note.textContent='⚠️ هذه أرقام مرشحة من البحث على الويب. افتح الكتالوج الرسمي وطابقها بالـ VIN قبل الطلب، خصوصًا الأصفر والأحمر:';
-  box.appendChild(note);
-  const b=brandOf(), lk=document.createElement('div'); lk.className='lk';
-  (VERIFY[b]||[...VERIFY.mb,...VERIFY.bmw]).forEach(([t,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=t;lk.appendChild(a)});
-  box.appendChild(lk);
-  finalRows=null; saveState();
-  if(!$('findBox').hidden){buildCards();$('final').hidden=true}
-}
-$('aiAuto').onclick=async()=>{
-  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
-  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
-  if(selected.size>30){msg('الحد الأقصى 30 قطعة في المرة الواحدة.');return}
-  msg('');
-  const btn=$('aiAuto'); btn.disabled=true;
-  const keys=[...selected.keys()];
-  const parts=keys.map((k,i)=>({id:i+1,query:queryFor(k),en:META[k].en,dir:META[k].dir||'',hint:hintOf(META[k].en)}));
-  const eng0=getEngine();
-  const carObj={make:car.Make||'',model:car.Model||'',year:car.ModelYear||'',engine:eng0==='—'?'':eng0,vin:getVin()};
-  try{
-    const evidence=[], engines={}, reasons={};
-    for(let i=0;i<parts.length;i+=3){          // 3 parts per request: short requests, and the screen shows progress
-      btn.textContent='جاري البحث '+Math.min(i+3,parts.length)+'/'+parts.length+' ...';
-      const s=await api('/api/auto/search',{car:carObj,parts:parts.slice(i,i+3)});
-      evidence.push(...s.evidence);
-      Object.keys(s.engines||{}).forEach(k=>{if(k!=='ai')engines[k]=(RANK[engines[k]]||0)>=(RANK[s.engines[k]]||0)?engines[k]:s.engines[k]});
-      Object.assign(reasons,s.reasons||{});
-    }
-    btn.textContent='جاري التدقيق ...';
-    const m=await api('/api/auto/match',{car:carObj,parts,evidence});
-    renderAuto(keys,engines,reasons,m);
-  }catch(e){msg(e.message||'فشل البحث',true)}
-  btn.disabled=false; btn.textContent='🤖 بحث AI';
+  msg(missing?'بعض القطع بلا رقم، ولن تدخل في القائمة المنسوخة.':'',true);
 };
 $('decode').onclick=decode;
-$('vin').addEventListener('input',()=>{if(cardInfo&&$('vin').value.trim().toUpperCase()!==String((car&&car.VIN)||''))cardInfo=null});
 $('vin').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
 
 function listText(){
@@ -1149,53 +1026,207 @@ $('copy').onclick=async()=>{
   await copyText(listText());
   const b=$('copy'); b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent='نسخ القائمة',1500);
 };
-$('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(listText()),'_blank','noopener')};
+$('wa').onclick=()=>{openTab('https://wa.me/?text='+encodeURIComponent(listText()))};
 
-(function(){const o=$('opts');try{o.value=localStorage.getItem('opts')||''}catch(e){} o.oninput=()=>{try{localStorage.setItem('opts',o.value)}catch(e){}}})();
-(function(){
-  const G=[["المواصفات / البلد", ["خليجي GCC", "أمريكي USA", "أوروبي EU", "ياباني", "كندي", "LHD (مقود يسار)", "RHD (مقود يمين)"]], ["مرسيدس - الحزم", ["AMG Line", "AMG Line Plus", "Night Package", "Exclusive", "Avantgarde", "Progressive", "Premium", "Premium Plus", "Chrome Package", "AMG Body Styling"]], ["مرسيدس - التجهيزات", ["Panorama Roof", "Burmester", "Driving Assistance Package", "PARKTRONIC (حساسات)", "Parking Package 360° camera", "LED Intelligent Light System", "Multibeam LED", "Airmatic", "4MATIC", "Keyless-Go", "Head-Up Display", "Memory Seats", "MBUX / COMAND"]], ["BMW - الحزم", ["M Sport", "M Sport Pro", "Shadow Line", "Luxury Line", "Sport Line", "Modern Line", "M Competition", "M Performance Parts"]], ["BMW - التجهيزات", ["xDrive", "Adaptive LED", "BMW Laser Light", "Parking Assistant Plus", "Surround View", "Head-Up Display", "Harman Kardon", "Bowers & Wilkins", "Panorama Sunroof", "M Sport Brakes", "Adaptive M Suspension", "Comfort Access", "Driving Assistant Professional"]], ["مؤثرة على القطع", ["مع حساسات PDC", "بدون حساسات PDC", "مع غسالات الكشافات", "بدون غسالات الكشافات", "مع كاميرا أمامية", "مع رادار أمامي", "مصد AMG / M", "مصد عادي", "كشافات LED", "كشافات زينون", "كشافات هالوجين", "ألمنيوم (غطاء محرك)", "فولاذ (غطاء محرك)"]]], o=$('opts'), btn=$('optBtn'), pan=$('optPanel');
-  const get=()=>o.value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);
-  const set=a=>{o.value=a.join(', ');o.dispatchEvent(new Event('input'))};
-  G.forEach(([t,items])=>{
-    const h=document.createElement('div');h.textContent=t;h.style.cssText='font-weight:800;margin:8px 0 4px;font-size:13px';pan.appendChild(h);
-    const w=document.createElement('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:4px 12px';
-    items.forEach(it=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:5px;align-items:center;font-size:13px;cursor:pointer';
-      const c=document.createElement('input');c.type='checkbox';c.value=it;
-      c.onchange=()=>{const a=get().filter(x=>x!==it);if(c.checked)a.push(it);set(a)};
-      l.append(c,it);w.appendChild(l)});
-    pan.appendChild(w);
-  });
-  const sync=()=>{const a=get();pan.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=a.includes(c.value))};
-  o.addEventListener('input',sync); sync();
-  const clr=document.createElement('button');clr.type='button';clr.className='btn alt';clr.textContent='مسح الكل';clr.style.marginTop='10px';clr.onclick=()=>set([]);pan.appendChild(clr);
-  btn.onclick=e=>{e.stopPropagation();pan.hidden=!pan.hidden;btn.setAttribute('aria-expanded',String(!pan.hidden));sync()};
-  document.addEventListener('click',e=>{if(!pan.hidden&&!$('optWrap').contains(e.target)){pan.hidden=true;btn.setAttribute('aria-expanded','false')}});
-})();
-
+// ---------- auto-save ----------
 var stateReady=false;
+function carLinks(j){
+  const box=$('carLinks'); box.innerHTML='';
+  const g=t=>'https://www.google.com/search?q='+encodeURIComponent(t);
+  const list=[['Google',g(vin)],['NHTSA','https://vpic.nhtsa.dot.gov/decoder/Decoder?VIN='+encodeURIComponent(vin)],['PartsSouq','https://partsouq.com/en/search/all?q='+encodeURIComponent(vin)],['LastVIN',g('site:lastvin.com '+vin)]];
+  if(/BMW|MINI/i.test(j.Make||''))list.push(['Bimmer.Work',g('site:bimmer.work '+vin)]);
+  list.forEach(([n,u])=>{const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=n; box.appendChild(a)});
+}
+// "البند: القيمة" lines -> rows (anything else stays as plain lines)
+function parseExtra(t){
+  const rows=[], rest=[];
+  String(t).split(/\r?\n/).forEach(l=>{
+    l=l.replace(/\*\*|__|`/g,'').replace(/^\s*(?:[-•*▪●]|\d+[.)])\s*/,'').trim(); if(!l)return;
+    const m=l.match(/^([^:：]{2,48})[:：]\s*(.+)$/);
+    m?rows.push([m[1].trim(),m[2].trim()]):rest.push(l);
+  });
+  return {rows,rest};
+}
+function renderExtra(){
+  const box=$('extraBox'); box.innerHTML='';
+  if(!extraInfo){box.hidden=true; return}
+  box.hidden=false; box.className='extra';
+  const t=document.createElement('div'); t.className='sh'; t.textContent='باقي معلومات السيارة (من البحث)';
+  box.appendChild(t);
+  const p=parseExtra(extraInfo);
+  if(p.rows.length>=3){
+    const dl=document.createElement('dl');
+    p.rows.forEach(([k,v])=>{
+      const a=document.createElement('dt'); a.textContent=k;
+      const b=document.createElement('dd'); b.textContent=v; b.dir='auto'; b.style.textAlign='start';
+      if(/غير مؤكد|unconfirmed|unknown/i.test(v))b.style.color='#8a5a00';
+      dl.append(a,b);
+    });
+    box.appendChild(dl);
+    if(p.rest.length){const f=document.createElement('div'); f.className='full'; f.textContent=p.rest.join('\n'); box.appendChild(f)}
+  }else{
+    const f=document.createElement('div'); f.className='full'; f.textContent=extraInfo; box.appendChild(f);
+  }
+  const c=document.createElement('button'); c.className='btn s'; c.style.marginTop='8px'; c.textContent='مسح';
+  c.onclick=()=>{extraInfo=''; renderExtra(); saveState()};
+  box.appendChild(c);
+}
+function setExtra(t){extraInfo=String(t).trim().slice(0,4000); renderExtra(); saveState()}
+function infoPrompt(){
+  const f=[['الشركة',car.Make],['الموديل',car.Model],['سنة الصنع',car.ModelYear],['المحرك',car.EngineModel],['السعة (لتر)',car.DisplacementL],['الأسطوانات',car.EngineCylinders],['الوقود',car.FuelTypePrimary],
+    ['الهيكل',car.BodyClass],['بلد التصنيع (حسب الفك)',car.PlantCountry],['مدينة المصنع',car.PlantCity],['الدفع',car.DriveType],['ناقل الحركة',car.TransmissionStyle],['الفئة',car.Trim||car.Series],['الأبواب',car.Doors]]
+    .filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
+  return `ابحث لي بدقة عالية عن كامل مواصفات هذه السيارة اعتمادًا على رقم الهيكل (VIN). ابحث فعليًا في المصادر بالترتيب: كتالوجات فك الشفرة والقطع (7zap وPartsSouq وcatcar وilcats، وRealOEM وBimmer.Work لسيارات BMW، وMB Parts للمرسيدس)، ثم NHTSA وLastVIN، ثم Google. لا تخمّن ولا تكتب معلومة لم تجدها في مصدر.
+
+رقم الهيكل VIN: ${vin}
+المعلومات التي فُكّت من الرقم (NHTSA):
+${f||'(لا شيء)'}
+
+اقرأ أولًا «المعلومات التي فُكّت من الرقم» أعلاه، فهي المعلومات الأولى. المطلوب منك في النهاية ملخص واحد فقط يحتوي على المعلومات الجديدة المؤكدة التي وجدتها ولم تكن في المعلومات الأولى، وأي تصحيح لها. ممنوع تكرار أي معلومة موجودة أعلاه (الشركة، الموديل، السنة، السعة... إلخ) إلا إذا كانت خاطئة فتكتب سطر «تصحيح: البند: القيمة الصحيحة».
+اكتب سطرًا واحدًا لكل بند جديد فقط، بالشكل الثابت «البند: القيمة»، والقيمة بالإنجليزية للمصطلحات الفنية، وبعدها بين قوسين اسم المصدر القصير. بدون جداول وبدون مقدمة وبدون شرح وبدون روابط. البنود التالية قائمة مرجعية فقط، اكتب منها ما وجدته جديدًا، واحذف أي بند لا جديد فيه أو يطابق ما سبق:
+بلد الصنع:
+مصنع التجميع:
+الموديل الكامل:
+رمز الشاسيه (مثل W205 / F30 / G20):
+الفئة / Trim:
+الحزمة الرياضية (AMG / AMG Line / M / M Sport / S Line / عادية):
+الهيكل وعدد الأبواب (Sedan / Coupe / Estate / SUV ...):
+نوع الدفع (RWD / FWD / 4MATIC / xDrive / AWD):
+رمز المحرك:
+سعة المحرك والقوة (kW / hp):
+نوع الوقود:
+ناقل الحركة:
+جهة المقود (LHD / RHD):
+السوق / المواصفات (GCC / EU / USA / Japan ...):
+تاريخ الإنتاج (شهر / سنة):
+قبل أم بعد التحديث (Facelift):
+لون الدهان (الاسم والكود):
+التنجيد / الداخلية:
+أكواد الأوبشن (Option Codes / Code):
+تجهيزات تؤثر على القطع (حساسات PDC، كاميرا، رادار، LED، غسالات كشافات، مصدات رياضية ...):
+ملاحظات:
+
+قواعد: لا تكتب إلا ما تأكدت منه من مصدر. البند الذي لا تجده لا تكتبه أصلًا، إلا ما يهم القطع (الشاسيه، الحزمة، الأوبشن، التحديث) فاكتب «غير مؤكد». لا تكرر أي بند ولا تعد كتابة المعلومات الأولى، ولا تضف بنودًا أخرى.`;
+}
+function infoShow(text,withClaude){
+  const wrap=$('infoWrap'), note=$('infoNote'); wrap.hidden=false; note.textContent=text;
+  if(withClaude){const a=document.createElement('a'); a.href='https://claude.ai/new'; a.target='_blank'; a.rel='noopener'; a.textContent=' فتح Claude'; a.style.fontWeight='700'; note.appendChild(a)}
+}
+$('infoCopy').onclick=()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  msg(''); const text=infoPrompt(), ok=copySync(text), box=$('infoCopyBox');
+  if(ok){box.hidden=true; infoShow('تم نسخ طلب معلومات السيارة. الصقه في Claude، ثم انسخ الملخص واضغط "لصق" هنا.',true)}
+  else{infoShow('لم يسمح المتصفح بالنسخ التلقائي. النص محدد أدناه: اضغط عليه مطولًا ثم "نسخ".',false); box.hidden=false; box.value=text; if(box.focus)box.focus(); if(box.select)box.select()}
+};
+$('infoPaste').onclick=async()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  msg(''); let t=''; try{t=(await navigator.clipboard.readText())||''}catch(e){}
+  if(t.trim()){setExtra(t); $('pasteArea').hidden=true; infoShow('تم لصق الملخص وأُضيف إلى معلومات السيارة، وسيدخل في الطلب عند نسخه.',false)}
+  else{$('pasteArea').hidden=false; infoShow('اللصق التلقائي غير متاح هنا: الصق الملخص في المربع ثم اضغط حفظ.',false); if($('pasteBox').focus)$('pasteBox').focus()}
+};
+$('pasteSave').onclick=()=>{const t=$('pasteBox').value.trim(); if(!t)return; setExtra(t); $('pasteBox').value=''; $('pasteArea').hidden=true; infoShow('تم حفظ الملخص وأُضيف إلى معلومات السيارة.',false)};
+$('pasteCancel').onclick=()=>{$('pasteArea').hidden=true};
 function saveState(){
   if(!stateReady)return;
-  try{localStorage.setItem('state',JSON.stringify({vin,car,sel:[...selected],nums}))}catch(e){}
+  try{localStorage.setItem('state',JSON.stringify({vin:vin||$('vin').value,car,sel:[...selected],nums,extra:extraInfo,ui:{list:!$('listBox').hidden,find:!$('findBox').hidden,key:curKey,y:Math.round(window.scrollY||0)}}))}catch(e){}
 }
-
+// ---------- automatic search + matching (server -> OpenRouter) ----------
+async function postJson(url,body){
+  for(let t=0;t<2;t++){
+    let pin=''; try{pin=localStorage.getItem('pin')||''}catch(e){}
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(body)});
+    if(r.status===401){
+      const p=prompt('أدخل رمز الدخول'); if(!p)throw new Error('رمز الدخول مطلوب');
+      try{localStorage.setItem('pin',p)}catch(e){} continue;
+    }
+    const j=await r.json().catch(()=>({})); if(!r.ok)throw new Error(j.error||('خطأ '+r.status)); return j;
+  }
+  throw new Error('رمز الدخول غير صحيح');
+}
+function engineChips(en,s2,sc,why){
+  const wrap=document.createElement('div'); const box=document.createElement('div'); box.className='chips'; wrap.appendChild(box);
+  const word={ok:'يبحث ✓',fail:'لا يعمل ✗',empty:'لا نتائج',off:'غير مفعّل',unused:'لم يُستخدم'};
+  [['gemini','جيميناي'],['serper','سبارك'],['exa','إكسل'],['tavily','تافيلي'],['duckduckgo','المجاني']].forEach(([k,n])=>{
+    const state=(en&&en[k])||'unused', c=document.createElement('span');
+    c.className='chip2 e-'+state; c.textContent=n+(sc&&sc[k]?' ('+sc[k]+' موقعًا) ':' ')+word[state]; box.appendChild(c);
+  });
+  const ai=s2&&s2.source==='ai'?'ok':(en&&en.ai?'fail':'off'), c=document.createElement('span');
+  const who=s2&&s2.who==='gemini'?'جيميناي':s2&&s2.who==='deepseek'?'ديب سيك':'';
+  c.className='chip2 e-'+ai; c.textContent='التدقيق'+(who?' ('+who+') ':' ')+({ok:'يعمل ✓',fail:'لا يعمل ✗',off:'غير مفعّل'})[ai]; box.appendChild(c);
+  const names={gemini:'جيميناي',serper:'سبارك',exa:'إكسل',tavily:'تافيلي',duckduckgo:'المجاني'};
+  Object.entries(why||{}).forEach(([k,m])=>{
+    const d=document.createElement('div'); d.className='sh2'; d.dir='ltr'; d.style.textAlign='left'; d.style.wordBreak='break-word';
+    d.textContent=(names[k]||k)+': '+m; wrap.appendChild(d);
+  });
+  return wrap;
+}
+$('aiAuto').onclick=async()=>{
+  if(!car){msg('فك شفرة رقم الهيكل أولاً.');return}
+  if(!selected.size){msg('اختر قطعة واحدة على الأقل.');return}
+  msg('');
+  const keys=[...selected.keys()];
+  const parts=keys.map((k,i)=>({id:i+1,label:selected.get(k),en:META[k].en,dir:META[k].dir,query:queryFor(k).replace(/ OEM part number$/,'')}));
+  const carInfo={make:car.Make,model:car.Model,year:car.ModelYear,vin,
+    engine:[car.EngineModel,car.DisplacementL?(+car.DisplacementL).toFixed(1)+'L':''].filter(Boolean).join(' ')};
+  const b=$('aiAuto'), st=$('autoStat'); b.disabled=true;
+  st.hidden=false; st.className='res'; st.style.color='';
+  st.textContent='المرحلة 1 من 2: جيميناي يبحث في جوجل، وما لم يجده تبحث عنه المحركات (سبارك 10، إكسل 10، تافيلي 5، المجاني 5)... قد يستغرق دقيقة.';
+  try{
+    const s1=await postJson('/api/auto/search',{car:carInfo,parts});
+    st.textContent='المرحلة 2 من 2: الفلتر المحلي ثم تدقيق جيميناي (وديب سيك إن فشل) ثم المقارنة...';
+    const s2=await postJson('/api/auto/match',{car:carInfo,parts,evidence:s1.evidence});
+    st.innerHTML='';
+    const info=t=>{const d=document.createElement('div'); d.className='sh2'; d.textContent=t; st.appendChild(d)};
+    st.appendChild(engineChips(s1.engines,s2,s1.scopes,s1.reasons));
+    s2.results.forEach(r=>{
+      const k=keys[r.id-1]; if(!k)return;
+      if(r.number)nums[k]=r.number;
+      const lv=r.level||(r.number?(r.hosts>=2?'green':'yellow'):'red');
+      const row=document.createElement('div'); row.className='nr '+lv;
+      const l=document.createElement('span'); l.textContent=selected.get(k); l.style.fontSize='12.5px';
+      const n=document.createElement('span'); n.className='nn'; n.textContent=r.number||'فارغ — راجع يدويًا';
+      row.append(l,n); st.appendChild(row);
+      if(r.number){
+        const lk=document.createElement('div'); lk.className='lk';
+        const c=document.createElement('span'); c.className='sh2'; c.style.margin='0'; c.textContent=r.hosts+(r.hosts===1?' موقع':' مواقع')+(r.engines>1?' · '+r.engines+' محركات':'')+':'; lk.appendChild(c);
+        (r.links||[]).filter(x=>/^https?:\/\//.test(x.u)).forEach(x=>{const a=document.createElement('a'); a.href=x.u; a.target='_blank'; a.rel='noopener'; a.textContent=x.h; lk.appendChild(a)});
+        st.appendChild(lk);
+      }
+      if(r.note)info(r.note);
+    });
+    saveState();
+    $('findBox').hidden=false; buildCards(); finalRows=null; $('match').onclick();
+  }catch(e){st.className='res'; st.style.color=''; st.textContent='تعذر إتمام البحث الآن، حاول مرة أخرى بعد قليل.'; b.disabled=false; return}
+  b.disabled=false;
+};
+// ---------- restore last session ----------
 (function restore(){
   try{
     const st=JSON.parse(localStorage.getItem('state')||'null');
     if(st){
-      if(st.car && st.car.VIN){ vin=st.car.VIN; $('vin').value=vin; }
-      else if(st.vin){ vin=st.vin; $('vin').value=vin; }
-      if(st.car){
-        car=st.car;
-        if(!car.VIN && vin) car.VIN=vin;
-        showCar(car); msg('');
-      }
+      if(st.vin){vin=st.vin; $('vin').value=vin}
+      extraInfo=st.extra||'';
+      if(st.car){car=st.car; showCar(car); msg('')}
       (st.sel||[]).forEach(([k,l])=>{const cb=document.getElementById(k); if(cb){cb.checked=true; selected.set(k,l)}});
       Object.assign(nums,st.nums||{});
       renderTray();
+      const ui=st.ui||{};
+      if(ui.list){$('listBox').hidden=false; $('toggle').setAttribute('aria-expanded','true')}
+      if(ui.find&&selected.size&&car){
+        $('findBox').hidden=false; buildCards();
+        curKey=selected.has(ui.key)?ui.key:selected.keys().next().value;
+        try{const q=queryFor(curKey); $('qline').textContent=q; buildSites(curKey); $('gLink').href='https://cse.google.com/cse?cx='+CX+'&q='+encodeURIComponent(q)}catch(e){}
+      }
+      if(ui.y)setTimeout(()=>window.scrollTo(0,ui.y),80);
     }
   }catch(e){}
   stateReady=true;
 })();
+// save the screen whenever the user leaves (opening a search tab, switching apps) so coming back restores everything
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
+window.addEventListener('pagehide',saveState);
+$('vin').addEventListener('input',saveState);
+$('toggle').addEventListener('click',()=>setTimeout(saveState,0));
 </script>
 </body>
 </html>
