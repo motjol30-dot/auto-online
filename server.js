@@ -382,6 +382,104 @@ async function saleCheck(vin) {
   const c = classifySale(vin, all);
   return Object.assign(c, errors >= engines.length * queries.length ? { error: true } : {});
 }
+
+// ================= approximate prices per region (plain search engines, no AI) =================
+// Only pages whose title/snippet show the exact OEM number count. Rates are approximate (set USD_PER_EUR etc. as env to change them).
+const RATE = { USD: 1, EUR: +process.env.USD_PER_EUR || 1.08, GBP: +process.env.USD_PER_GBP || 1.27, CNY: +process.env.USD_PER_CNY || 0.14 };
+const REGIONS = {
+  us: ['mbpartsgiant.com', 'mbpartscenter.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'fcpeuro.com', 'ecstuning.com', 'rockauto.com', 'ebay.com'],
+  eu: ['lllparts.co.uk', 'autodoc.co.uk', 'autodoc.de', 'kfzteile24.de', 'ebay.de', 'ebay.co.uk', 'ebay.fr', 'ebay.it'],
+  cn: ['alibaba.com', 'aliexpress.com', '1688.com', 'taobao.com']
+};
+const PRICE_RX = [
+  [/(?:US\s?\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/gi, 'USD'],
+  [/(?:€|EUR\s?)\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?<![\w.,])(\d{1,5}(?:[.,]\d{1,2})?)\s?(?:€|EUR\b)/gi, 'EUR'],
+  [/(?:£|GBP\s?)\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/gi, 'GBP'],
+  [/(?:CN¥|RMB\s?|CNY\s?|¥|￥)\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)|(?<![\w.,])(\d{1,6}(?:\.\d{1,2})?)\s?(?:元|RMB|CNY)/gi, 'CNY']
+];
+function toNum(str, cur) {
+  let t = String(str);
+  if (cur === 'EUR') {            // 1.234,56 or 1,234.56 or 12,50
+    if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.'); else t = t.replace(/,/g, '');
+  } else t = t.replace(/,/g, '');
+  const n = parseFloat(t); return isFinite(n) ? n : NaN;
+}
+function pricesFrom(text) {
+  const out = [];
+  for (const [rx, cur] of PRICE_RX) {
+    rx.lastIndex = 0; let m;
+    while ((m = rx.exec(text))) {
+      const v = toNum(m[1] || m[2], cur);
+      if (v >= 3 && v <= 30000) out.push({ cur, v, usd: v * RATE[cur] });
+    }
+  }
+  return out;
+}
+const normNum = x => String(x || '').toUpperCase().replace(/[\s\-.]/g, '');
+function regionStats(number, results, domains) {
+  const N = normNum(number), vals = [], links = [];
+  for (const r of results) {
+    const h = hostOf(r.link);
+    if (!domains.some(d => h === d || h.endsWith('.' + d))) continue;
+    const text = (r.title || '') + ' ' + (r.snippet || '');
+    if (!normNum(text + ' ' + r.link).includes(N)) continue;           // the page must show this exact number
+    const pr = pricesFrom(text); if (!pr.length) continue;
+    pr.forEach(p => vals.push(p)); if (links.length < 2) links.push({ host: h, link: r.link });
+  }
+  if (!vals.length) return { n: 0 };
+  const usd = vals.map(v => v.usd).sort((a, b) => a - b);
+  return { n: usd.length, min: Math.round(usd[0]), max: Math.round(usd[usd.length - 1]), cur: [...new Set(vals.map(v => v.cur))], links };
+}
+async function regionSearch(number, domains) {
+  const engines = [];
+  if (SERPER) engines.push(q => serperSearch('(' + domains.map(x => 'site:' + x).join(' OR ') + ') ' + q));
+  if (EXA) engines.push(q => exaSearch(q, domains));
+  engines.push(q => tavilySearch(q, domains));
+  engines.push(q => ddgSearch(domains.slice(0, 5).map(x => 'site:' + x).join(' OR ') + ' ' + q));
+  const q = `"${number}" price`;
+  let all = [], errors = 0;
+  for (const eng of engines) {
+    try { all = all.concat(await eng(q)); } catch (e) { errors++; }
+    const st = regionStats(number, all, domains);
+    if (st.n) return st;                                                // first engine that shows a price for this number decides
+  }
+  return errors >= engines.length ? { n: 0, error: true } : { n: 0 };
+}
+async function priceCheck(parts) {
+  const out = [];
+  await pool(parts, 3, async p => {
+    const [us, eu, cn] = await Promise.all(['us', 'eu', 'cn'].map(k => regionSearch(p.number, REGIONS[k])));
+    out.push({ id: p.id, us, eu, cn });
+  });
+  return out;
+}
+
+// ================= which countries use the app (one count per device, no IP kept) =================
+const crypto = require('crypto');
+const VISITS_FILE = process.env.VISITS_FILE || path.join(__dirname, 'visitors.json');
+let VISITS = {};                       // { 'LY': ['<short hash of a random device id>', ...] }
+try { VISITS = JSON.parse(fs.readFileSync(VISITS_FILE, 'utf8')) || {}; } catch (e) { VISITS = {}; }
+let visitsDirty = false;
+setInterval(() => { if (!visitsDirty) return; visitsDirty = false; fs.writeFile(VISITS_FILE, JSON.stringify(VISITS), () => {}); }, 15000).unref();
+const IP_CACHE = new Map();
+const okCC = c => /^[A-Z]{2}$/.test(c || '') && !['XX', 'T1', 'ZZ'].includes(c);
+async function countryOf(req) {
+  const h = req.headers;
+  for (const k of ['cf-ipcountry', 'x-vercel-ip-country', 'cloudfront-viewer-country', 'x-appengine-country', 'x-country-code']) {
+    const c = String(h[k] || '').toUpperCase(); if (okCC(c)) return c;
+  }
+  const ip = String(h['cf-connecting-ip'] || h['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().replace(/^::ffff:/, '');
+  if (!ip || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|fc|fd)/i.test(ip)) return '';
+  const hit = IP_CACHE.get(ip); if (hit && Date.now() - hit.t < 3600e3) return hit.c;
+  let c = '';
+  try {
+    const r = await fetch('https://ipwho.is/' + encodeURIComponent(ip) + '?fields=success,country_code', { signal: AbortSignal.timeout(4000) });
+    const j = await r.json(); if (j && j.success && okCC(String(j.country_code).toUpperCase())) c = String(j.country_code).toUpperCase();
+  } catch (e) {}
+  if (IP_CACHE.size > 2000) IP_CACHE.clear();
+  IP_CACHE.set(ip, { c, t: Date.now() });                // the IP itself is never stored on disk
+  return c;
+}
 function checkBody(b, needEvidence) {
   return b && b.car && b.car.vin && Array.isArray(b.parts) && b.parts.length && b.parts.length <= 30 &&
     b.parts.every(p => Number.isInteger(p.id) && typeof p.query === 'string') && (!needEvidence || Array.isArray(b.evidence));
@@ -397,6 +495,33 @@ http.createServer(async (req, res) => {
       const j = await r.json();
       return sendJson(res, 200, j.Results[0] || {});
     } catch (e) { return sendJson(res, 502, { error: 'تعذر الاتصال بخدمة فك الشفرة' }); }
+  }
+
+  if (url.pathname === '/api/visit' && req.method === 'POST') {
+    if (PIN && req.headers['x-pin'] !== PIN) return sendJson(res, 401, { error: 'رمز الدخول مطلوب' });
+    try {
+      const body = await readBody(req); const id = String(body.id || '');
+      if (!/^[\w-]{16,64}$/.test(id)) return sendJson(res, 400, { error: 'bad id' });
+      const cc = await countryOf(req); if (!cc) return sendJson(res, 200, { ok: true, country: '' });
+      const hash = crypto.createHash('sha256').update(id).digest('hex').slice(0, 16);
+      const list = VISITS[cc] || (VISITS[cc] = []);
+      if (!list.includes(hash) && list.length < 100000) { list.push(hash); visitsDirty = true; }
+      return sendJson(res, 200, { ok: true, country: cc });
+    } catch (e) { return sendJson(res, 400, { error: 'bad request' }); }
+  }
+  if (url.pathname === '/api/countries' && req.method === 'GET') {
+    if (PIN && req.headers['x-pin'] !== PIN) return sendJson(res, 401, { error: 'رمز الدخول مطلوب' });
+    return sendJson(res, 200, Object.entries(VISITS).map(([code, l]) => ({ code, count: l.length })).filter(x => x.count).sort((a, b) => b.count - a.count));
+  }
+
+  if (url.pathname === '/api/prices' && req.method === 'POST') {
+    if (PIN && req.headers['x-pin'] !== PIN) return sendJson(res, 401, { error: 'رمز الدخول مطلوب' });
+    try {
+      const body = await readBody(req);
+      const parts = (Array.isArray(body.parts) ? body.parts : []).filter(p => Number.isInteger(p.id) && typeof p.number === 'string' && normNum(p.number).length >= 6 && normNum(p.number).length <= 20).slice(0, 15);
+      if (!parts.length) return sendJson(res, 400, { error: 'لا توجد أرقام قطع صالحة' });
+      return sendJson(res, 200, { rates: RATE, prices: await priceCheck(parts) });
+    } catch (e) { return sendJson(res, 502, { error: 'تعذر فحص الأسعار' }); }
   }
 
   if (url.pathname.startsWith('/api/sale/')) {

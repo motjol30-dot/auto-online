@@ -43,6 +43,16 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .item.hide{display:none}
 .sale{margin:8px 0 2px;font-size:13px;color:var(--mute)}
 .sale b{color:#c0392b;font-size:17px}
+.countries .c{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 2px;font-size:15px}
+.countries .c b{min-width:2em;text-align:center}
+.pw{margin:8px 0}
+.pw textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px;font:500 14px Tajawal,sans-serif;margin-bottom:8px;resize:vertical}
+.ptab{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.ptab th,.ptab td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+.ptab td:first-child{text-align:start}
+.ptab th{background:#f1f4f8}
+.ptab a{color:inherit;font-size:11px;direction:ltr;display:block;color:var(--mute)}
+.pnote{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.6}
 .sale a{font-size:12px;color:var(--mute);direction:ltr;margin-inline-start:6px}
 .addbox{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 8px;padding:0}
 .addbox>summary{padding:11px 14px;font-weight:700;cursor:pointer;list-style:none}
@@ -174,7 +184,7 @@ select.find{background:#fff}
   <div id="msg" class="msg" role="status" hidden></div>
 
   <section id="carBox" hidden>
-    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl><div id="saleLine" class="sale" hidden></div><div id="extraBox" hidden></div><div class="sh2">مواقع للتحقق من باقي معلومات السيارة:</div><div id="carLinks" class="sites"></div></div>
+    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl><div id="saleLine" class="sale" hidden></div><div id="priceWrap" class="pw" hidden><textarea id="priceText" dir="auto" rows="4" placeholder="الصق هنا الملخص أو قائمة المورد التي أعطاك إياها الذكاء الاصطناعي (اسم القطعة - الرقم). يرتّبها الكود ويبحث عن أسعارها."></textarea><button class="btn s" id="priceBtn" type="button">💲 بحث أسعار القطع (تقريبي)</button><div id="priceBox"></div></div><div id="extraBox" hidden></div><div class="sh2">مواقع للتحقق من باقي معلومات السيارة:</div><div id="carLinks" class="sites"></div></div>
   </section>
 
   <section>
@@ -246,6 +256,10 @@ select.find{background:#fff}
     <p class="hint">المحدَّد فقط يُرسل للذكاء الاصطناعي. حدّد الكل أو موقعًا واحدًا فقط.</p>
     <div class="two"><button class="btn s" id="allOn">تحديد الكل</button><button class="btn s" id="allOff">إلغاء الكل</button></div>
     <div id="siteChecks"></div>
+
+    <h3>5) الدول التي تستخدم التطبيق</h3>
+    <p class="hint">يُحسب كل جهاز مرة واحدة حسب بلده، ولا يُحفظ عنوان الإنترنت. يزيد الرقم عند دخول أجهزة جديدة.</p>
+    <div id="countries" class="countries"></div>
   </div>
 </div>
 
@@ -643,6 +657,53 @@ async function decode(){
   $('decode').disabled=false; $('decode').textContent='فك الشفرة';
 }
 // is this exact VIN sold or still at auction? asked from the server's search engines (no AI); one red word, nothing when unknown
+// approximate prices of the chosen parts (needs the typed OEM number of each) in the US / Europe / China, from the server's search engines (no AI)
+// reads the pasted AI summary: every line that has an OEM number becomes a part (name = the rest of the line)
+function parsePriceText(t){
+  const MB=/\bA[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/i, BMW=/\b\d{2}[\s-]?\d{2}[\s-]?\d[\s-]?\d{3}[\s-]?\d{3}\b/, GEN=/\b(?=[A-Z0-9-]*\d{5})[A-Z0-9][A-Z0-9-]{7,15}\b/i;
+  const out=[],seen=new Set();
+  String(t||'').split(/\r?\n/).forEach(line=>{
+    if(/^\s*(VIN|Vehicle)\s*[:：]/i.test(line))return;
+    line=line.replace(/[`*|]/g,' ');
+    let m=line.match(MB)||line.match(BMW);
+    if(!m){const g=line.replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,' ').match(GEN); m=g}
+    if(!m)return;
+    const num=m[0].toUpperCase().replace(/[\s-]/g,''); if(num.length<6||seen.has(num))return; seen.add(num);
+    let name=line.replace(m[0],' ').replace(/^\s*(?:\d+\s*[.)]|[-•*]+)\s*/,'').replace(/\s+/g,' ').replace(/^[\s\-–—:،,]+|[\s\-–—:،,]+$/g,'');
+    out.push({label:name||num,n:num});
+  });
+  return out;
+}
+async function priceCheck(){
+  const box=$('priceBox'), btn=$('priceBtn'); box.textContent='';
+  const have=[],none=[];
+  const pasted=$('priceText').value.trim();
+  try{localStorage.setItem('priceText',pasted)}catch(e){}
+  if(pasted)parsePriceText(pasted).forEach(x=>have.push(x));
+  else selected.forEach((label,key)=>{const n=(nums[key]||'').trim();(n.replace(/[\s\-.]/g,'').length>=6?have:none).push({key,label,n})});
+  if(!have.length){box.textContent=pasted?'لم أجد في النص أي رقم قطعة. الصق الملخص الذي فيه سطر لكل قطعة (اسم القطعة - الرقم).':'الصق الملخص هنا، أو اكتب الرقم الصحيح لكل قطعة مختارة، ثم اضغط بحث.';return}
+  btn.disabled=true; box.textContent='جاري البحث عن الأسعار...';
+  try{
+    let pin=''; try{pin=localStorage.getItem('pin')||''}catch(e){}
+    const r=await fetch('/api/prices',{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify({parts:have.slice(0,15).map((h,i)=>({id:i,number:h.n}))})});
+    const j=await r.json(); if(!r.ok)throw new Error(j.error||'فشل');
+    const by={}; (j.prices||[]).forEach(x=>by[x.id]=x);
+    const tb=document.createElement('table'); tb.className='ptab';
+    tb.innerHTML='<thead><tr><th>القطعة</th><th>أمريكا</th><th>أوروبا</th><th>الصين</th></tr></thead>';
+    const tbd=document.createElement('tbody');
+    const cell=(tr,x)=>{const td=document.createElement('td');
+      if(x&&x.n){td.append((x.min===x.max?x.min:x.min+' – '+x.max)+' $'); if(x.links&&x.links[0]){const a=document.createElement('a');a.textContent=x.links[0].host;a.href=x.links[0].link;a.target='_blank';a.rel='noopener';td.append(a)}}
+      else td.textContent='لم يظهر سعر'; tr.append(td)};
+    have.slice(0,15).forEach((h,i)=>{const tr=document.createElement('tr');const t=document.createElement('td');t.textContent=h.label+' ';const sm=document.createElement('a');sm.textContent=h.n;sm.removeAttribute('href');t.append(sm);tr.append(t);const p=by[i]||{};cell(tr,p.us);cell(tr,p.eu);cell(tr,p.cn);tbd.append(tr)});
+    tb.append(tbd); box.textContent=''; box.append(tb);
+    const nt=document.createElement('div'); nt.className='pnote';
+    nt.textContent='الأسعار بالدولار تقريبًا (اليورو ×'+(j.rates&&j.rates.EUR||'')+'، الجنيه ×'+(j.rates&&j.rates.GBP||'')+'، اليوان ×'+(j.rates&&j.rates.CNY||'')+')، ومن نتائج البحث العلنية للرقم نفسه فقط. «لم يظهر سعر» تعني أن محركات البحث لم تُظهر سعرًا لهذا الرقم، وليست أن القطعة غير موجودة.'+(none.length?' بدون رقم (لم تُفحص): '+none.map(x=>x.label).join('، '):'');
+    box.append(nt);
+  }catch(e){box.textContent='تعذر فحص الأسعار: '+(e.message||'')}
+  btn.disabled=false;
+}
+$('priceBtn').onclick=priceCheck;
+try{$('priceText').value=localStorage.getItem('priceText')||''}catch(e){}
 async function saleCheck(v){
   const el=$('saleLine'); el.hidden=true; el.textContent='';
   if(!/^https?:/.test(location.protocol))return;
@@ -666,7 +727,7 @@ function showCar(j){
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  $('carBox').hidden=false; carLinks(j); renderExtra(); saleCheck(vin);
+  $('carBox').hidden=false; carLinks(j); renderExtra(); saleCheck(vin); $('priceWrap').hidden=!/^https?:/.test(location.protocol); $('priceBox').textContent='';
   const make=(j.Make||'').toUpperCase(), yr=+j.ModelYear;
   if(!/BMW|MERCEDES/.test(make)) msg('تنبيه: هذه السيارة ليست مرسيدس أو BMW، أو لم تُعرف من قاعدة NHTSA.',true);
   else if(yr&&(yr<2018||yr>2026)) msg('تنبيه: سنة الصنع خارج النطاق 2018 - 2026.',true);
@@ -967,9 +1028,27 @@ const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){
 if(cfg.v!==CMD_VERSION){cfg.cmd=DEF_CMD;cfg.match=MATCH_CMD;cfg.v=CMD_VERSION;saveCfg()}
 let curSlot=0;
 function flash(btn){const t=btn.textContent;btn.textContent='تم ✓';setTimeout(()=>btn.textContent=t,1200)}
+// countries that use the app: this device is counted once (random id, no personal data), the list comes from the server
+function vid(){let v='';try{v=localStorage.getItem('vid')||'';if(!/^[\w-]{16,64}$/.test(v)){v=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12));localStorage.setItem('vid',v)}}catch(e){}return v}
+const hdr=()=>{let pin='';try{pin=localStorage.getItem('pin')||''}catch(e){}return{'x-pin':pin}};
+function pingVisit(){if(!/^https?:/.test(location.protocol))return;const id=vid();if(!id)return;fetch('/api/visit',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify({id})}).catch(()=>{})}
+async function loadCountries(){
+  const box=$('countries'); if(!/^https?:/.test(location.protocol)){box.textContent='تظهر الدول عند فتح التطبيق من عنوان السيرفر.';return}
+  try{
+    const r=await fetch('/api/countries',{headers:hdr()}); const j=await r.json(); if(!r.ok)throw 0;
+    let dn=null; try{dn=new Intl.DisplayNames(['ar'],{type:'region'})}catch(e){}
+    box.textContent='';
+    if(!j.length){box.textContent='لا توجد بيانات بعد.';return}
+    j.forEach(x=>{const d=document.createElement('div');d.className='c';
+      const flag=String.fromCodePoint(...[...x.code].map(c=>127397+c.charCodeAt(0)));
+      const n=document.createElement('span');n.textContent=flag+' '+((dn&&dn.of(x.code))||x.code);
+      const b=document.createElement('b');b.textContent=x.count;d.append(n,b);box.append(d)});
+  }catch(e){box.textContent='تعذر تحميل القائمة.'}
+}
+pingVisit();
 function openSheet(open){
   $('sheet').hidden=!open; $('menuBtn').setAttribute('aria-expanded',String(open));
-  if(open){renderUrlRows();$('cfgCmd').value=cfg.cmd;$('cfgMatch').value=cfg.match||MATCH_CMD;$('sheet').scrollTop=0}
+  if(open){loadCountries();renderUrlRows();$('cfgCmd').value=cfg.cmd;$('cfgMatch').value=cfg.match||MATCH_CMD;$('sheet').scrollTop=0}
 }
 $('menuBtn').onclick=()=>openSheet(true);
 $('sheetClose').onclick=()=>openSheet(false);
