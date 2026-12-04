@@ -41,6 +41,16 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .item{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
 .item input{width:22px;height:22px;accent-color:var(--green);flex:none}
 .item.hide{display:none}
+.addbox{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 8px;padding:0}
+.addbox>summary{padding:11px 14px;font-weight:700;cursor:pointer;list-style:none}
+.addbox .abody{padding:0 12px 12px}
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.addrow input,.addbox select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 15px Tajawal,sans-serif;box-sizing:border-box;background:#fff}
+.addrow input[dir=ltr]{text-align:left}
+.addnote{font-size:12px;color:var(--mute);margin:6px 0 8px;line-height:1.6}
+.addlist .ai{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:13px}
+.addlist .ai small{display:block;color:var(--mute);direction:ltr;text-align:left}
+.addlist .ai button{border:1px solid #c0392b;color:#c0392b;background:#fff;border-radius:8px;padding:3px 10px;font:700 13px Tajawal,sans-serif;cursor:pointer;flex:none}
 .card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .card2 .t{font-size:13.5px;margin-bottom:8px;line-height:1.5}
 .card2 .r{display:flex;gap:8px}
@@ -169,6 +179,14 @@ select.find{background:#fff}
   </section>
 
   <section id="listBox" hidden>
+    <details class="addbox" id="addBox"><summary>➕ إضافة قطعة جديدة للقائمة</summary><div class="abody">
+      <div class="addrow"><input id="addAr" dir="rtl" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي" autocomplete="off"><input id="addEn" dir="ltr" placeholder="English name" aria-label="English name" autocomplete="off"></div>
+      <select id="addG" aria-label="مكان القطعة (القسم)"></select>
+      <div class="addnote">اكتب في الإنجليزي كلمات الموضع إن وجدت: Front / Rear و Left / Right (Left = جهة السائق) ليحسب الاتجاه تلقائيًا.</div>
+      <div id="addMsg" class="msg" style="margin:0 0 8px" hidden></div>
+      <button class="btn" id="addBtn" style="width:100%">إضافة القطعة</button>
+      <div class="addlist" id="addList"></div>
+    </div></details>
     <input class="find" id="find" placeholder="بحث داخل القائمة (عربي أو English)" aria-label="بحث داخل القائمة">
     <div id="groups"></div>
   </section>
@@ -507,6 +525,21 @@ function dirOf(s){
 }
 // build list
 const groupsEl=$('groups');
+// custom parts the user adds (kept after the built-in ones in their group so the saved keys never shift; a deleted one leaves an empty slot)
+let CUSTOM=[]; try{CUSTOM=JSON.parse(localStorage.getItem('customParts')||'[]')}catch(e){}
+if(!Array.isArray(CUSTOM))CUSTOM=[];
+CUSTOM=CUSTOM.filter(c=>c&&GROUPS[c.g]);
+CUSTOM.forEach(c=>GROUPS[c.g][1].push(c.del?null:[c.ar,c.en]));
+const GDET=[];
+function mkRow(det,gi,pi,ar,en){
+  const key='p'+gi+'_'+pi, label=ar, sh=shortEn(en);
+  META[key]={en:sh,full:en,dir:dirOf(sh)};
+  const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=(ar+' '+en).toLowerCase();
+  const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
+  const tx=document.createElement('span'); tx.textContent=label;
+  cb.onchange=()=>{cb.checked?selected.set(key,label):selected.delete(key);renderTray()};
+  row.append(cb,tx); det.appendChild(row); return row;
+}
 GROUPS.forEach(([title,items],gi)=>{
   const det=document.createElement('details');
   const sum=document.createElement('summary');
@@ -514,17 +547,44 @@ GROUPS.forEach(([title,items],gi)=>{
   sum.firstChild.textContent=title;
   const cnt=sum.lastChild; det.appendChild(sum);
   let n=0;
-  items.forEach(([ar,en],pi)=>{
-    const key='p'+gi+'_'+pi, label=ar, sh=shortEn(en);
-    META[key]={en:sh,full:en,dir:dirOf(sh)};
-    const row=document.createElement('label'); row.className='item'; row.dataset.key=key; row.dataset.q=(ar+' '+en).toLowerCase();
-    const cb=document.createElement('input'); cb.type='checkbox'; cb.id=key;
-    const tx=document.createElement('span'); tx.textContent=label;
-    cb.onchange=()=>{cb.checked?selected.set(key,label):selected.delete(key);renderTray()};
-    row.append(cb,tx); det.appendChild(row); n++;
-  });
+  items.forEach((it,pi)=>{ if(!it)return; mkRow(det,gi,pi,it[0],it[1]); n++; });
+  GDET[gi]={det,cnt,n};
   cnt.textContent=n; groupsEl.appendChild(det);
 });
+
+// ---- add / remove custom parts
+const saveCustom=()=>{try{localStorage.setItem('customParts',JSON.stringify(CUSTOM))}catch(e){}};
+$('addG').innerHTML=GROUPS.map((g,i)=>'<option value="'+i+'">'+g[0].replace(/</g,'&lt;')+'</option>').join('');
+function renderCustomList(){
+  const box=$('addList'); box.innerHTML='';
+  CUSTOM.forEach((c,ci)=>{
+    if(c.del)return;
+    const d=document.createElement('div'); d.className='ai';
+    const t=document.createElement('div'); t.textContent=c.ar+' ';
+    const sm=document.createElement('small'); sm.textContent=c.en; t.appendChild(sm);
+    const x=document.createElement('button'); x.textContent='حذف'; x.setAttribute('aria-label','حذف '+c.ar);
+    x.onclick=()=>{
+      const gi=c.g, pi=GROUPS[gi][1].length-CUSTOM.filter(z=>z.g===gi).length+CUSTOM.filter((z,j)=>z.g===gi&&j<ci).length;
+      const key='p'+gi+'_'+pi;
+      const el=document.getElementById(key); if(el){selected.delete(key);const row=el.closest('.item');row&&row.remove();GDET[gi].n--;GDET[gi].cnt.textContent=GDET[gi].n}
+      GROUPS[gi][1][pi]=null; c.del=1; saveCustom(); renderTray(); renderCustomList(); saveState();
+    };
+    d.append(t,x); box.appendChild(d);
+  });
+}
+const am=t=>{const e=$('addMsg');e.textContent=t||'';e.hidden=!t};
+$('addBtn').onclick=()=>{am('');
+  const ar=$('addAr').value.trim().replace(/\s+/g,' '), en=$('addEn').value.trim().replace(/\s+/g,' '), gi=+$('addG').value;
+  if(!ar||!en){am('اكتب الاسم بالعربي والإنجليزي');(!ar?$('addAr'):$('addEn')).focus();return}
+  if(GROUPS[gi][1].some(it=>it&&(it[1].toLowerCase()===en.toLowerCase()))){am('هذه القطعة موجودة في هذا القسم');return}
+  const items=GROUPS[gi][1]; items.push([ar,en]); const pi=items.length-1;
+  CUSTOM.push({g:gi,ar,en}); saveCustom();
+  const g=GDET[gi]; const row=mkRow(g.det,gi,pi,ar,en); g.n++; g.cnt.textContent=g.n;
+  const cb=row.querySelector('input'); cb.checked=true; selected.set('p'+gi+'_'+pi,ar); renderTray(); saveState();
+  $('addAr').value=''; $('addEn').value=''; renderCustomList();
+  g.det.open=true; row.scrollIntoView({block:'center'});
+};
+renderCustomList();
 
 function renderTray(){
   const t=$('tray'); t.innerHTML='';
