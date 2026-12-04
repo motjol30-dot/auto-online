@@ -13,35 +13,22 @@ const OR_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const PIN = process.env.APP_PIN;                    // protects your keys from strangers
 // fallback engine 4: DuckDuckGo (no key)
 
-// ---- the 22 audited sites, in priority order ----
-// tier 1 = real catalogs with diagrams (3 points) · tier 2 = OEM shops (2 points) · tier 3 = everything else (1 point)
-const AUTH = ['partsouq.com', 'mbparts.mbusa.com', 'realoem.com', 'bimmercat.com', 'ilcats.ru', '7zap.com', 'catcar.info', 'bmwfans.info'];
-const TRADE = ['lllparts.co.uk', 'mbpartsgiant.com', 'mbpartscenter.com', 'kunzmann.de', 'adsitco.com', 'schmiedmann.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'eeuroparts.com', 'autohausaz.com', 'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com'];
-const OTHER = ['autodoc.co.uk'];
-const SITES = [...AUTH, ...TRADE, ...OTHER];
-const BMW_ONLY = ['realoem.com', 'bimmercat.com', 'bmwfans.info', 'bmwpartsdeal.com', 'getbmwparts.com'];
-const MB_ONLY = ['mbparts.mbusa.com', 'mbpartsgiant.com', 'mbpartscenter.com', 'kunzmann.de', 'adsitco.com'];
-const NON_DE = [];
-const inList = (host, list) => list.some(d => host === d || host.endsWith('.' + d));
-const tierOf = host => inList(host, AUTH) ? 3 : inList(host, TRADE) ? 2 : 1;
-// only search the sites that can really have this brand (a Toyota shop never lists a Mercedes part)
-function sitesFor(kind) {
-  if (kind === 'mb') return SITES.filter(x => !BMW_ONLY.includes(x) && !NON_DE.includes(x));
-  if (kind === 'bmw') return SITES.filter(x => !MB_ONLY.includes(x) && !NON_DE.includes(x));
-  if (kind === 'vag') return SITES.filter(x => !BMW_ONLY.includes(x) && !MB_ONLY.includes(x) && !NON_DE.includes(x));
-  if (kind === 'asia') return SITES.filter(x => !BMW_ONLY.includes(x) && !MB_ONLY.includes(x));
-  return SITES.slice();
-}
+// ---- the 30 sites in priority order ----
+const SITES = ['partsouq.com', 'mbpartsgiant.com', 'lllparts.co.uk', 'realoem.com', 'catcar.info', 'ilcats.ru', '7zap.com', 'amayama.com', 'megazip.net', 'jp-carparts.com',
+  'mbpartscenter.com', 'mbparts.mbusa.com', 'bmwpartsdeal.com', 'getbmwparts.com', 'toyotapartsdeal.com',
+  'hondapartsnow.com', 'hyundaipartsdeal.com', 'kiapartsnow.com', 'gmpartsdirect.com', 'fordpartsgiant.com', 'moparpartsgiant.com',
+  'fcpeuro.com', 'ecstuning.com', 'pelicanparts.com', 'rockauto.com', 'autozone.com', 'oreillyauto.com', 'carparts.com', 'summitracing.com', 'ebay.com'];
+const TOP10 = SITES.slice(0, 10); // strongest catalogs: 3 points, the rest 1 point
 const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
 
 // ---- English part dictionary (used by layer 1 to understand what a result is about) ----
-const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber", "Front Bumper Reinforcement Bar", "Rear Bumper Reinforcement Bar", "Front Upper Grille", "Front Lower Bumper Grille", "Tow Hook Eye Cover", "Rear Bumper Diffuser", "Rear Trunk Spoiler", "Front Fender", "Rear Quarter Panel", "Fender Liner", "Wheel Arch Molding", "Hood Panel", "Hood Hinge", "Hood Latch Lock", "Hood Lift Support Strut", "Trunk Lid", "Tailgate Liftgate", "Trunk Hinge", "Trunk Lock Actuator", "Trunk Lift Support Strut", "Front Door Shell", "Rear Door Shell", "Exterior Door Handle", "Door Lock Actuator", "Window Regulator", "Door Hinge", "Rocker Panel Molding", "Side View Mirror Assembly", "Mirror Glass", "Mirror Cap Cover", "Engine Splash Shield", "Fuel Filler Door", "Sunroof Glass Panel", "Headlight Assembly", "Headlight Control Module Ballast", "Headlight Mounting Bracket", "Outer Tail Light Assembly", "Inner Tail Light Assembly", "Front Fog Light Assembly", "Rear Bumper Reflector", "Mirror Turn Signal Lamp", "Third Brake Light", "Parking Assist Sensor", "Front Distance Radar Sensor", "Surround View Camera", "Headlight Washer Nozzle", "Windshield Wiper Motor", "Windshield Wiper Arm", "Radiator Core Support", "Engine Coolant Radiator", "A/C Condenser", "Intercooler Charge Air Cooler", "Engine Oil Cooler", "Transmission Oil Cooler", "Radiator Cooling Fan Assembly", "Coolant Expansion Tank", "Windshield Washer Reservoir", "Air Cleaner Filter Box", "Air Intake Duct Hose", "Water Pump", "Engine Coolant Thermostat", "A/C Compressor", "Alternator", "Starter Motor", "Engine Mount", "Transmission Mount", "Mass Air Flow Sensor", "Oxygen O2 Sensor", "Front Lower Control Arm", "Front Upper Control Arm", "Rear Control Arm", "Front Strut Shock Absorber", "Rear Shock Absorber", "Coil Spring", "Strut Mount", "Front Steering Knuckle", "Wheel Hub Bearing Assembly", "Stabilizer Sway Bar Link", "Stabilizer Sway Bar", "Outer Tie Rod End", "Inner Tie Rod End", "Steering Rack and Pinion", "Front CV Axle Shaft", "Brake Caliper", "Brake Rotor Disc", "Brake Pad Set", "ABS Wheel Speed Sensor", "Front Subframe Crossmember", "Rear Subframe Crossmember", "Driver Steering Wheel Airbag", "Passenger Dashboard Airbag", "Curtain Side Airbag", "Seat Side Airbag", "Knee Airbag", "Front Seat Belt Assembly", "Rear Seat Belt Assembly", "Airbag Control Module SRS", "Hood", "Front Door", "Rear Door", "Front Door Handle", "Rear Door Handle", "Rocker Panel", "Front Grille", "Engine Cover", "Tail Light Assembly", "Fog Light", "Side View Mirror", "Control Arm", "Front Strut", "Steering Knuckle", "Sway Bar Link", "CV Axle", "Main Radiator", "Auxiliary Radiator / Intercooler", "Cooling Fan Assembly", "Air Intake Duct", "Headlight Bracket", "Front Bumper Bracket", "Rear Bumper Bracket", "Hood Strut", "Trunk Strut", "Hood Latch", "Trunk Lock Latch", "Curtain Airbag", "Steering Wheel Airbag", "Passenger Airbag", "Seat Belt", "Front View Camera", "Rear View Camera"];
+const DICT = ["Front Bumper Cover", "Rear Bumper Cover", "Front Bumper Absorber", "Front Bumper Reinforcement Bar", "Rear Bumper Reinforcement Bar", "Front Upper Grille", "Front Lower Bumper Grille", "Tow Hook Eye Cover", "Rear Bumper Diffuser", "Rear Trunk Spoiler", "Front Fender", "Rear Quarter Panel", "Fender Liner", "Wheel Arch Molding", "Hood Panel", "Hood Hinge", "Hood Latch Lock", "Hood Lift Support Strut", "Trunk Lid", "Tailgate Liftgate", "Trunk Hinge", "Trunk Lock Actuator", "Trunk Lift Support Strut", "Front Door Shell", "Rear Door Shell", "Exterior Door Handle", "Door Lock Actuator", "Window Regulator", "Door Hinge", "Rocker Panel Molding", "Side View Mirror Assembly", "Mirror Glass", "Mirror Cap Cover", "Engine Splash Shield", "Fuel Filler Door", "Sunroof Glass Panel", "Headlight Assembly", "Headlight Control Module Ballast", "Headlight Mounting Bracket", "Outer Tail Light Assembly", "Inner Tail Light Assembly", "Front Fog Light Assembly", "Rear Bumper Reflector", "Mirror Turn Signal Lamp", "Third Brake Light", "Parking Assist Sensor", "Front Distance Radar Sensor", "Surround View Camera", "Headlight Washer Nozzle", "Windshield Wiper Motor", "Windshield Wiper Arm", "Radiator Core Support", "Engine Coolant Radiator", "A/C Condenser", "Intercooler Charge Air Cooler", "Engine Oil Cooler", "Transmission Oil Cooler", "Radiator Cooling Fan Assembly", "Coolant Expansion Tank", "Windshield Washer Reservoir", "Air Cleaner Filter Box", "Air Intake Duct Hose", "Water Pump", "Engine Coolant Thermostat", "A/C Compressor", "Alternator", "Starter Motor", "Engine Mount", "Transmission Mount", "Mass Air Flow Sensor", "Oxygen O2 Sensor", "Front Lower Control Arm", "Front Upper Control Arm", "Rear Control Arm", "Front Strut Shock Absorber", "Rear Shock Absorber", "Coil Spring", "Strut Mount", "Front Steering Knuckle", "Wheel Hub Bearing Assembly", "Stabilizer Sway Bar Link", "Stabilizer Sway Bar", "Outer Tie Rod End", "Inner Tie Rod End", "Steering Rack and Pinion", "Front CV Axle Shaft", "Brake Caliper", "Brake Rotor Disc", "Brake Pad Set", "ABS Wheel Speed Sensor", "Front Subframe Crossmember", "Rear Subframe Crossmember", "Driver Steering Wheel Airbag", "Passenger Dashboard Airbag", "Curtain Side Airbag", "Seat Side Airbag", "Knee Airbag", "Front Seat Belt Assembly", "Rear Seat Belt Assembly", "Airbag Control Module SRS", "Hood", "Front Door", "Rear Door", "Front Door Handle", "Rear Door Handle", "Rocker Panel", "Front Grille", "Engine Cover", "Tail Light Assembly", "Fog Light", "Side View Mirror", "Control Arm", "Front Strut", "Steering Knuckle", "Sway Bar Link", "CV Axle", "Main Radiator", "Auxiliary Radiator / Intercooler", "Cooling Fan Assembly", "Air Intake Duct", "Headlight Bracket", "Front Bumper Bracket", "Rear Bumper Bracket", "Hood Strut", "Trunk Strut", "Hood Latch", "Trunk Lock Latch", "Curtain Airbag", "Steering Wheel Airbag", "Passenger Airbag", "Seat Belt", "Front View Camera", "Rear View Camera", "Hood Panel Bonnet", "Front Left Hood Hinge Assembly", "Front Right Hood Hinge Assembly", "Front Hood Release Cable Assembly", "Front Hood Latch Lock Assembly", "Front Left Fender Wing Side Panel", "Front Right Fender Wing Side Panel", "Front Bumper Cover Fascia Trim", "Front Bumper Lower Lip Spoiler Valance", "Front Upper Radiator Grille Kidney Grille", "Front Bumper Lower Grille Center Mesh Insert", "Front Bumper Reinforcement Bar Impact Beam Absorber Carrier", "Front Bumper Energy Absorber Foam Styrofoam Impact Pad", "Front License Plate Bracket Holder", "Front Radiator Support Core Support Front End Carrier", "Lower Radiator Support Bracket Crossmember Carrier", "Front Left Frame Rail Side Member Longitudinal Extension", "Front Right Frame Rail Side Member Longitudinal Extension", "Front Left Headlight Headlamp Assembly", "Front Right Headlight Headlamp Assembly", "Front Left Headlight Mounting Bracket Support", "Front Right Headlight Mounting Bracket Support", "Front Left Bumper Retainer Bracket Guide Slide", "Front Right Bumper Retainer Bracket Guide Slide", "Front Left Fog Light Fog Lamp Assembly", "Front Right Fog Light Fog Lamp Assembly", "Front Left Fog Light Bezel Cover Trim", "Front Right Fog Light Bezel Cover Trim", "Front Left Headlight Washer Nozzle Jet Actuator", "Front Right Headlight Washer Nozzle Jet Actuator", "Front Parking Aid Sensor PDC Ultrasonic Sensor", "Front Adaptive Cruise Control Distance Radar Sensor", "Front Surround View Grille Camera Assembly", "Engine Coolant Radiator Assembly", "A/C Condenser Assembly", "Auxiliary Radiator Transmission Oil Cooler Secondary Cooler", "Radiator Cooling Fan Assembly with Shroud and Motor", "Front Radiator Air Duct Air Guide Deflector Shroud", "Engine Coolant Expansion Tank Overflow Reservoir", "Windshield Washer Fluid Reservoir Tank", "Engine Air Cleaner Filter Box Housing Assembly", "A/C Compressor Assembly with Clutch", "A/C Refrigerant Discharge Suction Hose Pipe Line", "Alternator Generator Assembly", "Engine Water Pump Assembly", "Front Horn Assembly", "Left Side Door Mirror Wing Mirror Assembly", "Right Side Door Mirror Wing Mirror Assembly", "Front Left Door Shell Panel", "Front Right Door Shell Panel", "Rear Left Door Shell Panel", "Rear Right Door Shell Panel", "Front Left Exterior Door Handle Assembly", "Front Right Exterior Door Handle Assembly", "Rear Left Exterior Door Handle Assembly", "Rear Right Exterior Door Handle Assembly", "Left Side Rocker Panel Molding Side Skirt Cover", "Right Side Rocker Panel Molding Side Skirt Cover", "Trunk Lid Tailgate Boot Lid", "Rear Trunk Lid Tailgate Lock Latch Actuator Assembly", "Rear Left Trunk Lid Tailgate Lift Support Gas", "Rear Right Trunk Lid Tailgate Lift Support Gas", "Upper Rear Bumper Cover Fascia Trim", "Rear Bumper Lower Diffuser Valance Lower Cover", "Rear Left Quarter Panel Rear Fender", "Rear Right Quarter Panel Rear Fender", "Front Left Wheel Arch Molding Fender Flare Trim", "Front Right Wheel Arch Molding Fender Flare Trim", "Rear Left Wheel Arch Molding Fender Flare Trim", "Rear Right Wheel Arch Molding Fender Flare Trim", "Rear Left Outer Tail Light Quarter Panel Lamp", "Rear Right Outer Tail Light Quarter Panel Lamp", "Rear Left Inner Tail Light Trunk Lid Lamp", "Rear Right Inner Tail Light Trunk Lid Lamp", "Front Windshield Glass Windscreen Assembly", "Rear Window Glass Backglass Heated Tailgate Glass", "Front Left Door Window Glass", "Front Right Door Window Glass", "Rear Left Door Window Glass", "Rear Right Door Window Glass", "Front Left Wheel Arch Liner Fender Splash Shield", "Front Right Wheel Arch Liner Fender Splash Shield", "Rear Left Wheel Arch Liner Fender Splash Shield", "Rear Right Wheel Arch Liner Fender Splash Shield", "Lower Engine Splash Shield Underbody Undercover Skid Plate", "Upper Engine Cosmetic Cover Acoustic Engine Hood Cover", "Front Left Steering Knuckle Wheel Hub Carrier Upright", "Front Right Steering Knuckle Wheel Hub Carrier Upright", "Front Left Lower Control Arm Wishbone Track Control", "Front Right Lower Control Arm Wishbone Track Control", "Front Left CV Axle Shaft Drive Shaft Assembly", "Front Right CV Axle Shaft Drive Shaft Assembly", "Front Left Shock Absorber Suspension Strut Assembly", "Front Right Shock Absorber Suspension Strut Assembly", "Front Left Stabilizer Sway Bar End Link", "Front Right Stabilizer Sway Bar End Link", "Front Left Steering Tie Rod End Assembly", "Front Right Steering Tie Rod End Assembly", "Steering Gear Rack and Pinion Assembly", "Front Left Brake Disc Rotor", "Front Right Brake Disc Rotor", "Front Left Brake Caliper Assembly", "Front Right Brake Caliper Assembly", "Driver Steering Wheel Airbag Module", "Front Passenger Dashboard Airbag Module", "Driver Knee Airbag Module", "Left Side Roof Curtain Airbag Module", "Right Side Roof Curtain Airbag Module", "Front Left Seat Belt Retractor Pretensioner Assembly", "Front Right Seat Belt Retractor Pretensioner Assembly", "Front Impact Crash Sensor"];
 
 const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': type }); res.end(body); };
 const sendJson = (res, code, obj) => send(res, code, 'application/json; charset=utf-8', JSON.stringify(obj));
-const readBody = (req, max = 250000) => new Promise((ok, no) => {
+const readBody = req => new Promise((ok, no) => {
   let b = '';
-  req.on('data', c => { b += c; if (b.length > max) { req.destroy(); no(new Error('too big')); } });
+  req.on('data', c => { b += c; if (b.length > 250000) { req.destroy(); no(new Error('too big')); } });
   req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { no(e); } });
 });
 
@@ -104,7 +91,7 @@ function makeKind(make) {
   return 'any';
 }
 const RX = {
-  mb: /\b(?:A[ -]?)?(?:\d{10}|\d{3}[ -]\d{3}[ -]\d{2}[ -]\d{2})\b/g,
+  mb: /\bA?[ -]?\d{3}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}\b/g,
   bmw: /\b\d{2}[ -]?\d{2}[ -]?\d[ -]?\d{3}[ -]?\d{3}\b/g,
   vag: /\b\d[A-Z0-9]\d[ -]?\d{3}[ -]?\d{3}[ -]?[A-Z]{1,3}\b/g,
   asia: /\b[0-9A-Z]{5}-[0-9A-Z]{5}\b/g
@@ -124,8 +111,6 @@ function extractNumbers(text, kind) {
   }
   return [...out];
 }
-// the notes in (parentheses) such as "(Main Panel Only - Not Hinges or Latch)" are instructions for humans, not part words
-const clean = x => String(x || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
 // words ignored when comparing part names; front/rear and left/right are handled separately
 const STOP = new Set(['front', 'rear', 'assembly', 'assy', 'set', 'kit', 'the', 'and', 'of', 'for', 'exterior', 'complete', 'genuine', 'oem', 'original', 'new', 'left', 'right', 'lh', 'rh', 'a', 'c']);
 const GENERIC = new Set(['panel', 'shell', 'module']); // extra words that do not make a different part
@@ -148,11 +133,11 @@ const ALIAS_OF = {}; ALIAS.forEach((g, i) => g.forEach(n => { ALIAS_OF[n.toLower
 const sameThing = (a, b) => { const x = ALIAS_OF[String(a).toLowerCase()]; return x !== undefined && x === ALIAS_OF[String(b).toLowerCase()]; };
 // a name with "/" lists alternatives ("Auxiliary Radiator / Intercooler"): matching any one of them is enough
 function relevant(part, title, snippet) {
-  const alts = clean(part.en).split(/\s\/\s/).map(x => x.trim()).filter(Boolean);
+  const alts = String(part.en || '').split(/\s\/\s/).map(x => x.trim()).filter(Boolean);
   return alts.length > 1 ? alts.some(a => relevantOne({ ...part, en: a }, title, snippet)) : relevantOne(part, title, snippet);
 }
 function relevantOne(part, title, snippet) {
-  const req = clean(part.en), dir = String(part.dir || '');
+  const req = part.en || '', dir = String(part.dir || '');
   const rt = tokens(req);
   if (!rt.length) return true;
   const all = tokens(title + ' ' + snippet), tl = tokens(title);
@@ -167,14 +152,6 @@ function relevantOne(part, title, snippet) {
     if (d.t.length > rt.length && !sameThing(d.name, req) && rt.every(t => d.t.includes(t)) && d.t.every(t => head.includes(t))) {
       const extra = d.t.filter(t => !rt.includes(t));
       if (!extra.every(t => GENERIC.has(t))) return false;
-    }
-  }
-  if (rt.length >= 2) {
-    for (const d of DICT_TOK) {
-      if (d.t.length >= 2 && d.t[0] === rt[0] && !sameThing(d.name, req) && d.t.every(t => head.includes(t))) {
-        const extra = d.t.filter(t => !rt.includes(t));
-        if (extra.length && !extra.every(t => GENERIC.has(t))) return false;
-      }
     }
   }
   return true;
@@ -192,7 +169,7 @@ function collect(results, part, kind, map, eng) {
   results.forEach(r => {
     const text = r.title + ' ' + r.snippet, host = hostOf(r.link);
     if (!host || rejectSmall(part.en || part.query, r.title) || rejectDir(part.query, text) || !relevant(part, r.title, r.snippet)) return;
-    const pts = tierOf(host);
+    const pts = TOP10.some(d => host === d || host.endsWith('.' + d)) ? 3 : 1;
     extractNumbers(text, kind).forEach(n => {
       const c = map.get(n) || { number: n, score: 0, hosts: {}, engines: {}, ev: [] };
       if (!c.hosts[host]) { c.hosts[host] = r.link; c.score += pts; }                 // a new site saw this number
@@ -227,16 +204,16 @@ async function geminiCall(prompt, search) {
   throw new Error(errs.join(' | '));
 }
 // Gemini searches Google for one part (the 30 sites first), then we keep only findings whose website really appears in Google's own sources
-async function geminiSearch(part, car, kind, map, stat, list) {
+async function geminiSearch(part, car, kind, map, stat) {
   const s = stat.gemini; s.a++;
   try {
     const { text, titles } = await geminiCall(`Find the genuine OEM part number for this car part by searching Google.
 Car: ${car.make} ${car.model} ${car.year}${car.engine ? ', engine ' + car.engine : ''}, VIN ${car.vin}
-Part: ${part.query}${part.hint ? ' [' + part.hint + ']' : ''}
-Search these websites first (catalog sites before shops), then other reliable catalogs: ${list.join(', ')}.
+Part: ${part.query}
+Search these websites first, then other reliable catalogs: ${SITES.join(', ')}.
 Return ONLY this JSON, no other text:
 {"findings":[{"site":"domain","number":"OEM part number","url":"exact page URL","title":"page title","text":"short exact text from the page that contains the number"}]}
-Rules: report only numbers you actually saw on a page; never guess or invent; it must fit this model, year, body style and side/position (left and right parts normally have DIFFERENT numbers); give the genuine manufacturer OEM number only, never aftermarket brand numbers (Febi, Meyle, Gemo, Hella...) or Partslink numbers; if a page says "replaced by" report the newest number; if nothing found return {"findings":[]}.`, true);
+Rules: report only numbers you actually saw on a page; never guess or invent; it must fit this model, year and side/position; if nothing found return {"findings":[]}.`, true);
     let data = {}; try { data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}
     const results = (Array.isArray(data.findings) ? data.findings : []).filter(f => {
       const h = hostOf(f.url || ''); return h && titles.some(t => t && (h.includes(t) || t.includes(h)));
@@ -245,17 +222,17 @@ Rules: report only numbers you actually saw on a page; never guess or invent; it
   } catch (e) { s.e++; s.msg = String(e.message || e).slice(0, 400); }
 }
 
-// ---------- fallback engines: used only for parts Gemini did not find; the brand's sites are shared out between the engines that are switched on ----------
+// ---------- fallback engines: used only for parts Gemini did not find; each takes its own share of the 30 sites, all at once ----------
+//   serper 10 sites, exa 10 sites, tavily 5 sites, duckduckgo 5 sites
 const ENGINES = [
-  { name: 'serper', on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
-  { name: 'exa', on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
-  { name: 'tavily', on: () => true, run: (q, d) => tavilySearch(q, d) },
-  { name: 'duckduckgo', on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
+  { name: 'serper', sites: SITES.slice(0, 10), on: () => !!SERPER, run: (q, d) => serperSearch('(' + d.map(x => 'site:' + x).join(' OR ') + ') ' + q) },
+  { name: 'exa', sites: SITES.slice(10, 20), on: () => !!EXA, run: (q, d) => exaSearch(q, d) },
+  { name: 'tavily', sites: SITES.slice(20, 25), on: () => true, run: (q, d) => tavilySearch(q, d) },
+  { name: 'duckduckgo', sites: SITES.slice(25), on: () => true, run: (q, d) => ddgSearch(d.map(x => 'site:' + x).join(' OR ') + ' ' + q) }
 ];
-const shareOf = (list, k, n) => list.filter((_, i) => i % n === k).slice(0, 10);   // round-robin keeps catalogs spread over all engines
-const scopesFor = list => { const en = ENGINES.filter(e => e.on()), o = { gemini: list.length }; en.forEach((e, k) => { o[e.name] = shareOf(list, k, en.length).length; }); return o; };
+const SCOPES = { gemini: 30, serper: 10, exa: 10, tavily: 5, duckduckgo: 5 };
 const topScore = map => Math.max(0, ...[...map.values()].map(c => c.score));
-async function searchPart(part, car, stat, list) {
+async function searchPart(part, car, stat) {
   const kind = makeKind(car.make), map = new Map(), base = part.query + ' OEM part number';
   const one = async (name, run, domains) => {
     const s = stat[name]; s.a++;
@@ -263,11 +240,10 @@ async function searchPart(part, car, stat, list) {
     if (collect(res, part, kind, map, name) > 0) s.ok++;
   };
   const g = stat.gemini;
-  if (GEMINI && !(g.ok === 0 && g.e >= 2)) await geminiSearch(part, car, kind, map, stat, list);   // first; stop trying after two failures in a row
-  if (topScore(map) < 3) {                                                                          // Gemini did not find it: the engines search together
-    const en = ENGINES.filter(e => e.on());
-    await Promise.all(en.map((e, k) => one(e.name, e.run, shareOf(list, k, en.length))));
-    if (!map.size) await one('tavily', tavilySearch, []);                                           // nothing anywhere: one open-web try
+  if (GEMINI && !(g.ok === 0 && g.e >= 2)) await geminiSearch(part, car, kind, map, stat);   // first; stop trying after two failures in a row
+  if (topScore(map) < 3) {                                                                   // Gemini did not find it: the engines search together
+    await Promise.all(ENGINES.filter(e => e.on()).map(e => one(e.name, e.run, e.sites)));
+    if (!map.size) await one('tavily', tavilySearch, []);                                    // nothing anywhere: one open-web try
   }
   const candidates = [...map.values()].sort((m, n) => n.score - m.score).slice(0, 4)
     .map(c => ({ number: c.number, score: c.score, engines: Object.keys(c.engines), hosts: Object.entries(c.hosts).slice(0, 4).map(([h, u]) => ({ h, u })), ev: c.ev }));
@@ -348,7 +324,7 @@ async function matchStage({ car, parts, evidence }) {
       else note = top ? 'نتيجة ضعيفة: مصدر واحد فقط' : 'لا توجد نتائج';
     } else {
       const A = ai[p.id].number;
-      if (A && L && A === L) { number = A; const cc = c.find(x => x.number === A) || { hosts: [], score: 0 }, strong = cc.hosts.length >= 2 && cc.score >= 4; level = strong ? 'green' : 'yellow'; note = strong ? 'الطبقتان متفقتان' : 'الطبقتان متفقتان لكن المصدر ضعيف أو موقع واحد'; }
+      if (A && L && A === L) { number = A; const h = (c.find(x => x.number === A) || { hosts: [] }).hosts.length; level = h >= 2 ? 'green' : 'yellow'; note = h >= 2 ? 'الطبقتان متفقتان' : 'الطبقتان متفقتان لكن من موقع واحد'; }
       else if (A && L) { number = A; level = 'yellow'; note = `اختلاف: الفلتر المحلي ${L} والذكاء الاصطناعي ${A}. ${ai[p.id].note}`; }
       else if (A) { number = A; level = 'yellow'; note = 'الذكاء الاصطناعي فقط (الفلتر المحلي لم يكتفِ). ' + ai[p.id].note; }
       else if (L) { note = `الفلتر المحلي اقترح ${L} ولم يؤكده الذكاء الاصطناعي. ${ai[p.id].note}`; }
@@ -356,19 +332,8 @@ async function matchStage({ car, parts, evidence }) {
     }
     return { id: p.id, number, level, note: note.trim() };
   });
-  // the same number on two different parts is wrong. Exception: left/right twins of parts that really share one number (brake discs, pads...)
-  const partOf = Object.fromEntries(parts.map(p => [p.id, p]));
-  const baseKey = p => clean(partOf[p.id] && (partOf[p.id].en || partOf[p.id].query)).toLowerCase().replace(/\b(left|right|lh|rh|driver|passenger|side|lhd)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  const SAME_OK = /brake disc|rotor|brake pad|tie rod|bearing|gas strut|lift support|horn|wiper|parking|sensor|washer/i;
-  const byNum = {}; picks.forEach(p => { if (p.number) (byNum[p.number] = byNum[p.number] || []).push(p); });
-  Object.values(byNum).forEach(arr => {
-    if (arr.length < 2) return;
-    const sameBase = new Set(arr.map(baseKey)).size === 1, okTwin = sameBase && SAME_OK.test(clean(partOf[arr[0].id].en || partOf[arr[0].id].query));
-    arr.forEach(p => {
-      if (okTwin) { if (p.level === 'green') p.level = 'yellow'; p.note = (p.note + ' · نفس الرقم لليمين واليسار: تأكد أن القطعة تخدم الجهتين').trim(); }
-      else { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; p.level = 'red'; }
-    });
-  });
+  const cnt = {}; picks.forEach(p => { if (p.number) cnt[p.number] = (cnt[p.number] || 0) + 1; });
+  picks.forEach(p => { if (p.number && cnt[p.number] > 1) { p.note = 'رقم مكرر لقطعتين مختلفتين (حُذف)'; p.number = ''; p.level = 'red'; } });
   const results = picks.map(p => {
     const c = cand(p.id).find(x => x.number === p.number);
     return { ...p, hosts: c ? c.hosts.length : 0, engines: c && c.engines ? c.engines.length : 0, links: c ? c.hosts.slice(0, 3) : [] };
@@ -376,50 +341,47 @@ async function matchStage({ car, parts, evidence }) {
   return { results, source: ai ? 'ai' : 'local', who: ai ? who : '', warn };
 }
 
-// ---------- Read the car registration card photo (Gemini vision, DeepSeek/OpenRouter vision as fallback) ----------
-const CARD_PROMPT = `You are reading a photo of a vehicle registration card (car license / بطاقة السيارة), usually Arabic and/or English. It may be tilted, blurry or a phone photo.
-Extract the data and answer with ONE JSON object only, no other text, with these keys (use "" if a value is not visible):
-{"vin":"17-character chassis/VIN number (رقم الهيكل / رقم الشاسيه)","make":"","model":"","year":"","color":"","plate":"plate number","engine_no":"","engine_cc":"","cylinders":"","fuel":"","body":"body type","seats":"","country":"","reg_expiry":""}
-Rules: the VIN is exactly 17 characters of A-Z and 0-9 and never contains I, O or Q (read O as 0, I as 1, Q as 0). If you can read fewer or more than 17 characters, return exactly what you can read. Write Latin letters/numbers in English and keep the other values short. Do not invent anything.`;
-function parseJsonLoose(t) {
-  t = String(t || '').replace(/```json|```/g, '').trim();
-  const a = t.indexOf('{'), b = t.lastIndexOf('}');
-  if (a < 0 || b < 0) throw new Error('no json');
-  return JSON.parse(t.slice(a, b + 1));
-}
-async function cardGemini(mime, data) {
-  const body = { contents: [{ parts: [{ inline_data: { mime_type: mime, data } }, { text: CARD_PROMPT }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI }, body: JSON.stringify(body), signal: T(60000)
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Gemini [' + r.status + ']: ' + String((j.error && j.error.message) || '').slice(0, 160));
-  const c = (j.candidates || [])[0] || {};
-  return parseJsonLoose(((c.content || {}).parts || []).map(p => p.text || '').join(''));
-}
-async function cardOpenRouter(mime, data) {
-  const model = process.env.OPENROUTER_VISION_MODEL || 'google/gemini-2.0-flash-001';   // a vision model is needed; set OPENROUTER_VISION_MODEL to change it
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + OR_KEY },
-    body: JSON.stringify({ model, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: CARD_PROMPT }, { type: 'image_url', image_url: { url: `data:${mime};base64,${data}` } }] }] }), signal: T(60000)
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('OpenRouter [' + r.status + ']: ' + String((j.error && j.error.message) || '').slice(0, 160));
-  return parseJsonLoose(((j.choices || [])[0] || {}).message.content);
-}
-async function readCard(mime, data) {
-  let out = null; const errs = [];
-  if (GEMINI) { try { out = await cardGemini(mime, data); } catch (e) { errs.push(e.message); } }
-  if (!out && OR_KEY) { try { out = await cardOpenRouter(mime, data); } catch (e) { errs.push(e.message); } }
-  if (!out) throw new Error(errs.length ? 'تعذرت قراءة الصورة: ' + errs.join(' | ') : 'لا يوجد مفتاح ذكاء اصطناعي (GEMINI_API_KEY) في السيرفر');
-  const clean = v => String(v == null ? '' : v).trim().slice(0, 60);
-  const card = {};
-  ['make', 'model', 'year', 'color', 'plate', 'engine_no', 'engine_cc', 'cylinders', 'fuel', 'body', 'seats', 'country', 'reg_expiry'].forEach(k => { card[k] = clean(out[k]); });
-  const vin = String(out.vin || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[OQ]/g, '0').replace(/I/g, '1');
-  return { vin, vinValid: /^[A-HJ-NPR-Z0-9]{17}$/.test(vin), card };
-}
-
 // ================= http =================
+
+// ================= is this exact VIN sold or still at auction? (plain search engines, no AI) =================
+const AUCTION_HOSTS = /copart|iaai|bid\.cars|bidfax|autobidmaster|salvagebid|poctra|stat\.vin|carfast|bidcars|sca\.auction|manheim|openlane|acvauctions|cars\.com|carfax|autotrader|cargurus/i;
+const SOLD_RX = /\bsold\b|sale ended|final bid|winning bid|auction ended|sold for|sold at auction/i;
+const LIVE_RX = /auction countdown|current bid|minimum bid|upcoming auction|live auction|place a bid|bid now|buy it now|auction in:/i;
+function classifySale(vin, results) {
+  const V = String(vin).toUpperCase(), hits = [];
+  for (const r of results) {
+    const text = ((r.title || '') + ' ' + (r.snippet || '') + ' ' + (r.link || '')).toUpperCase();
+    if (!text.includes(V)) continue;                       // only pages that show the FULL VIN count (never a car that only starts the same)
+    const t = (r.title || '') + ' ' + (r.snippet || ''), h = hostOf(r.link);
+    if (!AUCTION_HOSTS.test(h) && !/auction/i.test(t)) continue;
+    hits.push({ link: r.link, host: h, sold: SOLD_RX.test(t), live: LIVE_RX.test(t) });
+  }
+  const sold = hits.some(x => x.sold && !x.live), live = hits.some(x => x.live && !x.sold), both = hits.some(x => x.sold && x.live);
+  const links = hits.slice(0, 3).map(x => ({ host: x.host, link: x.link }));
+  if (sold && live) return { status: 'conflict', links };
+  if (sold) return { status: 'sold', links };
+  if (live) return { status: 'auction', links };
+  if (both) return { status: 'conflict', links };
+  return { status: hits.length ? 'seen' : 'none', links };
+}
+async function saleCheck(vin) {
+  const engines = [];
+  if (SERPER) engines.push(q => serperSearch(q));
+  if (EXA) engines.push(q => exaSearch(q, []));
+  engines.push(q => tavilySearch(q, []));
+  engines.push(q => ddgSearch(q));
+  const queries = [`"${vin}" copart iaai auction`, `"${vin}" sold auction`, `"${vin}"`];
+  let all = [], errors = 0;
+  for (const eng of engines) {
+    for (const q of queries) {
+      try { all = all.concat(await eng(q)); } catch (e) { errors++; }
+    }
+    const c = classifySale(vin, all);
+    if (c.status !== 'none') return c;                    // first engine that shows this exact VIN decides
+  }
+  const c = classifySale(vin, all);
+  return Object.assign(c, errors >= engines.length * queries.length ? { error: true } : {});
+}
 function checkBody(b, needEvidence) {
   return b && b.car && b.car.vin && Array.isArray(b.parts) && b.parts.length && b.parts.length <= 30 &&
     b.parts.every(p => Number.isInteger(p.id) && typeof p.query === 'string') && (!needEvidence || Array.isArray(b.evidence));
@@ -427,27 +389,22 @@ function checkBody(b, needEvidence) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
-  if (url.pathname === '/api/vin/scan' && req.method === 'POST') {
-    if (PIN && req.headers['x-pin'] !== PIN) return sendJson(res, 401, { error: 'رمز الدخول مطلوب' });
-    try {
-      const body = await readBody(req, 6000000);
-      const mime = /^image\/(jpeg|png|webp)$/.test(body.mime || '') ? body.mime : 'image/jpeg';
-      const data = String(body.image || '').replace(/^data:[^,]*,/, '');
-      if (data.length < 500) return sendJson(res, 400, { error: 'الصورة غير صالحة' });
-      return sendJson(res, 200, await readCard(mime, data));
-    } catch (e) { return sendJson(res, 502, { error: e.message || 'فشلت قراءة الصورة' }); }
-  }
-
   if (url.pathname.startsWith('/api/vin/')) {
     const vin = url.pathname.split('/').pop().toUpperCase();
     if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return sendJson(res, 400, { error: 'رقم الهيكل غير صحيح' });
     try {
       const r = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`);
       const j = await r.json();
-      const o = j.Results[0] || {};
-      if (!o.Make) { const w = vin.slice(0, 3); if (/^(WDD|WDC|WDB|WDF|W1K|W1N|W1V|W1W|W1Y|WMX|4JG|55S)/.test(w)) o.Make = 'MERCEDES-BENZ'; else if (/^(WBA|WBS|WBY|WBX|WB1|4US|5UX|5YM|5UM)/.test(w)) o.Make = 'BMW'; }
-      return sendJson(res, 200, o);
+      return sendJson(res, 200, j.Results[0] || {});
     } catch (e) { return sendJson(res, 502, { error: 'تعذر الاتصال بخدمة فك الشفرة' }); }
+  }
+
+  if (url.pathname.startsWith('/api/sale/')) {
+    if (PIN && req.headers['x-pin'] !== PIN) return sendJson(res, 401, { error: 'رمز الدخول مطلوب' });
+    const vin = url.pathname.split('/').pop().toUpperCase();
+    if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return sendJson(res, 400, { error: 'رقم الهيكل غير صحيح' });
+    try { return sendJson(res, 200, await saleCheck(vin)); }
+    catch (e) { return sendJson(res, 502, { error: 'تعذر فحص المزادات' }); }
   }
 
   if ((url.pathname === '/api/auto/search' || url.pathname === '/api/auto/match') && req.method === 'POST') {
@@ -457,10 +414,9 @@ http.createServer(async (req, res) => {
       if (url.pathname === '/api/auto/search') {
         if (!checkBody(body, false)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
         const stat = { gemini: { a: 0, e: 0, ok: 0 }, serper: { a: 0, e: 0, ok: 0 }, exa: { a: 0, e: 0, ok: 0 }, tavily: { a: 0, e: 0, ok: 0 }, duckduckgo: { a: 0, e: 0, ok: 0 } };
-        const list = sitesFor(makeKind(body.car.make));
-        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat, list));
+        const evidence = await pool(body.parts, 3, p => searchPart(p, body.car, stat));
         const state = (k, on) => { if (!on) return 'off'; const x = stat[k]; return !x.a ? 'unused' : x.ok ? 'ok' : x.e === x.a ? 'fail' : 'empty'; };
-        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: scopesFor(list), reasons: Object.fromEntries(Object.entries(stat).filter(([k, x]) => x.msg && !x.ok).map(([k, x]) => [k, x.msg])) });
+        return sendJson(res, 200, { evidence, engines: { gemini: state('gemini', !!GEMINI), serper: state('serper', !!SERPER), exa: state('exa', !!EXA), tavily: state('tavily', true), duckduckgo: state('duckduckgo', true), ai: !!(GEMINI || OR_KEY) }, scopes: SCOPES, reasons: Object.fromEntries(Object.entries(stat).filter(([k, x]) => x.msg && !x.ok).map(([k, x]) => [k, x.msg])) });
       }
       if (!checkBody(body, true)) return sendJson(res, 400, { error: 'بيانات ناقصة' });
       return sendJson(res, 200, await matchStage(body));

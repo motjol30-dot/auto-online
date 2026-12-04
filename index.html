@@ -41,6 +41,9 @@ summary span{color:var(--mute);font-weight:500;font-size:13px}
 .item{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
 .item input{width:22px;height:22px;accent-color:var(--green);flex:none}
 .item.hide{display:none}
+.sale{margin:8px 0 2px;font-size:13px;color:var(--mute)}
+.sale b{color:#c0392b;font-size:17px}
+.sale a{font-size:12px;color:var(--mute);direction:ltr;margin-inline-start:6px}
 .addbox{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 8px;padding:0}
 .addbox>summary{padding:11px 14px;font-weight:700;cursor:pointer;list-style:none}
 .addbox .abody{padding:0 12px 12px}
@@ -171,7 +174,7 @@ select.find{background:#fff}
   <div id="msg" class="msg" role="status" hidden></div>
 
   <section id="carBox" hidden>
-    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl><div id="extraBox" hidden></div><div class="sh2">مواقع للتحقق من باقي معلومات السيارة:</div><div id="carLinks" class="sites"></div></div>
+    <div class="car"><h2 id="carTitle"></h2><dl id="carInfo"></dl><div id="saleLine" class="sale" hidden></div><div id="extraBox" hidden></div><div class="sh2">مواقع للتحقق من باقي معلومات السيارة:</div><div id="carLinks" class="sites"></div></div>
   </section>
 
   <section>
@@ -362,7 +365,8 @@ const GROUPS=[
 	["ذراع مساحة الزجاج الأمامي يمين (جهة الراكب)", "Front Right Windshield Wiper Arm (Passenger Side LHD)"],
 	["موتور المساحات الأمامي", "Front Windshield Wiper Motor"],
 	["ناقل حركة المساحات (ميكانيزم المساحات)", "Front Windshield Wiper Linkage Transmission"],
-	["موتور وذراع مساحة الزجاج الخلفي", "Rear Window Wiper Motor and Arm"]
+	["موتور وذراع مساحة الزجاج الخلفي", "Rear Window Wiper Motor and Arm"],
+	["محرك قفل غطاء فتحة البنزين (محرك التانك)", "Fuel Filler Flap Lock Actuator Motor"]
 ]],
 ["منظومة التبريد والهواء والتكييف",[
 	["ردياتير المياه (تبريد المحرك)", "Engine Coolant Radiator Assembly (Main Water Radiator)"],
@@ -529,6 +533,13 @@ const groupsEl=$('groups');
 let CUSTOM=[]; try{CUSTOM=JSON.parse(localStorage.getItem('customParts')||'[]')}catch(e){}
 if(!Array.isArray(CUSTOM))CUSTOM=[];
 CUSTOM=CUSTOM.filter(c=>c&&GROUPS[c.g]);
+// one-time cleanup (v2): the fuel-flap motor is now built in at the end of group 0, so drop the earlier hand-added copy and the saved ticks of the custom slots
+try{ if(localStorage.getItem('customV')!=='2'){
+  CUSTOM=CUSTOM.filter(c=>!(c.g===0&&(/التانك/.test(c.ar)||/fuel.*(tank|filler).*(motor|actuator)/i.test(c.en)||/part\s*name|title/i.test(c.en))));
+  const st=JSON.parse(localStorage.getItem('state')||'null');
+  if(st&&Array.isArray(st.sel)){st.sel=st.sel.filter(e=>{const m=/^p0_(\d+)$/.exec(e[0]);return !(m&&+m[1]>=GROUPS[0][1].length-1)});localStorage.setItem('state',JSON.stringify(st))}
+  localStorage.setItem('customParts',JSON.stringify(CUSTOM)); localStorage.setItem('customV','2');
+}}catch(e){}
 CUSTOM.forEach(c=>GROUPS[c.g][1].push(c.del?null:[c.ar,c.en]));
 const GDET=[];
 function mkRow(det,gi,pi,ar,en){
@@ -574,7 +585,11 @@ function renderCustomList(){
 }
 const am=t=>{const e=$('addMsg');e.textContent=t||'';e.hidden=!t};
 $('addBtn').onclick=()=>{am('');
-  const ar=$('addAr').value.trim().replace(/\s+/g,' '), en=$('addEn').value.trim().replace(/\s+/g,' '), gi=+$('addG').value;
+  const ar=$('addAr').value.trim().replace(/\s+/g,' '), gi=+$('addG').value;
+  let en=$('addEn').value.trim().replace(/\s+/g,' ');
+  // brackets must be balanced, otherwise the name is cut when it is shortened for the search
+  if((en.match(/\(/g)||[]).length!==(en.match(/\)/g)||[]).length)en=en.replace(/[()]/g,'').replace(/\s+/g,' ').trim();
+  if(en&&(!/^[\x20-\x7E]+$/.test(en)||(en.match(/[A-Za-z]/g)||[]).length<3||/part\s*name/i.test(en))){am('الاسم الإنجليزي يجب أن يكون اسم القطعة نفسه بحروف إنجليزية (مثل: Fuel Tank Pump).');$('addEn').focus();return}
   if(!ar||!en){am('اكتب الاسم بالعربي والإنجليزي');(!ar?$('addAr'):$('addEn')).focus();return}
   if(GROUPS[gi][1].some(it=>it&&(it[1].toLowerCase()===en.toLowerCase()))){am('هذه القطعة موجودة في هذا القسم');return}
   const items=GROUPS[gi][1]; items.push([ar,en]); const pi=items.length-1;
@@ -627,6 +642,23 @@ async function decode(){
   }catch(e){msg(e.message||'فشل فك الشفرة');$('carBox').hidden=true;car=null}
   $('decode').disabled=false; $('decode').textContent='فك الشفرة';
 }
+// is this exact VIN sold or still at auction? asked from the server's search engines (no AI); one red word, nothing when unknown
+async function saleCheck(v){
+  const el=$('saleLine'); el.hidden=true; el.textContent='';
+  if(!/^https?:/.test(location.protocol))return;
+  el.hidden=false; el.textContent='جاري فحص المزادات...';
+  try{
+    let pin=''; try{pin=localStorage.getItem('pin')||''}catch(e){}
+    const r=await fetch('/api/sale/'+encodeURIComponent(v),{headers:{'x-pin':pin}});
+    const j=await r.json(); if(v!==vin)return;
+    if(!r.ok||j.error&&!j.links.length){el.hidden=true;return}
+    const W={sold:'تم البيع',auction:'ما زالت في المزاد',conflict:'تضارب بين الروابط'};
+    el.textContent='';
+    if(W[j.status]){const b=document.createElement('b');b.textContent=W[j.status];el.append(b)}
+    else el.append('لم تظهر هذه السيارة بعينها في المزادات'+(j.status==='seen'?' (ظهرت بدون حالة واضحة)':''));
+    (j.links||[]).forEach(l=>{const a=document.createElement('a');a.textContent=l.host;a.href=l.link;a.target='_blank';a.rel='noopener';el.append(a)});
+  }catch(e){el.hidden=true}
+}
 function showCar(j){
   const rows=[["رقم الهيكل",vin],["الشركة",j.Make],["الموديل",j.Model],["سنة الصنع",j.ModelYear],["المحرك",j.EngineModel],
     ["السعة (لتر)",j.DisplacementL?(+j.DisplacementL).toFixed(1):''],["الأسطوانات",j.EngineCylinders],["الوقود",j.FuelTypePrimary],["الهيكل",j.BodyClass],["بلد التصنيع",j.PlantCountry],["مدينة المصنع",j.PlantCity],["الدفع",j.DriveType],["ناقل الحركة",j.TransmissionStyle],["الفئة",j.Trim||j.Series],["الأبواب",j.Doors]]
@@ -634,7 +666,7 @@ function showCar(j){
   $('carTitle').textContent=[j.Make,j.Model,j.ModelYear].filter(Boolean).join(' ')||'لم تُعرف السيارة';
   const dl=$('carInfo'); dl.innerHTML='';
   rows.forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
-  $('carBox').hidden=false; carLinks(j); renderExtra();
+  $('carBox').hidden=false; carLinks(j); renderExtra(); saleCheck(vin);
   const make=(j.Make||'').toUpperCase(), yr=+j.ModelYear;
   if(!/BMW|MERCEDES/.test(make)) msg('تنبيه: هذه السيارة ليست مرسيدس أو BMW، أو لم تُعرف من قاعدة NHTSA.',true);
   else if(yr&&(yr<2018||yr>2026)) msg('تنبيه: سنة الصنع خارج النطاق 2018 - 2026.',true);
@@ -729,6 +761,7 @@ let aiKeys=[], aiLabels=[];
 
 // how the CATALOGS call each part (Mercedes EPC / BMW ETK / German name), first match wins. Sent with every selected part so the AI searches the catalog with the right words
 const CAT=[
+[/Fuel Filler Flap Lock/i,'Fuel filler flap lock actuator / motor (Stellmotor Tankklappe / Tankklappenverriegelung). Small electric motor on the fuel door, NOT the fuel pump and NOT the flap cover'],
 [/Hood Hinge/i,'Hinge, engine hood / Hood hinge (Motorhaubenscharnier)'],
 [/Hood Release Cable/i,'Bowden cable, engine hood / Hood release cable (Zug Motorhaube). Mercedes splits it into FRONT section (to the latch) and REAR section (to the handle): take only the section asked'],
 [/Hood Latch/i,'Hood lock / Engine hood lock / Hood latch (Motorhaubenschloss). Mercedes may list "Left And Right" with quantity 2 on one number'],
@@ -925,7 +958,7 @@ Vehicle: (الشركة الموديل السنة، ومعها الشاسيه و�
 ثم سطر لكل قطعة: Part name in English - OEM part number
 فقط الأرقام المؤكدة والمحتملة. بدون أي ملاحظة أو مستوى ثقة أو اسم موقع أو شرح بجانب القطعة، وبدون جداول ولا ترقيم. القطع التي لم تجد لها رقمًا لا تكتبها هنا.`;
 const MATCH_CMD='راجع نتائجك: أعطني لكل قطعة الرقم الأقوى مع مستوى الثقة (مؤكد / محتمل / غير مؤكد) واسم الكتالوج الذي أكّده. أعد فحص أي رقمين متعارضين، وتأكد أن رقم اليسار يختلف عن رقم اليمين في القطع المتناظرة، وأن الرقم للقطعة الكاملة لا لجزء منها. سطر واحد لكل قطعة بدون جداول. وبعدها أعطني قائمة المورد بالإنجليزية فقط داخل كتلة واحدة: VIN، ثم Vehicle (الشركة الموديل السنة والشاسيه)، ثم سطر لكل قطعة: Part name in English - OEM part number، للأرقام المؤكدة والمحتملة فقط، بدون أي ملاحظة بجانبها.';
-const CMD_VERSION=8;
+const CMD_VERSION=10;
 let cfg={urls:['','',''],cmd:DEF_CMD,match:MATCH_CMD,off:[]};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 if(!Array.isArray(cfg.off))cfg.off=[];
